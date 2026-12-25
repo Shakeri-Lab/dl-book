@@ -1264,16 +1264,19 @@ def main() -> int:
                     f"chapter-group control, found {title_toggle_groups}"
                 )
 
-            for part_path, title in EXPECTED_PART_PAGES.items():
+            for (part_path, title), numeral in zip(
+                EXPECTED_PART_PAGES.items(), ("I", "II", "III", "IV", "V"), strict=True
+            ):
                 sidebar_href = "./" + part_path
                 pattern = re.compile(
                     rf'<a\b(?=[^>]*\bclass="sidebar-item-text sidebar-link")'
                     rf'(?=[^>]*\bhref="{re.escape(sidebar_href)}")[^>]*>\s*'
-                    rf'<span class="menu-text">{re.escape(title)}</span></a>'
+                    rf'<span class="menu-text"><span class="part-label">Part {numeral}</span> '
+                    rf'{re.escape(title)}</span></a>'
                 )
                 if len(pattern.findall(page_text)) != 1:
                     navigation_errors.append(
-                        f"index.html: expected one linked sidebar part {title!r} "
+                        f"index.html: expected one sidebar link 'Part {numeral}' {title!r} "
                         f"at {sidebar_href}"
                     )
 

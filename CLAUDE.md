@@ -204,6 +204,10 @@ Available: `\vect{}`, `\matr{}`, `\E`, `\Ex`, `\var`, `\cov`, `\norm{}`, `\argma
 `\residualpart{}`. Seed-local `\newcommand`s are carried over by `tex2qmd.sh`
 automatically during conversion, but chapters should use the canonical set.
 
+A semantic colour macro also needs a dark-mode value: add its `rgb(...)` to the map in
+`dlbook-dark.scss`. A rule in `dlbook.scss` that writes a light colour directly needs its
+dark counterpart there too.
+
 ## Known failure modes
 
 | Symptom | Cause / fix |

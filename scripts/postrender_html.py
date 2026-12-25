@@ -52,6 +52,12 @@ SKIP_LINK_RE = re.compile(
     re.IGNORECASE,
 )
 BODY_OPEN_RE = re.compile(r"<body\b[^>]*>", re.IGNORECASE)
+PART_NUMERALS = {"1": "I", "2": "II", "3": "III", "4": "IV", "5": "V"}
+SIDEBAR_PART_RE = re.compile(
+    r'(?P<open><a href="[^"]*chapters/parts/p(?P<part>[1-5])-[^"]*\.html" '
+    r'class="sidebar-item-text sidebar-link[^"]*">\s*<span class="menu-text">)'
+    r'(?!<span class="part-label">)'
+)
 
 
 def source_metadata() -> tuple[str, str, str, str]:
@@ -205,6 +211,17 @@ def move_skip_link_first(page_text: str) -> str:
     return updated[: body.end()] + "\n" + SKIP_LINK + updated[body.end() :]
 
 
+def add_part_labels(page_text: str) -> str:
+    """Name each part in the sidebar, so the interludes between parts read as such."""
+    return SIDEBAR_PART_RE.sub(
+        lambda match: (
+            f'{match.group("open")}<span class="part-label">'
+            f'Part {PART_NUMERALS[match.group("part")]}</span> '
+        ),
+        page_text,
+    )
+
+
 def transformed_page(
     page_text: str,
     page: Path,
@@ -221,6 +238,7 @@ def transformed_page(
     updated = updated.replace("</head>", f"{link}\n</head>", 1)
     updated = add_missing_source_alts(updated, figure_alts)
     updated = move_skip_link_first(updated)
+    updated = add_part_labels(updated)
     updated = add_companions(updated, page.relative_to(OUTPUT_ROOT).as_posix(), companions)
     return add_stamp(updated, stamp)
 
