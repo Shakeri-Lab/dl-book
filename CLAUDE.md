@@ -93,6 +93,9 @@ export GH_TOKEN=$(printf "protocol=https\nhost=github.com\n" | git credential fi
 
 Remote: `https://github.com/Shakeri-Lab/dl-book` (push to `main` → CI renders and
 publishes the HTML edition to `gh-pages` → https://shakeri-lab.github.io/dl-book/).
+Reader-facing text names no other format of the book (author's decision, December 25,
+2026): the site, `README.md`, and revision notes never mention a print edition, Springer,
+or a book PDF, and both audits fail if they do.
 The website serves HTML only (author's decision, September 26, 2026): CI builds no
 PDF, and the contract and asset audits fail if a PDF, a PDF link, or the retired
 `download.html` page returns. The book PDFs (print, continuous and press) are retired
