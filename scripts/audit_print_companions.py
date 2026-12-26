@@ -13,7 +13,7 @@ import posixpath
 import re
 from urllib.parse import unquote, urlsplit
 
-from print_companions import MANIFEST, ROOT, load_manifest
+from print_companions import MANIFEST, ROOT, index_text, load_manifest
 
 VOID_TAGS = {
     "area", "base", "br", "col", "embed", "hr", "img", "input", "link",
@@ -110,12 +110,9 @@ def audit_book(book: Path, manifest: dict, *, check_search: bool = False) -> dic
     for entry in entries:
         by_page[entry["page"]].append(entry)
         by_source_page[manifest["chapter_pages"][entry["source"]]].append(entry)
-    cross_pages = {
-        page: items for page, items in by_source_page.items()
-        if any(item["page"] != page for item in items)
-    }
+    index_pages = dict(by_source_page)
     documents = {}
-    for page in sorted(set(by_page) | set(cross_pages)):
+    for page in sorted(set(by_page) | set(index_pages)):
         path = book / page
         if not path.is_file():
             errors.append(f"{page}: missing rendered page")
@@ -154,26 +151,26 @@ def audit_book(book: Path, manifest: dict, *, check_search: bool = False) -> dic
     indexes_checked = 0
     for page, doc in documents.items():
         indexes = [n for n in doc.nodes if n.has_class("print-companion-index")]
-        if page not in cross_pages:
+        if page not in index_pages:
             if indexes:
-                errors.append(f"{page}: unexpected cross-chapter companion index")
+                errors.append(f"{page}: unexpected companion index")
             continue
         if len(indexes) != 1:
-            errors.append(f"{page}: expected one cross-chapter index; found {len(indexes)}")
+            errors.append(f"{page}: expected one companion index; found {len(indexes)}")
             continue
         index = indexes[0]
         if index.within_disclosure():
             errors.append(f"{page}: companion index is nested in another details element")
         expected = Counter(
-            (entry["label"], (entry["page"], entry["anchor"]))
-            for entry in cross_pages[page]
+            (index_text(entry), (entry["page"], entry["anchor"]))
+            for entry in index_pages[page]
         )
         actual = Counter(
             (normalized(link.text()), target_of(page, link.attrs.get("href", "")))
             for link in index.descendants("a")
         )
         if actual != expected:
-            errors.append(f"{page}: cross-chapter index labels or relative targets differ from manifest")
+            errors.append(f"{page}: companion index labels or relative targets differ from manifest")
         indexes_checked += 1
 
     search_checked = 0
@@ -199,8 +196,8 @@ def audit_book(book: Path, manifest: dict, *, check_search: bool = False) -> dic
         "entries_expected": len(entries),
         "target_pages_expected": len(by_page),
         "labels_checked": labels_checked,
-        "cross_chapter_indexes_expected": len(cross_pages),
-        "cross_chapter_indexes_checked": indexes_checked,
+        "indexes_expected": len(index_pages),
+        "indexes_checked": indexes_checked,
         "search_checked": search_checked,
         "errors": errors,
     }
@@ -220,8 +217,8 @@ def main() -> int:
         print(f"ERROR: {error}")
     print(
         f"print companions: {report['labels_checked']}/{report['entries_expected']} labels, "
-        f"{report['cross_chapter_indexes_checked']}/{report['cross_chapter_indexes_expected']} "
-        f"cross-chapter indexes; {len(report['errors'])} errors"
+        f"{report['indexes_checked']}/{report['indexes_expected']} "
+        f"chapter lists; {len(report['errors'])} errors"
     )
     if args.check_search:
         print(f"search index: {report['search_checked']}/{report['entries_expected']} direct label records")

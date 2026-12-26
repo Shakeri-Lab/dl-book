@@ -609,8 +609,12 @@ misdiagnosis deserves to be made explicit.
   appendix, and statistical-learning appendix retain a visibly unavailable,
   non-linking notebook placeholder rather than a dead link.
 - Public notebooks are generated artifacts, not a second manuscript. Preserve the
-  learner-visible Plan text and Python in source order, strip Quarto directives and
-  hidden plotting/layout harnesses, and add only one generated bootstrap cell. That
+  learner-visible Plan text and Python in source order, strip Quarto directives, and add
+  only one generated bootstrap cell. The `echo: false` cells that draw the figures follow
+  in source order, each folded in Jupyter and Colab and preceded by a note that links to
+  its figure; they never print. A cell that starts an Experiment carries the label and
+  title from `data/print-companions.json`, which also supplies the **Run and watch** list
+  at the top of every chapter. The
   bootstrap must name a full source commit, install exact runtime pins, fetch only the
   manifest-declared assets from that commit, verify every asset by SHA-256, and remain
   silent. If a hidden cell mixes required imports or deterministic setup with plotting,

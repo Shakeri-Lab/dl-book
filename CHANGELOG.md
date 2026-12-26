@@ -1,3 +1,18 @@
+# Rolling post-v1.4: code to run, animations to watch
+
+- **Notebooks draw the figures.** `scripts/export_notebooks.py` now exports the 93 `echo: false` cells that draw
+  figures or define their drawing helpers. They keep their source order, arrive folded in Jupyter and Colab
+  (`dlbook-figure`), and follow a note that links to the figure on its page. From Chapter 13 on, the notebooks
+  used to draw nothing.
+- **Named experiments.** 146 Experiments start under a heading with their label, title and a link to the page.
+- **Run and watch.** Every page with labelled items opens with a folded list of its experiments and animations.
+  Titles live in `data/print-companions.json`, which `load_manifest` now requires.
+- **Preface.** A new section says how to run the notebooks and how to use the animations.
+- **Audits.** `audit_notebook_exports.py` checks each figure cell's source, order, fold and note, and that an
+  executed copy drew an image. `audit_print_companions.py` requires the list on every such page.
+- **Unchanged.** No recorded output or replay changed. Two figure labels in Chapter 16 now escape their
+  backslashes, which removes a Python warning and leaves the drawing as it was.
+
 # Rolling post-v1.4: the chapters gain the book's newer material
 
 - **Chapter 6** traces its two principles to visual neuroscience (Hubel and Wiesel, the Neocognitron, LeCun).

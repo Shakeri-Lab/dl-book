@@ -31,6 +31,8 @@ def load_manifest(path: Path = MANIFEST) -> dict:
             raise ValueError(f"Invalid companion page: {page}")
         if not re.fullmatch(r"[a-zA-Z0-9_-]+", anchor):
             raise ValueError(f"Invalid companion anchor: {anchor}")
+        if not entry.get("title", "").strip() or entry["title"].endswith("."):
+            raise ValueError(f"{label} needs a title without a final period")
         if entry["source"] not in data["chapter_pages"]:
             raise ValueError(f"Missing chapter page for {entry['source']}")
         labels.add(label)
@@ -90,6 +92,47 @@ def generated(body: str) -> str:
     return f"<!-- print-companion:start -->{body}<!-- print-companion:end -->\n"
 
 
+def index_text(entry: dict) -> str:
+    """An item's text in its chapter's list."""
+
+    return f'{entry["label"]}: {entry["title"]}' if entry.get("title") else entry["label"]
+
+
+def companion_index(entries: list[dict], page: str, has_notebook: bool) -> str:
+    """The folded list of one chapter's experiments and animations."""
+
+    counts, lists = [], []
+    for kind, heading in (("Experiment", "Run"), ("Animation", "Watch")):
+        items = [entry for entry in entries if entry["label"].startswith(kind)]
+        if not items:
+            continue
+        noun = kind.lower() + ("" if len(items) == 1 else "s")
+        counts.append(f"{len(items)} {noun}")
+        links = []
+        for entry in items:
+            target = posixpath.relpath(entry["page"], posixpath.dirname(page))
+            href = ("" if entry["page"] == page else target) + "#" + entry["anchor"]
+            links.append(f'<li><a href="{html.escape(href, quote=True)}">'
+                         f'{html.escape(index_text(entry))}</a></li>')
+        lists.append(f'<p class="print-companion-kind">{heading}</p>'
+                     '<ul>' + "".join(links) + '</ul>')
+    notes = []
+    if has_notebook:
+        notes.append("The notebook linked above runs the experiments and draws their figures.")
+    animations = sum(entry["label"].startswith("Animation") for entry in entries)
+    if animations:
+        notes.append("The animation plays in the page." if animations == 1
+                     else "The animations play in the page.")
+    if any(entry["page"] != page for entry in entries):
+        notes.append("Some items are on another chapter’s page, with its notebook.")
+    note = f'<p>{" ".join(notes)}</p>' if notes else ""
+    return (
+        '<details class="print-companion-index">'
+        f'<summary>Run and watch: {" and ".join(counts)}</summary>'
+        + note + "".join(lists) + '</details>'
+    )
+
+
 def add_companions(text: str, page: str, manifest: dict) -> str:
     """Insert labels outside targets, including outside closed animation details."""
     text = GENERATED.sub("", text)
@@ -109,23 +152,12 @@ def add_companions(text: str, page: str, manifest: dict) -> str:
         )
         edits.append((targets.label_positions[anchor][0], generated(body)))
 
-    # The print Transformer list also points to material on the Attention page.
-    # Give a reader arriving at its general chapter URL the complete set of links.
+    # Every chapter opens with the list of what a reader can run and watch there. The
+    # Transformer list also points to material on the Attention page.
     entries = [e for e in manifest["entries"]
                if manifest["chapter_pages"][e["source"]] == page]
-    if any(e["page"] != page for e in entries):
-        links = []
-        for entry in entries:
-            target = posixpath.relpath(entry["page"], posixpath.dirname(page))
-            href = ("" if entry["page"] == page else target) + "#" + entry["anchor"]
-            links.append(f'<li><a href="{html.escape(href, quote=True)}">'
-                         f'{html.escape(entry["label"])}</a></li>')
-        body = (
-            '<details class="print-companion-index">'
-            '<summary>Experiments and animations for this chapter</summary>'
-            '<p>These links include items presented on other chapter pages.</p>'
-            '<ul>' + "".join(links) + '</ul></details>'
-        )
+    if entries:
+        body = companion_index(entries, page, 'data-kind="notebook-download"' in text)
         title = re.search(r'<header\b[^>]*\bid="title-block-header"[^>]*>.*?</header>',
                           text, re.DOTALL)
         if not title:
@@ -137,7 +169,8 @@ def add_companions(text: str, page: str, manifest: dict) -> str:
             r'.*?</aside>', text[title.end():], re.DOTALL,
         )
         index_position = title.end() + (toolbar.end() if toolbar else 0)
-        edits.append((index_position, generated(body)))
+        # First, so a target that opens the page keeps its label below the list.
+        edits.insert(0, (index_position, generated(body)))
     # Preserve manifest order when several targets share a disclosure boundary.
     for _, (offset, body) in sorted(
         enumerate(edits), key=lambda item: (item[1][0], item[0]), reverse=True

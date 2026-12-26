@@ -3,6 +3,7 @@
 from copy import deepcopy
 import json
 from pathlib import Path
+import re
 import tempfile
 import unittest
 
@@ -18,7 +19,8 @@ SOURCE = "book/part1/ch01.tex"
 def manifest(*entries, chapter_pages=None):
     return {
         "entries": list(entries) or [{
-            "label": "Experiment 1.A", "page": PAGE, "anchor": "result", "source": SOURCE,
+            "label": "Experiment 1.A", "title": "A first result", "page": PAGE,
+            "anchor": "result", "source": SOURCE,
         }],
         "chapter_pages": chapter_pages or {SOURCE: PAGE},
     }
@@ -30,6 +32,11 @@ def page(body):
         '<main id="quarto-document-content"><header id="title-block-header">'
         '<h1>Chapter</h1></header>' + body + '</main></body></html>'
     )
+
+
+def disclosure(text):
+    """Where the page's own first disclosure opens, past the chapter's list."""
+    return re.search(r'<details(?! class="print-companion-index")', text).start()
 
 
 def search_page(href=PAGE, title="Example chapter"):
@@ -64,7 +71,7 @@ class HtmlLabelsTest(unittest.TestCase):
     def test_label_precedes_closed_details_target(self):
         original = page('<details id="result"><summary>Animation</summary><p>Frame</p></details>')
         updated = add_companions(original, PAGE, manifest())
-        self.assertLess(updated.index('class="print-companion-label"'), updated.index('<details'))
+        self.assertLess(updated.index('class="print-companion-label"'), disclosure(updated))
 
     def test_nested_target_label_stays_outside_all_disclosures(self):
         for open_attribute in ("", " open"):
@@ -74,7 +81,7 @@ class HtmlLabelsTest(unittest.TestCase):
                     '<details><summary>Data</summary><div id="result">Value</div></details></details>'
                 )
                 updated = add_companions(original, PAGE, manifest())
-                self.assertLess(updated.index('class="print-companion-label"'), updated.index('<details'))
+                self.assertLess(updated.index('class="print-companion-label"'), disclosure(updated))
                 self.assertEqual(GENERATED.sub("", updated), original)
 
     def test_labels_sharing_disclosure_follow_manifest_order(self):
@@ -84,8 +91,8 @@ class HtmlLabelsTest(unittest.TestCase):
         ]
         original = page('<details><summary>Group</summary><div id="first"></div><div id="second"></div></details>')
         updated = add_companions(original, PAGE, manifest(*entries))
-        self.assertLess(updated.index('>Experiment 1.B</a>'), updated.index('>Animation 1.A</a>'))
-        self.assertLess(updated.index('>Animation 1.A</a>'), updated.index('<details'))
+        self.assertLess(updated.rindex('>Experiment 1.B</a>'), updated.rindex('>Animation 1.A</a>'))
+        self.assertLess(updated.rindex('>Animation 1.A</a>'), disclosure(updated))
 
     def test_label_stays_outside_collapsible_quarto_callout(self):
         for initial_state in ("collapse", "collapse show"):
@@ -126,6 +133,29 @@ class HtmlLabelsTest(unittest.TestCase):
         self.assertEqual(add_companions(updated, origin, data), updated)
         self.assertLess(updated.index('</header>'), updated.index('class="print-companion-index"'))
 
+    def test_every_chapter_lists_what_to_run_and_watch(self):
+        entries = [
+            {"label": "Experiment 1.A", "title": "Two & three", "page": PAGE,
+             "anchor": "run", "source": SOURCE},
+            {"label": "Animation 1.A", "title": "Shorter steps", "page": PAGE,
+             "anchor": "watch", "source": SOURCE},
+        ]
+        body = '<div id="run"></div><div id="watch"></div>'
+        updated = add_companions(page(body), PAGE, manifest(*entries))
+        index = next(n for n in Document(updated).nodes if n.has_class("print-companion-index"))
+        self.assertEqual([(a.text(), a.attrs["href"]) for a in index.descendants("a")], [
+            ("Experiment 1.A: Two & three", "#run"), ("Animation 1.A: Shorter steps", "#watch"),
+        ])
+        summary = index.descendants("summary")[0].text()
+        self.assertEqual(summary, "Run and watch: 1 experiment and 1 animation")
+        self.assertNotIn("notebook", index.text())
+        with_notebook = page(
+            '<aside class="chapter-tools"><a data-kind="notebook-download" href="n.ipynb">'
+            'Download notebook</a></aside>' + body
+        )
+        self.assertIn("notebook linked above runs the experiments",
+                      add_companions(with_notebook, PAGE, manifest(*entries)))
+
     def test_cross_chapter_index_requires_title_block(self):
         data = cross_manifest()
         with self.assertRaisesRegex(ValueError, "title block missing"):
@@ -160,6 +190,14 @@ class ManifestTest(unittest.TestCase):
                 other["anchor" if duplicate_label else "label"] = "other" if duplicate_label else "Animation 1.A"
                 data["entries"].append(other)
                 with self.assertRaisesRegex(ValueError, "Duplicate print companion"):
+                    self.read(data)
+
+    def test_missing_title_fails(self):
+        for title in ("", " ", "Ends with a period."):
+            with self.subTest(title=title):
+                data = manifest()
+                data["entries"][0]["title"] = title
+                with self.assertRaisesRegex(ValueError, "needs a title"):
                     self.read(data)
 
     def test_missing_chapter_page_fails(self):
@@ -254,7 +292,7 @@ class BuiltBookAuditTest(unittest.TestCase):
         report = audit_book(self.book, self.data, check_search=True)
         self.assertEqual(report["errors"], [])
         self.assertEqual(report["labels_checked"], len(self.data["entries"]))
-        self.assertEqual(report["cross_chapter_indexes_checked"], 1)
+        self.assertEqual(report["indexes_checked"], 1)
         self.assertEqual(report["search_checked"], len(self.data["entries"]))
 
     def test_wrong_relative_index_link_is_rejected(self):
