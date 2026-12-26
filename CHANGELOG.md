@@ -10,8 +10,8 @@
 - **Preface.** A new section says how to run the notebooks and how to use the animations.
 - **Terms.** The text and figures are now © Heman Shakeri, all rights reserved (`LICENSE-text.md`); the code stays
   MIT. The Preface, footer, `README.md` and `CITATION.cff` agree, and `audit_book_contract.py` checks them.
-- **Downloads retry.** The setup cell of a notebook waits and asks again, up to four times, when the file server is
-  busy or the connection drops. A missing file or a checksum mismatch still stops at once.
+- **Downloads retry.** When GitHub's file server is busy or the connection drops, a notebook's setup cell asks a
+  second GitHub address for the file, then waits and asks both again, up to four times. A missing file or a checksum mismatch still stops at once.
 - **Audits.** `audit_notebook_exports.py` checks each figure cell's source, order, fold and note, and that an
   executed copy drew an image. `audit_print_companions.py` requires the list on every such page.
 - **Unchanged.** No recorded output or replay changed. Two figure labels in Chapter 16 now escape their
