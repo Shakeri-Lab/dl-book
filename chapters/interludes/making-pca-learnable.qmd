@@ -479,6 +479,31 @@ Learning a lower-dimensional coordinate system for data concentrated near a curv
 set is one form of **manifold learning**. The phrase names the goal, and a bottleneck need
 not recover a true manifold or its preferred coordinates.
 
+Reconstruction error can also serve as an **anomaly score** for unfamiliar inputs. That use
+needs a separate evaluation on the inputs of interest, because some unfamiliar inputs
+reconstruct well.
+
+### The $9^d$ grid, revisited {#the-grid-revisited}
+
+In @sec-06-generalization-inductive-bias our MLP reached 76.0% validation accuracy from 1,000
+fitting images, yet a grid with 9 values per pixel has $9^{784} \approx 10^{748}$ cells.
+Requiring full coverage assumes that images can occupy any cell and that labels can change
+between adjacent cells. If images lie near a set described by $k$ numbers, a grid on those $k$
+coordinates has only $9^k$ cells. Even a small $k$ can leave too many: the sixteen code
+coordinates of the [convolutional autoencoder below](#let-the-autoencoder-see-locally) give
+$9^{16} \approx 1.9 \times 10^{15}$ cells, far more than a thousand examples can fill. With
+few examples we also need labels to vary slowly along the set, so that each example tells us
+about its neighbors.
+
+In Part II we built in locality (nearby pixels form patterns) and weight sharing (a pattern
+means the same thing at every position). An autoencoder can learn structure that we leave
+unspecified. Reconstructing unlabeled inputs through a narrow code rewards finding coordinates
+along the set, as when the code in @fig-linear-nonlinear-ae nearly recovered the planted
+coordinate $t$. From 784 pixels we get a $k$-number code, on which we can fit a small model
+using labels, much like the linear probe on a pretrained trunk's features in
+@sec-09-modern-cnns-transfer. We still need to test whether the code preserves what the task
+needs.
+
 ## A code is not yet a distribution
 
 The nonlinear autoencoder can reconstruct held-out points on this curve. Can we now
@@ -572,6 +597,12 @@ Reconstruction does not identify a latent sampler or a unique decoder away from
 observed codes. These decoders agree exactly at $z=-1,0,1$ and disagree between and
 beyond those codes. At the unsupported draw $z=0.5$, their outputs differ.
 :::
+
+Interpolation between two encoded inputs, decoding
+$(1-\alpha)\vect{z}_A + \alpha\vect{z}_B$ for $0 < \alpha < 1$, passes through such
+unsupported codes. Nothing guarantees that the decoded path stays plausible or moves steadily
+from one input to the other.
+
 ::: {.callout-warning}
 ## Reconstruction does not specify a sampler
 
@@ -593,7 +624,15 @@ reparameterization trick makes the sampling step differentiable. For now, keep t
 *a code is not yet a distribution*.
 :::
 
-One useful intermediate move is **same architecture, different
+Training can shape the code before we choose a probability law for it. A narrow bottleneck
+discourages copying. A code at least as wide as the input admits the identity map, so training
+must constrain it. A code wider than the input is **overcomplete**. In a **sparse autoencoder**
+we hold the decoder columns at unit norm and add $\lambda\norm{\vect{z}}_1$ to the
+reconstruction loss, which pushes most code units to zero for each input. Sparse autoencoders
+trained on the hidden activations of language models are
+[one tool for finding interpretable features](https://openreview.net/forum?id=F76bwRSLeK).
+
+Another move is **same architecture, different
 training**. A denoising autoencoder corrupts an input to $\widetilde{\vect{x}}$ and
 asks the network to recover the clean $\vect{x}$:
 
@@ -659,10 +698,17 @@ $s(m-1)-2p+K_h$. The decoder uses $K_h=4$, $s=2$ and $p=1$, so it doubles each s
 $7\rightarrow14\rightarrow28$. Keeping that stride and padding with $3\times3$
 kernels would give $7\rightarrow13\rightarrow25$ and miss the image size.
 
+Layer by layer, the encoder has two $3\times3$ convolutions with stride 2 and padding 1, each
+followed by a ReLU, and a linear map from the $16\times7\times7$ features to the code. The
+decoder has a linear map and a ReLU back to $16\times7\times7$, then the two transposed
+convolutions, the first followed by a ReLU and the second by a sigmoid. Pixel values are scaled
+to $[0,1]$, and the sigmoid keeps every output pixel in $(0,1)$. The loss stays the squared
+error.
+
 We can now make “same architecture, different training” measurable. Both models below
 use the architecture above. One receives clean images and reconstructs clean images. The
-other receives Gaussian-corrupted images, but we score its reconstructions against the clean
-targets. We split the development file into 900 fitting and 300 validation examples, and we
+other receives images corrupted by Gaussian noise of standard deviation 0.35 and clipped to
+$[0,1]$, but we score its reconstructions against the clean targets. We split the development file into 900 fitting and 300 validation examples, and we
 evaluate on the committed 600-example shared benchmark only after validation has selected
 each checkpoint. We repeat training with five seeds. Labels never enter the experiment.
 Before the scores print, predict which arm reconstructs clean test images better and
@@ -870,6 +916,22 @@ arm achieves lower error on corrupted test images, whereas the clean-trained arm
 accurate on uncorrupted ones. Changing the input corruption changes the mapping that a
 fixed architecture learns to approximate.
 
+### U-Net: skips around the bottleneck {#u-net-skips-around-the-bottleneck}
+
+An input-aligned target, such as a class for every pixel in **semantic segmentation**, asks the
+decoder to place boundaries precisely, yet downsampling discards fine detail.
+[**U-Net**](https://doi.org/10.1007/978-3-319-24574-4_28) keeps the encoder--decoder
+architecture and deliberately bypasses its single-code bottleneck (@fig-unet). A **skip
+connection** carries the encoder's maps to each decoder stage at the same resolution. The
+decoder upsamples its coarser input, concatenates it with those maps along the channel axis,
+and convolves the result. The residual connections of @sec-09-modern-cnns-transfer join maps by
+addition. The coarsest maps combine evidence from a wide region, and the skips restore fine
+location detail. U-Net was designed for biomedical images, where labeled examples are scarce and
+precise boundaries matter, and it became a standard architecture for medical image segmentation.
+Exercise 7 examines U-Net and two successors.
+
+![U-Net with two downsampling steps. The encoder (left) halves resolution with $2\times2$ max pooling of stride 2 and doubles the channel count. The decoder (right) doubles resolution with $2\times2$ transposed convolution of stride 2 and halves the channel count. Each skip concatenates the matching encoder and upsampled maps along the channel axis. A final $1\times1$ convolution maps $c$ full-resolution channels to $K$ class scores per pixel. The original U-Net used four downsampling steps and unpadded convolutions without batch normalization, cropping each skip to fit. Here padding keeps the maps aligned when $H$ and $W$ are divisible by 4.](../../figures/generated/unet.svg){#fig-unet .responsive-wide-opt-in width=98% fig-alt="A U-shaped diagram. An image enters an encoder box of shape c by H by W. Max pooling leads down to a box of shape 2c by H over 2 by W over 2, and again to the coarsest box of shape 4c by H over 4 by W over 4. Upsampling from 4c to 2c channels leads up to a decoder box of shape 2c by H over 2 by W over 2, and upsampling from 2c to c channels leads up to a decoder box of shape c by H by W. Heavy arrows cross from each encoder box to the decoder box at the same resolution, labeled copy and concatenate, c plus c at full resolution and 2c plus 2c at half resolution. A one-by-one convolution then produces K by H by W scores. A note says that each heavy box applies two three-by-three convolutions with padding 1, each followed by batch normalization and a ReLU."}
+
 ## From fixed-size inputs to sequences {#why-a-one-shot-encoder-cannot-be-the-whole-sequence-model}
 
 An encoder compresses an input into a
@@ -888,7 +950,9 @@ For short, bounded sequences, this one-shot compression can serve as a crude bas
   compresses a three-word phrase or a thousand-word contract.
 - **No direct access to discarded detail.** Word order, subordinate clauses and every
   intermediate detail must pass through the same static handoff. Once the encoder discards a
-  detail to fit its bottleneck, the decoder cannot look back to retrieve it.
+  detail to fit its bottleneck, the decoder cannot look back to retrieve it. A U-Net decoder
+  can look back through its skips (@fig-unet), because its output shares the input's grid. In
+  translation, source and target tokens need not line up position by position.
 
 Padding or truncating inputs to a maximum length gives no incremental update rule either.
 What we need is a **time-homogeneous state update**, one rule applied at every step:
@@ -926,7 +990,8 @@ Answer these questions without looking back.
 ## Okay, so: compression can be learned, but it has limits {#okay-so-pca-became-a-network-then-the-code-became-a-bottleneck}
 
 1. **An autoencoder learns an input–code–reconstruction contract.** The target determines
-   what information the code is rewarded for preserving.
+   what information the code is rewarded for preserving. A narrow code, a sparsity penalty,
+   and corrupted inputs each make copying the input a poor solution.
 2. **PCA is the linear case under stated conditions.** Center the data, use an
    undercomplete linear map and squared loss, and compare subspaces or projectors, because
    the latent coordinates are arbitrary.
@@ -934,7 +999,8 @@ Answer these questions without looking back.
    the reconstruction map can follow curved structure. It gains capacity, with no
    guarantee that the code is meaningful.
 4. **Convolution preserves the spatial prior.** Transposed convolution is the adjoint
-   shape-changing operator used by the decoder, and it does not invert the encoder.
+   shape-changing operator used by the decoder, and it does not invert the encoder. When the
+   target is a per-pixel map, U-Net's skips carry fine detail around the bottleneck.
 5. **Same architecture, different contracts, different behavior.** Clean reconstruction,
    denoising, and translation pair inputs and targets in distinct ways.
 6. **A static code leaves two questions open.** How can a representation be updated as
@@ -945,6 +1011,9 @@ Answer these questions without looking back.
 
 - [Baldi and Hornik, *Neural Networks and Principal Component Analysis*](https://doi.org/10.1016/0893-6080(89)90014-2): the qualified principal-subspace result for linear autoencoders.
 - [Vincent et al., *Extracting and Composing Robust Features with Denoising Autoencoders*](https://www.cs.toronto.edu/~larocheh/publications/icml-2008-denoising-autoencoders.pdf): noisy-input, clean-target representation learning.
+- [Ronneberger, Fischer, and Brox, *U-Net: Convolutional Networks for Biomedical Image Segmentation*](https://doi.org/10.1007/978-3-319-24574-4_28): the encoder–decoder with concatenated skips of @fig-unet.
+- [Zhou et al., *UNet++: A Nested U-Net Architecture for Medical Image Segmentation*](https://doi.org/10.1007/978-3-030-00889-5_1), and [Milletari, Navab, and Ahmadi, *V-Net: Fully Convolutional Neural Networks for Volumetric Medical Image Segmentation*](https://doi.org/10.1109/3DV.2016.79): the two variants of Exercise 7.
+- [Huben et al., *Sparse Autoencoders Find Highly Interpretable Features in Language Models*](https://openreview.net/forum?id=F76bwRSLeK): sparse autoencoders trained on the hidden activations of language models.
 - [PyTorch, `ConvTranspose2d`](https://pytorch.org/docs/stable/generated/torch.nn.ConvTranspose2d.html): the framework operator and output-shape conventions used in the independently derived implementation.
 - [Tatoeba](https://tatoeba.org/en/downloads): an openly licensed, crowd-sourced collection of sentences and their translations; one common source for the running translator of Exercise 6.
 - [Elliott, Frank, Sima'an, and Specia, *Multi30K: Multilingual English-German Image Descriptions*](https://arxiv.org/abs/1605.00459): a small parallel corpus often used for translation exercises.
@@ -982,3 +1051,24 @@ Answer these questions without looking back.
    measure the fraction of sentences truncated, token accuracy by source length, and
    whether a sentence and its reordering receive the same code. Keep the numbers: the
    next chapter tests its designs against these failures.
+7. **(Pencil.)** **From autoencoder to U-Net.** (a) Locate three ideas from Part II in the
+   U-Net of @fig-unet. Name each and explain which problem it solves. (b) Compare U-Net's skip
+   concatenation with the residual addition of @fig-residual-stream. If a decoder stage's
+   upsampled and skip maps each have $c$ channels, count the weights of a $3\times3$
+   convolution with $c$ output channels for each choice. What does concatenation keep separate
+   that addition mixes? When would you prefer addition? (c) Trace $H = 25$ through two
+   $2\times2$ max poolings of stride 2 (@eq-outsize) followed by two upsamplings that each
+   double the height. Where do the skip and upsampled maps disagree? How must the decoder
+   respond? Why did unpadded convolutions force the original U-Net to crop every skip map?
+   **(Audit.)** (d) Name two limitations of the design for high-resolution images, considering
+   how much of the image the coarsest block sees and how much memory the skip maps hold, and
+   propose one modification for each, with its cost. **Research extension (optional).** (e)
+   UNet++ fills each skip pathway with densely connected convolution blocks, each also fed from
+   the level below. What gap between encoder and decoder maps is this meant to narrow, and what
+   does it cost? V-Net uses three-dimensional convolutions, residual stages,
+   strided-convolution downsampling, and a differentiable loss based on the Dice overlap
+   $2|A \cap B|/(|A|+|B|)$ between the predicted region $A$ and the true region $B$. Why might
+   residual stages matter more for volumes, and why might an overlap loss suit scans in which
+   the target occupies few voxels? Compare U-Net, UNet++ and V-Net in a table on parameter
+   count, memory, training difficulty, inference speed and suitable applications, and mark
+   which entries follow from counting and which would need a measurement.

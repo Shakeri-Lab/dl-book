@@ -49,4 +49,4 @@ Blue input cells, dashed grey zeros, a neutral window and ruler, green outputs.
 
 | Source | SHA-256 |
 |---|---|
-| `chapters/part2/08-cnn.qmd` | `07ba39e8d46eebc3e69e668aaacf1914e549f3be074e61c5f617369f99da91f9` |
+| `chapters/part2/08-cnn.qmd` | `05a52c69fcd1d3b72f1b74e6e871f34602bab4a2d6d391119b32f27550f61bc7` |

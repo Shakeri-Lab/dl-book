@@ -2,8 +2,8 @@
 """Audit public notebooks, canonical references, and executed copies.
 
 The source notebooks are publication artifacts: they must contain exactly the
-learner-visible Plan -> Code surfaces, a commit-pinned bootstrap, and no saved
-execution state.  When ``--executed-dir`` is supplied, this audit additionally
+learner-visible Plan -> Code surfaces, the folded cells that draw the unit's
+figures, a commit-pinned bootstrap, and no saved execution state.  When ``--executed-dir`` is supplied, this audit additionally
 requires an executed copy of every selected notebook.  When full internal
 references are supplied, the primary gate compares public and canonical
 learner-visible stdout byte for byte inside the same clean runtime.  The
@@ -78,10 +78,13 @@ EXPECTED_UNIT_PAIRS = (
         "chapters/appendices/a3-precision-performance.qmd",
     ),
 )
-EXPECTED_VISIBLE_SURFACES = 197
-EXPECTED_EXECUTABLE_SURFACES = 196
-EXPECTED_INCLUDE_SURFACES = 4
+EXPECTED_VISIBLE_SURFACES = 199
+EXPECTED_EXECUTABLE_SURFACES = 198
+EXPECTED_INCLUDE_SURFACES = 5
 EXPECTED_HIDDEN_CELLS = 97
+EXPECTED_FIGURE_CELLS = 93
+EXPECTED_EXPERIMENT_HEADINGS = 146
+EXPERIMENT_HEADING_RE = re.compile(r"^### Experiment (?:\d+|[A-E])\.[A-Z0-9]+: \S", re.MULTILINE)
 REVISION_RE = re.compile(r"[0-9a-f]{40}")
 RAW_REPO_PREFIX = "https://raw.githubusercontent.com/Shakeri-Lab/dl-book/"
 SOURCE_REPO_PREFIX = "https://github.com/Shakeri-Lab/dl-book/blob/"
@@ -254,13 +257,84 @@ def _expected_assets(
     return actual
 
 
+FIGURE_TAGS = {"dlbook-figure", "dlbook-figure-note"}
+
+
+def audit_figure_cells(
+    cells: list[dict[str, Any]],
+    surfaces: list[Any],
+    figures: tuple[Any, ...],
+    headings: dict[int, str],
+    label: str,
+    errors: list[str],
+) -> None:
+    """Require every figure cell once, folded, in source order beside its note."""
+
+    notes = [cell for cell in cells if "dlbook-figure-note" in tags(cell)]
+    codes = [cell for cell in cells if "dlbook-figure" in tags(cell)]
+    if len(notes) != len(figures) or len(codes) != len(figures):
+        errors.append(
+            f"{label}: expected {len(figures)} figure cells, found {len(notes)} notes "
+            f"and {len(codes)} code cells"
+        )
+        return
+    order = [
+        cell.get("metadata", {}).get("dlbook", {}).get("source_line", 0)
+        for cell in cells[1:]
+    ]
+    if order != sorted(order):
+        errors.append(f"{label}: figure cells are out of manuscript order")
+    expected_lines = sorted(
+        [surface.source_line for surface in surfaces] * 2
+        + [figure.source_line for figure in figures] * 2
+    )
+    if order != expected_lines:
+        errors.append(f"{label}: cells do not match the manuscript's code cells")
+    for ordinal, (figure, note, code) in enumerate(
+        zip(figures, notes, codes), start=1
+    ):
+        name = f"{label}: figure cell {ordinal}"
+        if note.get("id") != f"figure-note-{ordinal:03d}":
+            errors.append(f"{name} note has an unstable cell id")
+        if code.get("id") != f"figure-{ordinal:03d}":
+            errors.append(f"{name} has an unstable cell id")
+        if note.get("cell_type") != "markdown" or code.get("cell_type") != "code":
+            errors.append(f"{name} needs a markdown note and a code cell")
+        if cells.index(code) != cells.index(note) + 1:
+            errors.append(f"{name} is separated from its note")
+        heading = headings.get(figure.source_line)
+        if cell_source(note) != (heading + "\n\n" if heading else "") + figure.note:
+            errors.append(f"{name} note differs from the manuscript")
+        source = cell_source(code)
+        if source != figure.code:
+            errors.append(f"{name} differs from the manuscript")
+        if "#|" in source or "notebook-support-" in source:
+            errors.append(f"{name} prints a Quarto or export directive")
+        metadata = code.get("metadata", {})
+        if metadata.get("cellView") != "form" or metadata.get("jupyter") != {
+            "source_hidden": True
+        }:
+            errors.append(f"{name} must arrive folded in Jupyter and Colab")
+        for cell in (note, code):
+            recorded = cell.get("metadata", {}).get("dlbook", {})
+            if (
+                recorded.get("native_ordinal") != figure.native_ordinal
+                or recorded.get("anchor") != figure.anchor
+                or recorded.get("learner_visible") is not False
+            ):
+                errors.append(f"{name} metadata differs from the manuscript")
+
+
 def audit_source_notebook(
     path: Path,
     unit: Any,
     surfaces: list[Any],
     support_code: str,
     errors: list[str],
+    figures: tuple[Any, ...] = (),
+    headings: dict[int, str] | None = None,
 ) -> dict[str, Any] | None:
+    headings = headings or {}
     document = load_notebook(path, errors)
     if document is None:
         return None
@@ -310,6 +384,7 @@ def audit_source_notebook(
         "source_url": expected_source_url,
         "requirements": list(PINNED_REQUIREMENTS),
         "learner_visible_surfaces": len(surfaces),
+        "figure_cells": len(figures),
     }
     if unit.support is None:
         expected_support = None
@@ -384,7 +459,9 @@ def audit_source_notebook(
         *PINNED_REQUIREMENTS,
         revision,
         "_bootstrap_hashlib.sha256",
-        "_bootstrap_urlrequest.urlretrieve",
+        "_bootstrap_urlrequest.urlopen",
+        "_bootstrap_fetch(_record['path']",
+        "'?ref=' + _BOOK_REVISION",
         RAW_REPO_PREFIX,
     ):
         if token and token not in bootstrap_source:
@@ -429,6 +506,10 @@ def audit_source_notebook(
     cell_ids = [cell.get("id") for cell in cells]
     if len(set(cell_ids)) != len(cell_ids):
         errors.append(f"{label}: notebook cell ids must be unique")
+
+    audit_figure_cells(cells, surfaces, figures, headings, label, errors)
+    # The figure cells have their own contract; the rest is the Plan -> Code sequence.
+    cells = [cell for cell in cells if not tags(cell) & FIGURE_TAGS]
 
     plan_cells = [cell for cell in cells if "dlbook-plan" in tags(cell)]
     exported_visible = visible_cells(document)
@@ -498,7 +579,10 @@ def audit_source_notebook(
         if plan_meta != surface_meta:
             errors.append(f"{label}: plan {ordinal} metadata differs from its surface")
 
-        expected_plan = ("**Plan**\n\n" + surface.plan).strip()
+        heading = headings.get(surface.source_line)
+        expected_plan = (
+            (heading + "\n\n" if heading else "") + "**Plan**\n\n" + surface.plan
+        ).strip()
         if cell_source(plan_cell).strip() != expected_plan:
             errors.append(f"{label}: plan {ordinal} differs from source Plan")
         expected_source = surface.code.strip()
@@ -619,7 +703,9 @@ def audit_reference_notebook(
         *PINNED_REQUIREMENTS,
         revision,
         "_bootstrap_hashlib.sha256",
-        "_bootstrap_urlrequest.urlretrieve",
+        "_bootstrap_urlrequest.urlopen",
+        "_bootstrap_fetch(_record['path']",
+        "'?ref=' + _BOOK_REVISION",
         RAW_REPO_PREFIX,
         "Canonical hidden cells follow in source order",
     ):
@@ -826,6 +912,15 @@ def audit_executed_copy(
                     f"{label}: cell {index} raised {output.get('ename')}: "
                     f"{output.get('evalue')}"
                 )
+        if (
+            "dlbook-figure" in tags(after)
+            and any(call in cell_source(after) for call in ("plt.figure(", "plt.subplots("))
+            and not any(
+                "image/png" in output.get("data", {})
+                for output in after.get("outputs", [])
+            )
+        ):
+            errors.append(f"{label}: figure cell {index} drew no figure")
     return executed
 
 
@@ -1062,17 +1157,23 @@ def main() -> int:
         from export_notebooks import (
             _quarto_conversion,
             _support_code,
+            collect_figure_cells,
             collect_surfaces,
+            experiment_headings,
             parse_document,
         )
     except (ImportError, ModuleNotFoundError) as error:
         errors.append(f"cannot import notebook exporter: {error}")
         collect_surfaces = None
         parse_document = None
+        collect_figure_cells = None
+        experiment_headings = None
         _support_code = None
         _quarto_conversion = None
 
     total_surfaces = 0
+    figure_cells = 0
+    experiment_count = 0
     executable_surfaces = 0
     include_surfaces = 0
     hidden_cells = 0
@@ -1104,7 +1205,23 @@ def main() -> int:
         total_surfaces += len(surfaces)
         executable_surfaces += sum(bool(surface.executable) for surface in surfaces)
         include_surfaces += sum(surface.include is not None for surface in surfaces)
-        audit_source_notebook(path, unit, surfaces, support_code, errors)
+        figures = (
+            collect_figure_cells(parsed, unit)
+            if parsed is not None and collect_figure_cells is not None
+            else ()
+        )
+        headings = (
+            experiment_headings(parsed, unit, figures)
+            if parsed is not None and experiment_headings is not None
+            else {}
+        )
+        figure_cells += len(figures)
+        experiment_count += sum(
+            len(EXPERIMENT_HEADING_RE.findall(text)) for text in headings.values()
+        )
+        audit_source_notebook(
+            path, unit, surfaces, support_code, errors, figures, headings
+        )
 
         reference_path: Path | None = None
         if args.reference_source_dir is not None:
@@ -1255,6 +1372,16 @@ def main() -> int:
                 f"notebook source corpus has {hidden_cells} hidden harness cells; "
                 f"expected {EXPECTED_HIDDEN_CELLS}"
             )
+        if figure_cells != EXPECTED_FIGURE_CELLS:
+            errors.append(
+                f"notebook corpus has {figure_cells} figure cells; "
+                f"expected {EXPECTED_FIGURE_CELLS}"
+            )
+        if experiment_count != EXPECTED_EXPERIMENT_HEADINGS:
+            errors.append(
+                f"notebook corpus names {experiment_count} Experiments; "
+                f"expected {EXPECTED_EXPERIMENT_HEADINGS}"
+            )
         if args.executed_dir is not None:
             executed_files = {path.name for path in args.executed_dir.glob("*.ipynb")}
             if executed_files != expected_files:
@@ -1304,6 +1431,7 @@ def main() -> int:
     summary = (
         f"PASS: {len(selected)} notebook(s), {total_surfaces} visible surfaces "
         f"({executable_surfaces} executable, {include_surfaces} transcluded), "
+        f"{figure_cells} folded figure cells, {experiment_count} named Experiments, "
         f"commit-pinned clean source artifacts{execution}"
     )
     if args.executed_reference_dir is not None:

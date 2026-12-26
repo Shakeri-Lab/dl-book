@@ -109,7 +109,7 @@ and `scripts/audit_excerpt_fixtures.py` enforces both.
 
 | Manuscript source | SHA-256 |
 |---|---|
-| `chapters/part2/07-filters-convolution.qmd` | `5977ce88768e0198e9413d17e403cbd9a0dcb443b4fc514fed089c339b996241` |
+| `chapters/part2/07-filters-convolution.qmd` | `bee7268db7bd56c82045c57f5ed136f5adfbb7ea919baa673316bb8bd4b49c67` |
 
 ## Integration and PDF boundary
 

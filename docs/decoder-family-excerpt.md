@@ -210,6 +210,6 @@ Lecture paths are relative to the lecture repository root.
 
 | Source | SHA-256 |
 |---|---|
-| `chapters/interludes/making-pca-learnable.qmd` | `8d10f2b4c308bfbb68a28689f1612bc35c36e2b38bd607911991de1007ce447b` |
+| `chapters/interludes/making-pca-learnable.qmd` | `b6c5f4f1d5b0217f098f16b659ab94797863d008d84a8d799dd4aa02c79824c8` |
 | `6050-Interlude-Autoencoders/lecture.jsx` | `2d2a0d2bd4c9a8314a79e9bb7ea0afa98077a6ec30ab5e4eb7613fa6e64e91f4` |
 | `6050-Interlude-Autoencoders/STORYBOARD.md` | `3d5686f60c10edb6e5b83236adeebccb933811718e3b08d86d10fe6b2921ddba` |

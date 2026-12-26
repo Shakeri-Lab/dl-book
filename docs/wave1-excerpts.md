@@ -56,9 +56,9 @@ Digests recomputed with `shasum -a 256` while writing this receipt:
 | Source | SHA-256 |
 |---|---|
 | `chapters/part1/02-logistic-softmax.qmd` | `119424f3869fb1f1cba21397bc3849860ab90df362bfe073abe1aca0393a8256` |
-| `chapters/part1/05-backpropagation.qmd` | `c13f3a90b14cd8def1acbb4a67e8c0beb143eba7ec77399b13dcb7c74526065e` |
-| `chapters/part3/10-sequences-rnn.qmd` | `d2284b4167d881cf1b3935427ce381a76817988e0bdcebd2de429f5520edec4a` |
-| `chapters/appendices/a3-precision-performance.qmd` | `878a18542000d1ae9f030741655b2d9f91197d0e7ca7c56e9b430e7aa51318d4` |
+| `chapters/part1/05-backpropagation.qmd` | `3ba98e894fbf17ec032b169d72de0adb490261b3f435c7aa09d199ee0e221a56` |
+| `chapters/part3/10-sequences-rnn.qmd` | `327273079671eef9ff908b80c19c822aba67f0ecabf4981c3023316ec1528d5f` |
+| `chapters/appendices/a3-precision-performance.qmd` | `1d6a291b192c3fe452edd19faa0a7e95d5b59b3b61b6d088ab5dc80298022cc2` |
 
 The appendix is here because one witness `gate-product` displays is printed there and not
 in Chapter 10; see *Where 8.27 × 10⁻²⁵ is printed* below.

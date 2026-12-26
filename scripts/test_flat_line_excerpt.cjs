@@ -485,19 +485,18 @@ test('flat line: typography, voice and inertness', t => {
   assert.doesNotMatch(css + panel + player, /(?:class="|\.)column-/, "no class in Quarto's reserved column-* namespace");
 });
 
-test('integration: the excerpt closes "What if the map could bend?" before the next heading', () => {
+test('integration: the excerpt follows the manifold-learning paragraph of "What if the map could bend?"', () => {
   const filter = fs.readFileSync(path.join(ROOT, scene.filter), 'utf8');
   assert.match(filter, /^(?:--[^\n]*\n)+if not FORMAT:match\("\^html"\) then return \{\} end/);
   const config = fs.readFileSync(path.join(ROOT, '_quarto.yml'), 'utf8');
   assert.match(config, /^\s+- interactives\/flat-line\/player\.js$/m);
   const chapter = chapterSource(NAME);
-  assert.equal(scene.anchor.type, 'before-heading');
-  assert.equal(scene.anchor.target, 'A code is not yet a distribution');
-  const headings = chapter.split('\n').filter(line => /^#{2,}\s/.test(line)).map(line => line.replace(/^#+\s+/, '').replace(/\s*\{.*\}\s*$/, ''));
-  assert.equal(headings.filter(heading => heading === scene.anchor.target).length, 1, 'the heading occurs once');
-  const at = chapter.indexOf(`## ${scene.anchor.target}`), end = 'true manifold or its preferred coordinates.';
+  assert.equal(scene.anchor.type, 'after-paragraph');
+  assert.equal(scene.anchor.target, 'not recover a true manifold or its preferred coordinates.');
+  assert.equal(chapter.split(scene.anchor.target).length, 2, 'the anchor sentence occurs once');
   const bend = chapter.indexOf('## Nonlinear autoencoders'), figure = chapter.indexOf('::: {#fig-linear-nonlinear-ae}');
-  const paragraph = chapter.indexOf(end);
-  assert(bend >= 0 && bend < figure && figure < paragraph && paragraph < at, 'after the figure and the manifold-learning paragraph');
-  assert.match(chapter.slice(paragraph + end.length, at), /^\s*$/, 'nothing between that paragraph and the heading');
+  const paragraph = chapter.indexOf(scene.anchor.target), end = paragraph + scene.anchor.target.length;
+  assert(bend >= 0 && bend < figure && figure < paragraph, 'after the figure, in the section that lets the map bend');
+  assert(chapter.slice(end).startsWith('\n\n'), 'the anchor sentence ends its paragraph');
+  assert(end < chapter.indexOf('### The $9^d$ grid, revisited'), 'before the section moves on to the grid');
 });

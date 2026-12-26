@@ -21,8 +21,8 @@ const {staticFrame} = require('./render_static_frames.cjs');
 
 const NAME = 'gate-product-excerpt';
 const scene = entry(NAME);
-// Chapter 10 writes the direct cell-state product of forget gates and prints no constant-gate
-// power; the appendix prints the value 0.5^80 = 8.27e-25. The audit checks a scene's literals
+// The sequences chapter writes the direct cell-state product of forget gates and rounds its
+// constant-gate power to 10^-24; the appendix prints the value 0.5^80 = 8.27e-25. The audit checks a scene's literals
 // only against its own chapter, so this scene's second chapter is bound here instead.
 const APPENDIX = 'chapters/appendices/a3-precision-performance.qmd';
 const appendixSource = () => fs.readFileSync(path.join(ROOT, APPENDIX), 'utf8');
@@ -344,10 +344,10 @@ test('gate-product: the count is attributed in both roundings, and every printed
   const appendixRounding = scientific(atHalf, 2);
   assert.equal(chapterRounding, '10⁻²⁴');
   assert.equal(appendixRounding, '8.27 × 10⁻²⁵');
-  // Chapter 10 no longer prints this constant-gate power, so the transcript's order of
-  // magnitude is the panel's own rounding and its value is attributed to the appendix alone.
-  assert(!chapterSource(NAME).includes(`0.5^{${values.horizon}}`),
-    'chapter 10 prints 0.5^80 again, so the transcript should attribute its rounding to the chapter');
+  // The sequences chapter prints this constant-gate power rounded to an order of magnitude, so
+  // the transcript attributes that rounding to the chapter and the value to the appendix.
+  assert(chapterSource(NAME).includes(`$0.5^{${values.horizon}} \\approx 10^{${exponent}}$`),
+    'the chapter no longer prints 0.5^80, so the transcript should not attribute a rounding to it');
   const sciExponent = Math.floor(Math.log10(atHalf));
   const mantissa = (atHalf / Math.pow(10, sciExponent)).toFixed(2);
   assert.equal(`${mantissa} × 10${superscript(sciExponent)}`, appendixRounding);
@@ -357,7 +357,7 @@ test('gate-product: the count is attributed in both roundings, and every printed
   // spent on the ratio and the "not exactly zero" claim), and the endpoint label is
   // literally the string the appendix prints.
   const transcript = f.root.querySelector('.mechanism-transcript').textContent;
-  for (const text of [scientific(atHalf), chapterRounding, appendixRounding, 'Appendix A3', scientific(atOpen)]) {
+  for (const text of [scientific(atHalf), `${chapterRounding} in the chapter's rounding`, appendixRounding, 'Appendix A3', scientific(atOpen)]) {
     assert(transcript.includes(text), `the transcript no longer carries ${text}`);
   }
   assert.equal(valueText(f, 'end-ref'), appendixRounding);

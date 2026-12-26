@@ -1,4 +1,4 @@
-# Encoder–Decoder, Teacher Forcing, Beam Search {#sec-11-encoder-decoder}
+# Recurrent Encoder–Decoder: Sequence to Sequence {#sec-11-encoder-decoder}
 
 <!-- lecture-source: m06_lecture-6-encoder-decoder-architectures_XxePU8jubto.txt
      (spine #1-3, #9: fixed-size contract, variable-length challenge, bridge to
@@ -48,7 +48,18 @@ the character-level language model did. The encoder may be any network that maps
 source to a context. Here both networks are RNNs: the context is the encoder's final
 state, the entire input compressed into fixed-size memory, and the decoder starts *from*
 that state. Passing the encoder's final state to the decoder is the **handoff**. The
-pair is a language model conditioned on the source.
+pair is a language model conditioned on the source: for a source $\vect{x}$ and a target
+$\vect{y} = (y_1, \dots, y_T)$, it factorizes the target's probability into next-token
+conditionals,
+
+$$
+p_\theta(\vect{y}\mid\vect{x}) \;=\; \prod_{t=1}^{T+1}
+p_\theta(y_t \mid \vect{y}_{<t}, \vect{x}),
+$$ {#eq-seq2seq-factorization}
+
+where $\vect{y}_{<t} = (y_1, \dots, y_{t-1})$ is the target prefix before position $t$ and
+$y_{T+1}$ is the end token `<eos>`, whose factor is the probability of stopping right after
+$y_T$. Each decoder step computes one of these conditionals.
 
 Our laboratory task keeps the core mechanics of translation:
 **date normalization**. The source language consists of human-readable dates in several
@@ -278,20 +289,70 @@ ax.text(9.1, 0.6, "decoder (outputs fed back as inputs)", ha="center",
 plt.tight_layout(); plt.show()
 ```
 
+## Training on target prefixes {#training-on-target-prefixes}
+
+During training, the token the decoder reads before each prediction can come from the observed
+target or from the model's own previous prediction. With **teacher forcing** we use the observed
+token, so each position evaluates one factor of @eq-seq2seq-factorization given the source and
+the observed prefix.
+
+Write $y_0$ for `<bos>` and $y_{T+1}$ for `<eos>`. The decoder reads $(y_0, \dots, y_T)$ and is
+graded on $(y_1, \dots, y_{T+1})$. Its prediction at position $t$ depends on the source and on
+$y_0, \dots, y_{t-1}$ and is graded on $y_t$, which is never among those inputs. `<bos>` is never
+a label, and `<eos>` is never an input at a graded position. On `march 5, 2021`, the decoder reads
+`<bos>`, `2`, …, `0`, `5` and is graded on `2`, `0`, …, `5`, `<eos>`.
+
+In a minibatch of $B$ examples, let $m_{b,t}$ be 1 for a graded label at position $t$ of example
+$b$ and 0 for padding. This **loss mask** excludes the `<pad>` labels. With teacher forcing, the
+loss averages the graded tokens' negative log-probabilities,
+
+$$
+\mathcal{L}(\theta) = -\frac{1}{N}\sum_{b=1}^{B}\sum_{t} m_{b,t}\,
+\log p_\theta\bigl(y_{b,t}\mid \vect{y}_{b,<t}, \vect{x}_b\bigr),
+\qquad N = \sum_{b=1}^{B}\sum_{t} m_{b,t}.
+$$ {#eq-seq2seq-loss}
+
+For one example, the masked sum over $t$ is the negative logarithm of @eq-seq2seq-factorization,
+so minimizing @eq-seq2seq-loss is maximum likelihood on observed prefixes.
+
+@eq-seq2seq-loss pools the graded tokens of the whole minibatch, so each target counts in
+proportion to its number of graded tokens. Every date target has 11 (ten characters and `<eos>`),
+so $N = 11B$ and the loss is a mean of per-example terms, Case 1 of @sec-04-estimator-cases.
+Targets of unequal length change this. A **per-sequence mean** averages each target's token
+losses first and then averages the targets, so the two reductions differ and a reported loss
+should name its reduction. For two targets with 3 and 5 graded tokens, the token-pooled mean
+weights the targets' mean token losses by $3/8$ and $5/8$, and the per-sequence mean weights them
+by $1/2$ and $1/2$. With unequal lengths, $N$ also varies across minibatches, so the pooled mean
+is a ratio of random sums, Case 2: as an estimate of the average token loss over the whole
+corpus it is slightly biased, by an amount that depends on how minibatches are drawn.
+
+Over a whole evaluation set, the token-pooled loss in natural-log units is often reported through
+its exponential, the **perplexity** $\exp(\mathcal{L})$. A model that spreads its probability
+evenly over the 14 entries of the target vocabulary has $\mathcal{L} = \ln 14 \approx 2.64$ and
+perplexity 14. Two perplexities are comparable only under the same tokenization, data, and
+per-token averaging.
+
+With teacher forcing we know all decoder inputs in advance, so the whole shifted target can enter
+the decoder in one call. A recurrent decoder still computes each state from the preceding one.
+Decoders that carry no state between positions, such as the nonrecurrent Transformer decoders of
+Part IV, can compute all positions in parallel. In such a decoder, input $t+1$ holds $y_t$, the
+label at position $t$, so we must build in the **visibility rule** explicitly: position $t$ may
+read inputs only through position $t$. Every autoregressive decoder (one that feeds its own
+outputs back as inputs) generates sequentially, because it needs each token to produce the next.
+Training and inference share the conditional factorization and the visibility rule even when the
+order of computation differs.
+
 ## Loss masking and source-sequence processing {#the-padding-trap}
 
 Batching variable-length sequences means
 padding them to a rectangle. Unless we account for it, padding affects
 two computations:
 
-1. **The loss.** With the mean reduction used here, `ignore_index=PAD` excludes padded
-   target positions from both the cross-entropy sum and its denominator. Our targets
-   have equal length, so target padding is not tested here, and the loss is a mean of
-   per-example terms, Case 1 of @sec-04-estimator-cases. With variable lengths, the
-   number of graded tokens changes from one minibatch to the next, so the token mean
-   within each batch divides one random sum by another. That puts it in Case 2: as an
-   estimate of the average token loss over the whole corpus, it is slightly biased, by
-   an amount that depends on how minibatches are drawn.
+1. **The loss.** The loss mask of @eq-seq2seq-loss marks which target positions are
+   graded. With the mean reduction used here, `ignore_index=PAD` applies it by excluding
+   padded positions from both the cross-entropy sum and its denominator. Selecting the
+   graded positions before a plain mean gives the same value. Our targets have equal
+   length, so target padding is not tested here.
 2. **The encoder.** An **input mask** marks which source positions the encoder may
    read: 1 on real characters and 0 on padding. A zero embedding for the padding token
    is not enough. An LSTM still updates its state at a step whose input is zero, so
@@ -526,17 +587,15 @@ enforce, in two places: the loss mask (`ignore_index`) for the loss, and an inpu
 (packing, for a recurrent encoder) for the encoder. When a sequence model underperforms
 unexpectedly, audit both masks before changing the architecture. Restricting a network
 from accessing invalid positions is called **masking**. The loss mask applies this
-principle to grading. In a transformer, a *causal* mask is what turns the model into a
-language model.
+principle to grading. The visibility rule for the decoder's inputs is a mask of the same
+kind: in a Transformer, a *causal* mask is what turns the model into a language model.
 :::
 
-## Teacher forcing: conditioning on target prefixes {#teacher-forcing-training-on-the-gold-rail}
+## Teacher forcing against free-running {#teacher-forcing-training-on-the-gold-rail}
 
-Teacher forcing evaluates each observed target token conditional on the source and the
-preceding target tokens. Summing these negative log-probabilities gives the conditional
-negative log-likelihood of the observed target sequence. With teacher forcing, the loss
-in `train_seq2seq` averages these token losses over the nonpadding target positions of
-the minibatch.
+Teacher forcing trains the decoder on observed prefixes, but at inference the decoder reads
+its own outputs. The packed model above is the teacher-forced run, and we now train a
+free-running counterpart under the same protocol and budget.
 
 The two `mode` branches in the training loop above answer one question.
 When the decoder is trained, what should it receive as *its own previous output*?
@@ -608,7 +667,7 @@ accuracy faster early in training. It also creates a mismatch called **exposure 
 at inference the decoder conditions on its own predictions, which can form prefixes
 unlike any seen in training. Exposure bias comes from maximum likelihood on observed
 prefixes, whatever the decoder's architecture, so it affects every autoregressive
-decoder (one that feeds its own outputs back as inputs) trained by teacher forcing.
+decoder trained by teacher forcing.
 Training never presents the decoder with a prefix that contains its own error, so an
 early error at inference may also affect the tokens after it. We can look for this effect in the
 teacher-forced model's residual errors:
@@ -633,7 +692,9 @@ for s, t, g in errs[:3]:
     print(f"  {s!r} -> {g!r}   (truth {t})")
 ```
 ::::
-The errors are plausible-looking digit substitutions and order slips. The decoder
+The errors are plausible-looking digit substitutions and order slips. In the first and
+third, only the last digit is wrong, after a correct prefix, so neither error began early and
+compounded. Exercise 3 checks all 30. The decoder
 has learned a date-shaped language, but no hard mechanism forces each output field to
 copy the corresponding source fact. Without the observed prefix, as at inference, one
 wrong character changes the prefix for every character after it.
@@ -654,10 +715,11 @@ before the forward pass. In Exercise 3 you implement it and compare its learning
 with both training modes.
 :::
 
-## Sequence decoding: search {#getting-answers-out-search}
+## Sequence decoding: search and sampling {#getting-answers-out-search}
 
-Given a trained decoder, we want to find the output sequence with the highest
-probability. That is a *search problem* over a tree whose nodes branch
+Under @eq-seq2seq-factorization, each output $\vect{y}$ has the probability
+$p_\theta(\vect{y}\mid\vect{x})$, and **decoding** returns one output, by search or by
+sampling. Finding the most probable sequence is a *search problem* over a tree whose nodes branch
 $V=V_{\text{tgt}}$ ways. Exhaustive search examines $V^{T}$ sequences, so practical
 searches walk that tree heuristically.
 
@@ -826,6 +888,31 @@ scored tokens (`<eos>` included), and a common divisor cannot reorder candidates
 equal length. Exercise 4 inspects what happens when candidate lengths differ.
 :::
 
+### Sampling instead of searching {#sampling-instead-of-searching}
+
+Sampling draws each token from $p_\theta(y_t \mid \vect{y}_{<t}, \vect{x})$ and feeds it back, so
+a complete output is a draw from $p_\theta(\vect{y}\mid\vect{x})$. As with the character-level
+language model of @sec-10-sequences-rnn, a **temperature** $\tau$ sharpens or flattens each
+conditional: it divides each logit $z_i$ by $\tau$ before the softmax,
+
+$$
+p_i(\tau)=\frac{\exp(z_i/\tau)}{\sum_j\exp(z_j/\tau)},\qquad \tau>0.
+$$
+
+**Top-$k$ sampling** keeps the $k$ most probable tokens at each step and renormalizes. Here $k$
+counts tokens at one step, and the beam width $k$ counts whole hypotheses. With $k=1$, both reduce
+to greedy decoding. [**Nucleus (top-$p$) sampling**](https://arxiv.org/abs/1904.09751) keeps the
+smallest set of most probable tokens whose total probability reaches $p$, then renormalizes, so
+the number kept adapts to the distribution. In @tbl-greedy-tree with $p = 0.9$, the nucleus holds
+`A` and `B` after `<bos>` but `y` alone after `B`, because $0.95 \ge 0.9$. A draw stops at `<eos>`
+or at a maximum length. None of these rules changes the trained weights or guarantees a better
+output.
+
+Renormalizing after top-$k$ or nucleus selection conditions the next token on lying in the kept
+set. A rule that forbids tokens, such as characters that would break the ISO format, conditions
+each step in the same way. A sampler that does this at every step need not return the allowed
+outputs in proportion to their probabilities under the model (Exercise 9).
+
 ## The fixed-size state in the middle
 
 Every source fact the decoder uses passes through the handoff: the encoder's final
@@ -846,6 +933,8 @@ whole source.
 
 Close the book for one minute and reconstruct the sequence pipeline.
 
+- Why does the decoder input at position $t$ contain $y_{t-1}$ but never $y_t$, and what
+  enforces this when all positions are computed at once?
 - Which target positions does the loss grade, which source positions may the encoder
   read, and what enforces each?
 - What mismatch does teacher forcing create between training and inference?
@@ -855,42 +944,45 @@ Close the book for one minute and reconstruct the sequence pipeline.
 
 ## Okay, so: training and decoding differ, but the bottleneck remains {#okay-so-the-fixed-size-handoff-is-the-bottleneck}
 
-1. **A sequence-to-sequence model is a conditional language model**, here two RNNs and
-   a handoff: `<bos>` starts the decoder, `<eos>` lets it choose its length, and
-   embeddings replace one-hots (a fixed row per token, with learned numbers).
-2. **Padding affects two computations**: the loss, where `ignore_index`
-   removes padded targets from the sum and its denominator, and the encoder, where packing
-   (`pack_padded_sequence`, the framework's form of the masked update) keeps
-   padding out of the final state. On the test set, the same model and budget score
-   34.3% naive versus 93.1% packed. Check the masks and the loss before changing the
-   architecture.
-3. **Teacher forcing** conditions the decoder on observed prefixes; its token
-   losses sum to the conditional negative log-likelihood of the observed target, and our
-   loop averages them over nonpadding positions. The decoder's inputs are known in
-   advance, so a single call replaces the Python feedback loop, but each step still
-   waits for the state of the previous step. **Exposure bias** is the mismatch between
-   training on observed prefixes and generating from the model's own. Teacher forcing
-   gained validation accuracy faster early in training, and free-running scored higher
-   on the test set, with one seed per mode and last-epoch checkpoints. Scheduled sampling
-   mixes the two per token, so its decoder inputs are no longer all known before the
-   forward pass.
-4. **Decoding is approximate search.** Greedy search maximizes each step in turn and
-   can miss the highest-probability sequence. Beam search carries $k$ partial
-   sequences, considers up to $kV$ extensions per step and surfaces high-scoring
-   alternatives, but a finite beam does not guarantee the best sequence in every tree. Its raw joint log scores are
-   log-probabilities of single sequences and form no posterior over the beam, and a beam
-   can contain invalid hybrids. Length normalization ($(T+1)^{\alpha}$) changes the decoding
-   objective.
-5. **The handoff is the bottleneck.** In this model, one fixed-size
+1. **A sequence-to-sequence model is a conditional language model**
+   (@eq-seq2seq-factorization), here two RNNs and a handoff: `<bos>` starts the decoder,
+   `<eos>` lets it choose its length, and embeddings replace one-hots (a fixed row per
+   token, with learned numbers).
+2. **Teacher forcing is maximum likelihood on observed prefixes** (@eq-seq2seq-loss): the
+   decoder input at position $t$ is $y_{t-1}$, never $y_t$. Token-pooled and per-sequence
+   means differ once target lengths vary, and perplexity is the exponentiated mean token
+   negative log-likelihood. Teacher forcing fixes every decoder input in advance, so a
+   single call replaces the Python feedback loop, while generation is sequential for every
+   autoregressive decoder.
+3. **The loss mask and the input mask are separate controls.** `ignore_index` removes
+   padded targets from the loss and its denominator, and packing
+   (`pack_padded_sequence`, the framework's form of the masked update) keeps padding out of
+   the encoder's final state. On the test set, the same model and budget score 34.3% naive
+   versus 93.1% packed. Check the masks and the loss before changing the architecture.
+4. **Exposure bias** is the mismatch between training on observed prefixes and generating
+   from the model's own. Teacher forcing gained validation accuracy faster early in
+   training, and free-running scored higher on the test set, with one seed per mode and
+   last-epoch checkpoints. Scheduled sampling mixes the two per token, so its decoder
+   inputs are no longer all known before the forward pass.
+5. **Decoding is a separate choice.** Greedy search maximizes each step in turn and can
+   miss the highest-probability sequence. Beam search carries $k$ partial sequences and
+   considers up to $kV$ extensions per step, but a finite beam does not guarantee the best
+   sequence in every tree. Raw joint log scores are log-probabilities of single sequences
+   and form no posterior over the beam, which can contain invalid hybrids. Length
+   normalization ($(T+1)^{\alpha}$) changes the decoding objective. Sampling draws from the
+   model's conditionals, shaped by temperature, top-$k$ or top-$p$.
+6. **The handoff is the bottleneck.** In this model, one fixed-size
    $(\vect{h},\vect{c})$ pair, 256 scalars, carries all the source information the
    decoder can use, regardless of input length. The encoder's per-position states exist
    but are not supplied to the decoder.
 
 ## Sources and further reading {.unnumbered}
 
+- [Cho et al., *Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation*](https://aclanthology.org/D14-1179/): introduces the RNN encoder–decoder.
 - [Sutskever, Vinyals, and Le, *Sequence to Sequence Learning with Neural Networks*](https://proceedings.neurips.cc/paper_files/paper/2014/hash/5a18e133cbf9f257297f410bb7eca942-Abstract.html): the canonical fixed-state LSTM encoder–decoder and source-reversal result.
 - [Bengio et al., *Scheduled Sampling for Sequence Prediction with Recurrent Neural Networks*](https://proceedings.neurips.cc/paper/2015/hash/e995f98d56967d946471af29d7bf99f1-Abstract.html): the original exposure-bias intervention used in Exercise 3.
 - [Bahdanau, Cho, and Bengio, *Neural Machine Translation by Jointly Learning to Align and Translate*](https://arxiv.org/abs/1409.0473): removes the single-state bottleneck with a learned weighting of the encoder states at each output step; @sec-13-attention builds that mechanism.
+- [Holtzman et al., *The Curious Case of Neural Text Degeneration*](https://arxiv.org/abs/1904.09751): introduces nucleus (top-$p$) sampling and distinguishes likely continuations from useful generation behavior.
 <!-- print 2026-10-09, author-approved: Sources entry for Park et al. (Grammar-Aligned Decoding), per-step token forbidding and Exercise 9 -->
 - [Park et al., *Grammar-Aligned Decoding*](https://proceedings.neurips.cc/paper_files/paper/2024/hash/2bdc2267c3d7d01523e2e17ac0a754f3-Abstract-Conference.html): shows that a sampler that forbids, at each step, every token that cannot lead to a grammatical output can return grammatical outputs at rates not proportional to the model's probabilities, as in Exercise 9.
 - [Papineni et al., *BLEU: a Method for Automatic Evaluation of Machine
@@ -910,14 +1002,19 @@ score.
    and hidden size $d_h = 128$. First derive that an LSTM holds
    $4\left[(e + d_h)d_h + 2d_h\right]$ parameters (PyTorch keeps two bias vectors). Which
    components hold most of the parameters, and why is the answer different
-   from @sec-08-cnn's LeNet audit?
+   from @sec-08-cnn's LeNet audit? Recount with both vocabularies at an illustrative 32,000
+   tokens and $e = d_h = 512$. Why can the original model, with $e = 32$ and $d_h = 128$, not
+   directly tie its output matrix to its target embedding table? With $e = d_h = 512$, which
+   shapes now match, and how many parameters would tying save?
 2. **(Pencil.)** With vocabulary $10^4$ and output length 10, compare the number
    of complete sequences that exhaustive search scores with the number of next-token
    extensions that greedy and beam-5 consider. Then explain
    why beam search with $k = V^{T}$ is exact and with $k = 1$ is greedy, why exhaustive
    search is infeasible at this scale, and why greedy decoding can miss the
    highest-probability sequence.
-3. **(Code.)** Implement scheduled sampling: per token, use the observed previous
+3. **(Code.)** Correct the first wrong character of each of the teacher-forced model's 30
+   test errors and decode the rest from the corrected prefix: did any error compound? Then
+   implement scheduled sampling: per token, use the observed previous
    token with probability $\epsilon$, the model's own prediction otherwise, annealing
    $\epsilon$ linearly $1 \to 0$ over 25 epochs. Compare its learning curve with
    both curves in @fig-tf-vs-fr. Does it match teacher forcing's early accuracy
@@ -928,11 +1025,15 @@ score.
    whether normalization changes the selected output when candidates have different
    lengths, and design the smallest change to the *task* that would make $\alpha$
    matter.
-5. **(Code.)** Sutskever et al. (2014) famously improved translation by feeding
-   the source sentence *reversed*. Try it here. Whatever you observe, explain it
-   with this chapter's tools: which source-target dependencies does reversal
-   shorten in their setting, and which does it shorten (or lengthen) for dates,
-   where the year sits at the end of the source but the start of the target?
+5. **(Pencil.)** **One sequence instead of two networks.** A decoder-only model, a single
+   next-token model like the character-level language model of @sec-10-sequences-rnn, can be
+   trained on the date task with one sequence per pair: the source characters, a separator,
+   the target characters and `<eos>`. With a loss mask that grades only the target characters
+   and `<eos>`, show that the loss of @eq-seq2seq-loss averages the negative logs of factors of
+   @eq-seq2seq-factorization, with the source as an ungraded prefix. Which token plays the role
+   of `<bos>`? Count the tokens and the graded positions for `march 5, 2021`. Does the source
+   length change either the token-pooled or the per-sequence mean, and what if the source were
+   graded too?
 6. **(Code.)** Implement BLEU from clipped $n$-gram counts and the brevity penalty.
    Before scoring, specify how the candidate outputs are generated, which dates serve
    as references, and how the strings are tokenized. Then compute corpus BLEU and the
@@ -945,7 +1046,10 @@ score.
    decoder (Exercise 7 of @sec-10-sequences-rnn) with a recurrent decoder that
    starts from the encoder's final state. Add `<bos>` and `<eos>` to the target
    vocabulary, pad targets per batch and exclude that padding from the loss with
-   `ignore_index`, pack or mask the encoder, and train with teacher forcing. Decode
+   `ignore_index`, pack or mask the encoder, and train with teacher forcing. Write the
+   training, decoding and evaluation code against three model operations (encode,
+   teacher-forced logits, one decoding step), so that swapping the model changes nothing
+   else. Decode
    the validation split greedily and with a beam of width 5, score both with your
    BLEU from Exercise 6, and record them in your results log. **(Audit.)** Break
    validation BLEU down by source-length bucket for versions 1 and 2. Which version
@@ -966,7 +1070,7 @@ score.
    exercise under Sources develop sequence-level training for translation; in
    @sec-18-alignment the same gradient returns with a learned reward in place of exact
    match.
-<!-- print 2026-10-09, author-approved: Exercise 9, forbidding tokens one step at a time on the greedy tree versus conditioning the distribution over complete outputs (Park et al. 2024). The last sentence is HTML-only. It points to the paragraph that print keeps in this chapter and this edition keeps in the self-attention chapter's practice bridge. Drop it when the decoding move lands here -->
+<!-- 2026-10-09, author-approved: Exercise 9, forbidding tokens one step at a time on the greedy tree versus conditioning the distribution over complete outputs (Park et al. 2024). -->
 9. **(Pencil.)** **Forbidding tokens one step at a time.** Suppose a rule forbids every
    token that `other` collects in @tbl-greedy-tree, so the allowed outputs are
    `A x <eos>` and `B y <eos>`. A sampler removes the forbidden tokens at each step and
@@ -977,5 +1081,9 @@ score.
    of the allowed outputs. Which output is more probable under each distribution? State
    what the per-step sampler guarantees about its output and what it does not. Finally,
    return to the date task: could a rule that allows only well-formed ISO dates exclude
-   either reading of `03/05/2021`? @sec-14-self-attention-transformer returns to this
-   per-step rule in its optional practice bridge on decoding.
+   either reading of `03/05/2021`?
+10. **(Code.)** Sutskever et al. (2014) famously improved translation by feeding
+    the source sentence *reversed*. Try it here. Whatever you observe, explain it
+    with this chapter's tools: which source-target dependencies does reversal
+    shorten in their setting, and which does it shorten (or lengthen) for dates,
+    where the year sits at the end of the source but the start of the target?

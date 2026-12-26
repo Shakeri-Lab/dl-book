@@ -687,11 +687,15 @@ Rules 1 and 3 combine into a common raw-tensor bug: the rebinding
 the next pass.
 :::
 
-## Activation derivatives and depth {#the-gate-and-the-problem-with-deep-chains}
+## Activation and gradient scales {#activation-and-gradient-scales}
 
 In @eq-bp2, the transposed weight matrix combines loss derivatives from the next layer,
 and the activation derivative scales each resulting component. A derivative near zero
-attenuates that component, and a derivative equal to one leaves it unchanged.
+attenuates that component, and a derivative equal to one leaves it unchanged. The weights
+and the activation function together govern whether forward activations and backward loss
+derivatives stay well scaled, vanish or explode with depth.
+
+### Activation derivatives and depth {#the-gate-and-the-problem-with-deep-chains}
 
 For the logistic sigmoid,
 
@@ -757,7 +761,8 @@ input batch, every weight drawn from $\mathcal{N}(0,\, 2/D_{\text{in}})$ with
 $D_{\text{in}} = 64$, a scale the next section explains. We record how much gradient
 reaches each layer. We compute the diagnostic in float64 so the norm itself does not
 underflow; then we ask the practical float32 question: would a learning-rate-$0.1$ update
-actually change the first layer's stored weights?
+actually change the first layer's stored weights? This separates a small gradient from an
+update too small to change a parameter at the working precision.
 
 :::: {.plan-code .plan-code-wide}
 ::: {.plan}
@@ -826,14 +831,15 @@ for name, result in diagnostics.items():
 ```
 ::::
 Read the slopes, then read the printed counts of nonzero gradient entries and changed
-weights. All 4,096 sigmoid first-layer entries remain nonzero after the float32 cast.
+weights. The largest first-layer gradient entry is $9.47\times10^{-17}$ in the sigmoid
+network and $2.54\times10^{-2}$ in the ReLU network. All 4,096 sigmoid first-layer entries remain nonzero after the float32 cast.
 They are so small, however, that subtracting $0.1g$ changes none of the stored
 float32 weights. The ReLU network changes all 4,096.
 That distinction matters, and @sec-a3-precision-performance names both failures: a displayed float32 norm can underflow while individual entries
 remain nonzero, and a nonzero entry can still produce an update that rounds away when
 subtracted from a larger stored weight.
 
-## Initialization and signal scale {#initialization-setting-the-signals-energy}
+### Initialization and signal scale {#initialization-setting-the-signals-energy}
 
 The weights also scale the signal at each layer, so their initial scale is a second
 factor we choose. If each layer multiplies the variance of the signal by more than one,
@@ -869,7 +875,10 @@ the mean square $\E[x^2]$ in place of $\var(x)$. When the pre-activations are sy
 about zero, as they are at this initialization, ReLU keeps half of the mean square.
 In a layer of width $D$ the mean square therefore changes by the factor
 $D\sigma_w^2/2$, and from the second layer on the standard deviation of the activations
-is multiplied by about $\sigma_w\sqrt{D/2}$ per layer.
+is multiplied by about $\sigma_w\sqrt{D/2}$ per layer. At $D = 256$ this predicts factors of
+0.57 and 1.36 for the fixed scales 0.05 and 0.12 below, and 1.00 for He's
+$\sigma_w = \sqrt{2/D}$. Xavier initialization and the PyTorch default would give 0.71 and
+0.41, so both shrink a deep ReLU stack. We now measure the first three.
 
 :::: {.plan-code}
 ::: {.plan}

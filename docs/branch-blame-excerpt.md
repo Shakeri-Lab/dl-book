@@ -162,4 +162,4 @@ because no film scene draws accumulation.
 
 | Source | SHA-256 |
 |---|---|
-| `chapters/part1/05-backpropagation.qmd` | `c13f3a90b14cd8def1acbb4a67e8c0beb143eba7ec77399b13dcb7c74526065e` |
+| `chapters/part1/05-backpropagation.qmd` | `3ba98e894fbf17ec032b169d72de0adb490261b3f435c7aa09d199ee0e221a56` |

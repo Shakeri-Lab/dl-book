@@ -124,7 +124,7 @@ Lecture paths are relative to
 
 | Source | SHA-256 |
 |---|---|
-| `chapters/part4/16-vit-scaling.qmd` | `edc63388541015ec1f3d1512537da4cdf0e480e05825c9f1d558538b698daa22` |
+| `chapters/part4/16-vit-scaling.qmd` | `53fbd3fe12d2b8d8b11bc442fb80521fde2746b1b73d8a7adb6bdb58ece18909` |
 | `6050-Ch16/lecture.jsx` | `6b9cedc6ab0e407e9e62dfc3278ef35205cc0e9e7c61c9c64ff3093864cce057` |
 | `6050-Ch16/STORYBOARD.md` | `7657e0372b2aa1861ae1bf7fa6f0a8bdcda7edb807ce0b6e1042ee9c3990d9a4` |
 | `6050-Ch16/ch16-data.js` | `68881c89c2e85d85b821b7addb606bb11651dc4dd7a0fbcd45f07539dc5501ee` |

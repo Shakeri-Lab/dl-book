@@ -1,6 +1,6 @@
 # Third-party notices
 
-The book text is CC BY-NC-SA 4.0 and its original code is MIT licensed. The artifacts
+The book text is © Heman Shakeri, all rights reserved, and its original code is MIT licensed. The artifacts
 and upstream-derived material below retain their own licenses and are not relicensed by
 this repository.
 

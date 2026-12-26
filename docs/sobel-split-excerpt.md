@@ -166,5 +166,5 @@ Lecture paths are relative to the lecture repository root.
 
 | Source | SHA-256 |
 |---|---|
-| `chapters/part2/07-filters-convolution.qmd` | `5977ce88768e0198e9413d17e403cbd9a0dcb443b4fc514fed089c339b996241` |
+| `chapters/part2/07-filters-convolution.qmd` | `bee7268db7bd56c82045c57f5ed136f5adfbb7ea919baa673316bb8bd4b49c67` |
 | `6050-Ch7/STORYBOARD.md` | `20c9ea57814657b4ac0756cc1c3e86c3065b968d93477ccec6da357a88130492` |

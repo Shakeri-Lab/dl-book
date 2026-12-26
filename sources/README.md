@@ -5,7 +5,7 @@ provenance can be audited. The snapshots are inputs for traceability, not a pool
 publishable code or prose.
 
 Instructor-authored prose retained in these snapshots is covered by the repository's
-CC BY-NC-SA 4.0 text license (`LICENSE-text.md`). Material carrying a separate
+text terms (`LICENSE-text.md`). Material carrying a separate
 upstream license is not relicensed here; it is either omitted or identified in
 `THIRD_PARTY_NOTICES.md`. Product names and paper citations are references, not
 redistributed implementations or endorsements.
