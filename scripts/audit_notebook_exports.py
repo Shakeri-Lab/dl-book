@@ -460,6 +460,7 @@ def audit_source_notebook(
         revision,
         "_bootstrap_hashlib.sha256",
         "_bootstrap_urlrequest.urlretrieve",
+        "_bootstrap_fetch(_RAW_ROOT",
         RAW_REPO_PREFIX,
     ):
         if token and token not in bootstrap_source:
@@ -702,6 +703,7 @@ def audit_reference_notebook(
         revision,
         "_bootstrap_hashlib.sha256",
         "_bootstrap_urlrequest.urlretrieve",
+        "_bootstrap_fetch(_RAW_ROOT",
         RAW_REPO_PREFIX,
         "Canonical hidden cells follow in source order",
     ):
