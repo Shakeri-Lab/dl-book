@@ -55,4 +55,4 @@ stack.
 
 | Source | SHA-256 |
 |---|---|
-| `chapters/part2/09-modern-cnns-transfer.qmd` | `9079282536dca703edfc0c59a795171ac44e9aadda8f27dbb814eea44aacf3f2` |
+| `chapters/part2/09-modern-cnns-transfer.qmd` | `ae8bc96549a5ec547173cc80fec0b71a6237d0e3f4ac8a351f5cbd99450c58c3` |

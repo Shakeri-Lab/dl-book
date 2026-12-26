@@ -1684,6 +1684,59 @@ sequence while generating the target. It does not compress the input into a sing
 fixed-size vector. These families trade representation, generation, and
 input–output structure differently, and do not form a ranking from old to new.
 
+### The information-theory reading: prediction is compression {#prediction-is-compression}
+
+In @sec-02-logistic-softmax we read $-\log p$ as the length that the best code gives a symbol
+of probability $p$; with logarithms to base 2, that length is in bits. A next-token model
+assigns such a probability to every token $x_t$ of a text, given the tokens $\vect{x}_{<t}$
+before it, and the product of these probabilities is the probability
+$p_\theta(\vect{x}_{1:T})$ of the whole text. In bits, the next-token losses of the text
+therefore add up to
+
+$$
+\sum_{t=1}^{T} -\log_2 p_\theta(x_t\mid\vect{x}_{<t})
+= -\log_2 p_\theta(\vect{x}_{1:T}).
+$$ {#eq-code-length}
+
+**Arithmetic coding** stores the text in that many bits (@fig-arithmetic-coding). It divides
+the interval $[0,1)$ among the possible first tokens in proportion to their predicted
+probabilities, keeps the piece of the token that occurred, and divides that piece again with
+the next prediction. After $T$ tokens the remaining interval has width
+$p_\theta(\vect{x}_{1:T})$, and a binary fraction with about
+$-\log_2 p_\theta(\vect{x}_{1:T})$ digits lies inside it. Those digits are the file: a receiver
+with the same model repeats the divisions and reads each token from the piece that contains the
+number.
+
+![Arithmetic coding of `gradient` after the prompt `The␣` (␣ marks a space), with next-character predictions from one training run of the causal Transformer of @sec-14-self-attention-transformer. Each bar divides the current interval among the 104 characters, in vocabulary order and to scale. The coder keeps the piece of the character that occurred (shaded), and that piece becomes the next bar (dashed lines): the uncertain `g` keeps 4.4% of its bar, and the expected `a` keeps 85%. After `dient` the interval is the bracket, of width $0.0153 = 2^{-6.03}$. The binary fraction $0.011001_2$ (circle) lies in the bracket, so the six bits 011001 identify the word to a receiver that has the model, the prompt, and the word's length. Another training run gives other probabilities.](../../figures/generated/arithmetic_coding.svg){#fig-arithmetic-coding .responsive-wide-opt-in width=98% fig-alt="Three stacked horizontal bars, each spanning 0 to 1 and divided into character pieces. The first, after the prompt The and a space, has many pieces, and its narrow piece g is shaded. Dashed lines widen that piece into the second bar, after The g, where the wide piece r is shaded. Dashed lines widen that piece into the third bar, after The gr, where the piece a fills most of the bar and is shaded. Below it, a bracket labeled after dient runs from 0.3809 to 0.3962, and a circle inside it marks the binary fraction 0.011001, equal to 0.390625."}
+
+@tbl-arithmetic-coding lists the probabilities of that run. They multiply to the width of the
+bracket, and their losses add up to 6.03 bits. Uniform guessing over the 104 characters would
+cost $8\times6.70 = 53.6$ bits.
+
+| Character | Probability $p$ | Bits, $-\log_2 p$ |
+|:--|--:|--:|
+| `g` | 0.0442 | 4.50 |
+| `r` | 0.4518 | 1.15 |
+| `a` | 0.8471 | 0.24 |
+| `d` | 0.9386 | 0.09 |
+| `i` | 0.9704 | 0.04 |
+| `e` | 0.9997 | 0.00 |
+| `n` | 0.9923 | 0.01 |
+| `t` | 0.9998 | 0.00 |
+| whole word | 0.0153 | 6.03 |
+
+: The code length of `gradient` after the prompt `The␣`, character by character. {#tbl-arithmetic-coding}
+
+The file exceeds the loss by at most two bits for the whole text
+([MacKay](https://www.inference.org.uk/mackay/itila/book.html), on stream codes), so training that
+lowers the next-token loss on a corpus shortens the file that stores it. On held-out text the
+model of @sec-14-self-attention-transformer spends $1.9190/\ln 2 = 2.77$ bits per character,
+where uniform guessing over the 104 characters costs $\log_2 104 = 6.70$. The entropy of the
+data is the shortest average length possible for a lossless code, and a model pays the KL
+divergence of @sec-02-logistic-softmax above it. The link runs both ways: a code that stores a
+text in $\ell$ bits treats it as having probability $2^{-\ell}$, so every compressor is also a
+predictor.
+
 ## What changed after 2018
 
 Before the pretrained era, a new labeled dataset often implied a new model trained
@@ -1759,6 +1812,11 @@ Close the book for one minute and reconstruct masked-language-model pretraining.
 - [Salazar et al., *Masked Language Model Scoring*](https://aclanthology.org/2020.acl-main.240/)
   (2020): token-by-token masking as a pseudo-log-likelihood sentence score, with
   the distinction between a score and a normalized left-to-right likelihood.
+- [Shannon, *Prediction and Entropy of Printed English*](https://doi.org/10.1002/j.1538-7305.1951.tb01366.x) (1951): human readers as the predictor, guessing the next letter, and an entropy of the order of one bit per letter of English.
+- [Witten, Neal, and Cleary, *Arithmetic Coding for Data Compression*](https://doi.org/10.1145/214762.214771) (1987): arithmetic coding as a compression method that separates the model from the coder.
+- [MacKay, *Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/mackay/itila/book.html), the chapters on data compression: the source coding theorem, the Kraft inequality, and arithmetic coding driven by a predictive model.
+- [Delétang et al., *Language Modeling Is Compression*](https://arxiv.org/abs/2309.10668): large language models as compressors of text, images, and audio, and the accounting that adds the size of the weights to the file.
+- Sanderson, *Compression & Intelligence*, parts [1](https://www.3blue1brown.com/lessons/entropy/), [2](https://www.3blue1brown.com/lessons/cross-entropy/), and [3](https://www.3blue1brown.com/lessons/arithmetic-codes/): animated lessons on entropy, on cross-entropy as a training loss, and on arithmetic coding with a language model.
 
 ## Exercises {.unnumbered}
 

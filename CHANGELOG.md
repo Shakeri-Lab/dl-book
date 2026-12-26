@@ -1,3 +1,27 @@
+# Rolling post-v1.4: the chapters gain the book's newer material
+
+- **Chapter 6** traces its two principles to visual neuroscience (Hubel and Wiesel, the Neocognitron, LeCun).
+- **Chapter 9** adds the parameter cost of channels, combining detectors, the same-size padding rule and a
+  term-by-term reading of the output-size formula. **Chapter 10** compares global average pooling with a
+  flattened head in parameters.
+- **Chapter 11** adds anomaly scores, the $9^d$ grid seen from the code, interpolation between codes,
+  overcomplete and sparse autoencoders, U-Net (`fig-unet`) and Exercise 7.
+- **Chapter 13** is retitled "Recurrent Encoder–Decoder: Sequence to Sequence". It adds the factorization, a
+  section on training on target prefixes (one-token offset, masked loss, two reductions, perplexity, the
+  visibility rule) and a subsection on sampling. Exercises 1, 3 and 7 gain parts, Exercise 5 is new, and the
+  source-reversal exercise moves to number 10. Chapter 16's practice bridge now points there.
+- **Chapter 18** reads next-token prediction as compression, with an arithmetic-coding figure
+  (`fig-arithmetic-coding`) and table from one recorded training run.
+- **Appendix C** adds a section on coding hygiene: one executed cell that prints four stable calls beside their
+  textbook formulas, and `code/dlbook/hardware.py`, a mean-loss evaluation and a synchronized timer.
+- **Chapters 4, 5, 9 and 12** state more of their recorded results in the text. **Chapter 14**'s title now reads
+  "Attention Before We Make It Learnable", and **Chapter 19** gains a source on register tokens.
+- **Anchors.** Every existing section link still works. Chapter 5's two depth sections became subsections of
+  "Activation and gradient scales".
+- **Unchanged.** No existing cell, recorded output or replay changed. The committed freezes carry the new prose
+  under new source hashes, and Appendix C's freeze gains the output of its new cell. The two new figures are drawn
+  by `figures/mpl-src/`.
+
 # Rolling post-v1.4: dark mode, part labels, and a Preface for the website
 
 - **Dark mode.** `_quarto.yml` pairs the light theme with a dark one, `dlbook-dark.scss`, and follows the

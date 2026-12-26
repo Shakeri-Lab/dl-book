@@ -227,6 +227,6 @@ test('integration: the excerpt is HTML-only, manifest-driven, and sits after the
   assert.equal(scene.anchor.target, 'cell-fig-moving-average');
   assert.equal((chapter.match(/^#\| label: fig-moving-average$/gm) || []).length, 1);
   // After the figure it explains, before the section that takes the window to 2-D.
-  assert(chapter.indexOf('#| label: fig-moving-average') < chapter.indexOf('## To 2D: the recipe'));
+  assert(chapter.indexOf('#| label: fig-moving-average') < chapter.indexOf('## Extending to 2D: the sliding dot product'));
   assert(chapter.indexOf('#| label: moving-average-values') < chapter.indexOf('#| label: fig-moving-average'));
 });

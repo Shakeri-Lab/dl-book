@@ -185,8 +185,8 @@ policy; source composition was inspected without routing around that restriction
 
 | Source | SHA-256 |
 |---|---|
-| `chapters/part4/14-self-attention-transformer.qmd` | `111f30efee511091d20da8e07cd4c6c5b56f52f9fdfa3f8f5030fa1684d1db91` |
-| `chapters/part2/09-modern-cnns-transfer.qmd` | `9079282536dca703edfc0c59a795171ac44e9aadda8f27dbb814eea44aacf3f2` |
+| `chapters/part4/14-self-attention-transformer.qmd` | `ed8319dd910f1a8d845b3bd28f186206961ee3cdf54dff4209754faabf214981` |
+| `chapters/part2/09-modern-cnns-transfer.qmd` | `ae8bc96549a5ec547173cc80fec0b71a6237d0e3f4ac8a351f5cbd99450c58c3` |
 | `6050-Ch14/lecture.jsx` | `ac103ade3aecf01355955a24a1a2042cd9c58d6a434b39dd7ef6e680ee0fce93` |
 | `6050-Ch14/STORYBOARD.md` | `cd493a87b78f9f2fcd705bd2385bf4f8651bb3a9472e44b120838fffa81b1324` |
 | `6050-Ch14/ch14-data.js` | `df6cfab3b0b92b5e9eaf634ae82a229f42dfa32030600bc0016ef90d7b11ff39` |

@@ -135,4 +135,4 @@ supplied nothing here.
 
 | Source | SHA-256 |
 |---|---|
-| `chapters/part1/06-generalization-inductive-bias.qmd` | `9a239cebea38d54d77aa3f8f12422e470b12890e5b63b0e514ed39ae5bd36b4e` |
+| `chapters/part1/06-generalization-inductive-bias.qmd` | `5635b27a2c5d5db01f2d4580f717fb2febe8328ac58b7c2786c6d6b0686a6b89` |

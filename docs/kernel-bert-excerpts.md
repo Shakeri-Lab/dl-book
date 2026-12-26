@@ -28,8 +28,8 @@ The shared manuscript owns the mathematics and fixtures. Neither QMD is edited.
 
 | Source at baseline commit above | SHA-256 |
 |---|---|
-| `chapters/part4/12-kernel-regression.qmd` | `1eb75c41b66e94c1c5aef24aa80b035dc2e503a3aac33762741c8f3fd647f019` |
-| `chapters/part4/15-bert-pretraining.qmd` | `fb38cfbf5b8f9b79af03d42a45bb2f7ce6e27b0001d4482c8a5d0c9b805c2ce1` |
+| `chapters/part4/12-kernel-regression.qmd` | `e6860defde01f4696ae1dc15bbdc32559329b1fea8ea580755daf297f30e8121` |
+| `chapters/part4/15-bert-pretraining.qmd` | `b253c89691472b3afe8bda3a08e648183f6e77e7b8d95dc11cda29f26f1659da` |
 
 Read-only instructor collection:
 `/Users/hs9hd/Library/CloudStorage/Box-Box/Teaching/6050/Video_lectures/`.

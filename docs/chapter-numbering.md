@@ -43,8 +43,8 @@ the chapter number (Listing 12.1 is in Chapter 12, file `10-sequences-rnn.qmd`).
 | 10 | Modern CNNs and Transfer Learning | `chapters/part2/09-modern-cnns-transfer.qmd` | `sec-09-modern-cnns-transfer` |
 | 11 | Interlude: Autoencoders: Making PCA Learnable | `chapters/interludes/making-pca-learnable.qmd` | `sec-interlude-autoencoders` |
 | 12 | Sequences and Recurrence | `chapters/part3/10-sequences-rnn.qmd` | `sec-10-sequences-rnn` |
-| 13 | Encoder–Decoder, Teacher Forcing, Beam Search | `chapters/part3/11-encoder-decoder.qmd` | `sec-11-encoder-decoder` |
-| 14 | Kernel Regression: Attention Before It Was Learnable | `chapters/part4/12-kernel-regression.qmd` | `sec-12-kernel-regression` |
+| 13 | Recurrent Encoder–Decoder: Sequence to Sequence | `chapters/part3/11-encoder-decoder.qmd` | `sec-11-encoder-decoder` |
+| 14 | Kernel Regression: Attention Before We Make It Learnable | `chapters/part4/12-kernel-regression.qmd` | `sec-12-kernel-regression` |
 | 15 | Attention: Making the Kernel Learnable | `chapters/part4/13-attention.qmd` | `sec-13-attention` |
 | 16 | Self-Attention and the Transformer | `chapters/part4/14-self-attention-transformer.qmd` | `sec-14-self-attention-transformer` |
 | 17 | Interlude: Attention as Test-Time Regression | `chapters/interludes/attention-as-test-time-regression.qmd` | `sec-interlude-test-time-regression` |

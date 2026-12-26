@@ -123,7 +123,7 @@ relative to `/Users/hs9hd/Library/CloudStorage/Box-Box/Teaching/6050/Video_lectu
 
 | Source | SHA-256 |
 |---|---|
-| `chapters/part1/05-backpropagation.qmd` | `c13f3a90b14cd8def1acbb4a67e8c0beb143eba7ec77399b13dcb7c74526065e` |
+| `chapters/part1/05-backpropagation.qmd` | `3ba98e894fbf17ec032b169d72de0adb490261b3f435c7aa09d199ee0e221a56` |
 | `_freeze/chapters/part1/05-backpropagation/execute-results/html.json` | `e8845fd6db7ba6a880fb3c0d4b8af936eed225a7994b34ea1feda63ba03bce97` |
 | `_freeze/chapters/part1/05-backpropagation/execute-results/tex.json` | `6e4c52785f505ae74fff06c9eeef9f76a423719f652b11695e515849f38593b0` |
 | `6050-Ch5/lecture.jsx` | `bf17cc90beb6552a8796a47aef03a05d81f25ca6528f6fd5add826955a1869d2` |

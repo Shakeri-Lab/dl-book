@@ -301,5 +301,5 @@ zero page overflow, zero SVG text outside the picture, zero console errors at
 
 | path | sha256 |
 |---|---|
-| `chapters/part1/04-training-loss-sgd.qmd` | `4d72ac11caaafc80a003d93fde15eb82e21165d76e650253f44c1632c639c4e4` |
+| `chapters/part1/04-training-loss-sgd.qmd` | `ac837e1586de9dba40e1510fd577b3d4d5f8fd8a6bcecbc9ce4705dc298838c4` |
 | `6050-Ch4/STORYBOARD.md` | `c5f8b635909b585d6c62f310ef2e16801c58421127d9ef6d536d7fbd331db9ce` |

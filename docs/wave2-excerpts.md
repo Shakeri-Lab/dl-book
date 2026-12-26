@@ -49,10 +49,10 @@ Digests recomputed with `shasum -a 256` while writing this receipt:
 
 | Source | SHA-256 |
 |---|---|
-| `chapters/part2/08-cnn.qmd` | `07ba39e8d46eebc3e69e668aaacf1914e549f3be074e61c5f617369f99da91f9` |
+| `chapters/part2/08-cnn.qmd` | `05a52c69fcd1d3b72f1b74e6e871f34602bab4a2d6d391119b32f27550f61bc7` |
 | `chapters/part1/03-nonlinearity-mlp.qmd` | `2d03faa30b2e60fcdcc83116f229a9e1aa8bc9e99810725e5c9897f918a21360` |
 | `chapters/part5/17-peft-quantization.qmd` | `8a58741cea9060954590d0f677253de4ea347588ca8b6f3801313c32b6f9ba10` |
-| `chapters/part3/10-sequences-rnn.qmd` | `d2284b4167d881cf1b3935427ce381a76817988e0bdcebd2de429f5520edec4a` |
+| `chapters/part3/10-sequences-rnn.qmd` | `327273079671eef9ff908b80c19c822aba67f0ecabf4981c3023316ec1528d5f` |
 
 ## Lecture sources adapted
 

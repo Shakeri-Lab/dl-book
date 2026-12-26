@@ -145,8 +145,8 @@ Lecture paths are relative to
 
 | Source | SHA-256 |
 |---|---|
-| `chapters/interludes/making-pca-learnable.qmd` | `8d10f2b4c308bfbb68a28689f1612bc35c36e2b38bd607911991de1007ce447b` |
-| `chapters/part3/11-encoder-decoder.qmd` | `eae2c94dd03c4ba32e1d71aa8873ff256bc7fd6b79405e5437197d124325608f` |
+| `chapters/interludes/making-pca-learnable.qmd` | `b6c5f4f1d5b0217f098f16b659ab94797863d008d84a8d799dd4aa02c79824c8` |
+| `chapters/part3/11-encoder-decoder.qmd` | `c14f508f89e6f9efad7089923535b3041cfd376be4d177caa6d59ea6831e9105` |
 | `6050-Interlude-Autoencoders/lecture.jsx` | `2d2a0d2bd4c9a8314a79e9bb7ea0afa98077a6ec30ab5e4eb7613fa6e64e91f4` |
 | `6050-Interlude-Autoencoders/STORYBOARD.md` | `3d5686f60c10edb6e5b83236adeebccb933811718e3b08d86d10fe6b2921ddba` |
 | `6050-Interlude-Autoencoders/pca-autoencoder-data.js` | `c8d4dd8da42275c0997aeaf6330b20cb1284c980f9e51be8f76a346ddd32fde9` |

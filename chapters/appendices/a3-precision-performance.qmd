@@ -856,6 +856,87 @@ therefore change what information the state retains or restrict the family of re
 supports, so they are not merely different schedules for unrestricted softmax attention.
 :::
 
+## Coding hygiene: numerics and hardware {#coding-hygiene-numerics-and-hardware}
+
+A formula can be correct on paper and still pass through a value that the dtype cannot hold
+accurately. The cell below makes four calls that avoid such intermediate values and prints,
+beside each result, what the textbook formula returns.
+[Stable softmax](#stable-algebra-prevents-avoidable-overflow) and least squares on the
+rectangular system (@sec-a1-linear-algebra) follow the same rule.
+
+:::: {.plan-code}
+::: {.plan}
+1. Take the cross-entropy from the logits, and stop a run at its first nonfinite loss.
+2. Compute a variance from deviations, beside the mean square minus the squared mean.
+3. Differentiate a norm at zero, with and without a small constant under the square root.
+4. Sum FP16 values into an FP32 total.
+:::
+
+```{python}
+#| label: a3-numerical-hygiene
+#| code-summary: "Code: four stable calls beside their textbook formulas"
+#| code-fold: false
+
+import torch.nn.functional as F
+
+# [1]
+logits = torch.tensor([[0.0, 200.0]], dtype=torch.float32)
+loss = F.cross_entropy(logits, torch.tensor([0]))
+assert torch.isfinite(loss)
+textbook = -torch.log(torch.softmax(logits, dim=1)[0, 0])
+print(f"cross-entropy  {loss.item():.0f}   textbook formula: {textbook.item()}")
+
+# [2]
+x = torch.tensor([1000.1, 1000.2, 1000.3], dtype=torch.float32)
+variance = x.var(unbiased=False)
+textbook = (x**2).mean() - x.mean() ** 2
+print(f"variance       {variance.item():.4f}   textbook formula: {textbook.item()}")
+
+# [3]
+for eps in (1e-12, 0.0):
+    z = torch.zeros(3, requires_grad=True)
+    norm = torch.sqrt((z**2).sum() + eps)
+    norm.backward()
+    print(f"gradient of the norm at 0, eps {eps}: {z.grad.tolist()}")
+
+# [4]
+half = torch.full((1000,), 100.0, dtype=torch.float16)
+total = half.sum(dtype=torch.float32)
+print(f"sum            {total.item():.0f}   stored in FP16: {half.sum().item()}")
+```
+::::
+In the first pair, the softmax probability of the first class underflows to 0, so its negative
+logarithm is infinite. In the second, $-0.0625$ is one step of the FP32 grid near $10^6$, larger
+than the variance itself. In the third, the square root has infinite slope at 0, which turns the
+gradient into NaN. In the fourth, the total exceeds 65,504, the largest finite FP16 value.
+
+A GPU works asynchronously: the CPU queues an operation and continues, and it waits only when it
+needs a value back, as the finite-loss check above does. Three habits follow. We create each
+tensor on the device that uses it, as in `torch.randn(x.shape, device=x.device)`, because
+building it on the CPU and moving it would add a copy between the two memories. We read an
+accumulated loss once, after the loop, because `.item()` makes the CPU wait for the accelerator.
+We synchronize before we read the clock, passing `torch.cuda.synchronize`, or
+`torch.mps.synchronize` on an Apple GPU. The listing, from the support module
+`code/dlbook/hardware.py`, applies the last two.
+
+:::: {.plan-code .plan-code-wide}
+::: {.plan}
+1. Switch to evaluation mode, keep no activations for a backward pass, and accumulate on the
+   device.
+2. Move each batch to the device and add its summed loss.
+3. Read the total once and divide by the number of examples.
+4. Declare the timer, and discard the first call, which may include one-time setup.
+5. Synchronize before and after each timed call, and return the median.
+:::
+
+```{.python book-include="code/dlbook/hardware.py"}
+```
+::::
+
+On an Apple M4 Max GPU, we measured about 7 ms for one $3000\times3000$ matrix product in FP32.
+Without the calls to `synchronize`, the clock read less than 0.1 ms, the time it takes to queue
+the product.
+
 ## Match the evidence to the claim {#a-measurement-contract}
 
 Precision and Roofline analysis help us ask sharper questions, but each performance
@@ -897,6 +978,7 @@ the full quadratic intermediates to slow memory.
 - [Micikevicius et al., *Mixed Precision Training*](https://arxiv.org/abs/1710.03740): the FP16 master-weight, wider-accumulation, and loss-scaling recipe.
 - [PyTorch, *Automatic Mixed Precision*](https://docs.pytorch.org/docs/stable/amp.html) and [AMP examples](https://docs.pytorch.org/docs/stable/notes/amp_examples.html): current operation-specific autocast and gradient-scaling contracts.
 - [PyTorch, *Numerical accuracy*](https://docs.pytorch.org/docs/stable/notes/numerical_accuracy.html): finite precision, extremal values, reduced-precision reductions, and backend-dependent behavior.
+- [PyTorch, *CUDA semantics*](https://docs.pytorch.org/docs/stable/notes/cuda.html) and [*Performance Tuning Guide*](https://docs.pytorch.org/tutorials/recipes/recipes/tuning_guide.html): asynchronous execution, synchronization points, creation of tensors on the target device, and evaluation without gradient storage.
 - [Williams, Waterman, and Patterson, *Roofline: An Insightful Visual Performance Model for Multicore Architectures*](https://doi.org/10.1145/1498765.1498785): operational intensity, compute and bandwidth roofs, and the ridge point.
 - [Milakov and Gimelshein, *Online Normalizer Calculation for Softmax*](https://arxiv.org/abs/1805.02867): the online maximum and normalizer recurrence used in the blockwise derivation.
 - [Dao et al., *FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness*](https://arxiv.org/abs/2205.14135): tiled exact attention and its I/O analysis.

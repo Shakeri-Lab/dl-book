@@ -223,6 +223,30 @@ across all input channels but only a small spatial window, and slides it over th
 recipe of the layer (dot products, bias, activation) is the MLP's. Only the wiring of the
 linear part differs.
 
+### The parameter cost of channels {#the-parameter-cost-of-channels}
+
+Channels add representational capacity, and they add parameters quickly. Every output channel
+needs a $k_h \times k_w$ slice for every input channel (height $k_h$ and width $k_w$, both
+$k$ here), so a layer holds
+
+$$
+C_{\text{out}}\,\bigl(C_{\text{in}}\,k_h\,k_w\bigr) + C_{\text{out}}
+$$ {#eq-conv-parameters}
+
+parameters, weights plus biases. The count grows with the product $C_{\text{in}}C_{\text{out}}$,
+as the $d_1 d_2$ weights of a dense layer from width $d_1$ to width $d_2$ do, multiplied by the
+window area $k_h k_w$. Doubling both channel counts, say from 64 to 128, multiplies the weights,
+and the arithmetic at each position, by four. With $5 \times 5$ kernels, every pair of input and
+output channels requires 25 weights. Deeper networks therefore need careful channel budgets. In
+@sec-09-modern-cnns-transfer we meet the $1 \times 1$ convolution of the NiN block, which mixes
+channels with $C_{\text{in}}C_{\text{out}}$ weights instead of $k^2C_{\text{in}}C_{\text{out}}$,
+and the $1 \times 1$ bottleneck of the Inception block, which shrinks the channel dimension
+before an expensive spatial kernel.
+
+The two layers below take one grayscale image to 6 maps and those 6 maps to 16. By
+@eq-conv-parameters, `conv1` holds $6 \cdot 1 \cdot 25 + 6 = 156$ parameters and `conv2` holds
+$16 \cdot 6 \cdot 25 + 16 = 2{,}416$.
+
 :::: {.plan-code}
 ::: {.plan}
 1. Build `conv1` (1 to 6 channels) and `conv2` (6 to 16), then feed one garment through
@@ -247,6 +271,9 @@ print(f"conv1   {tuple(h1.shape)}   kernels: {tuple(conv1.weight.shape)}")
 print(f"conv2   {tuple(h2.shape)}  kernels: {tuple(conv2.weight.shape)}")
 ```
 ::::
+
+### Combining detectors {#combining-detectors}
+
 Each kernel of `conv2` spans all six maps of `conv1`, so it computes combinations of the first
 layer's responses. If earlier channels respond to edges of different orientations, a later
 channel can combine them into a response to corners or crossings. We build one such
@@ -329,6 +356,18 @@ edge pixel 6, against 9 in the interior. For our $5 \times 5$ kernels, a 2-pixel
 a $28 \times 28$ image at $28 \times 28$, which is why the first convolutional layer above
 uses `padding=2`.
 
+The padded input has $n+2p$ pixels per side, so at stride 1 the output has $n+2p-k+1$. Keeping
+the output as large as the input therefore requires $2p = k-1$, which puts the same whole number
+of pixels on each side only for an odd kernel:
+
+$$
+p \;=\; \frac{k-1}{2}.
+$$ {#eq-same-padding}
+
+Symmetric padding aligns each output with the pixel under an odd kernel's center. An even kernel
+such as $4 \times 4$ needs one pixel on one side and two on the other, which offsets the output
+by half a pixel.
+
 Sometimes we want to shrink a map on purpose: coarser maps cost less computation, and every
 later window then covers more of the image. **Stride** moves the window $s$ pixels at a time
 instead of one. A stride of 2 roughly halves each spatial dimension and divides the number of
@@ -339,10 +378,11 @@ $$
 n_{\text{out}} \;=\; \left\lfloor \frac{n + 2p - k}{s} \right\rfloor + 1 .
 $$ {#eq-outsize}
 
-Padding restores the output positions that the window would otherwise lose; stride
-skips stops on purpose.
+Padding restores the output positions that the window would otherwise lose, and stride skips
+positions on purpose.
 The numerator is the padded length minus the window, i.e. how far the window can
-travel; dividing by the step and flooring counts the stops; $+1$ counts the starting
+travel before it reaches the far edge; dividing by the step and flooring counts the whole steps
+that fit, so a final partial step is dropped; and the $+1$ counts the starting
 position. Three worked cases make the arithmetic visible:
 
 :::: {.plan-code}
@@ -606,7 +646,7 @@ inputs, 256 hidden ReLU units and 10 outputs), LeNet carries 61,706 parameters t
 203,530 (less than a third) while performing far richer spatial computation. This is the saving
 that the matrix view of @sec-07-filters-convolution showed. Within LeNet, the two convolutional
 layers, which compute the spatial features, hold 2,572 parameters (about 4%), and the dense
-head holds the rest. We reduce that imbalance in @sec-09-modern-cnns-transfer, where modern
+head holds the rest, with 78% of the total in `fc1` alone. We reduce that imbalance in @sec-09-modern-cnns-transfer, where modern
 architectures go deeper in convolution and lighter in the head.
 
 We train both models once, with one seed, under one shared optimization recipe: same

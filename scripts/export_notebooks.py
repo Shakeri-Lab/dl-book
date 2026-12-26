@@ -37,9 +37,9 @@ from notebook_manifest import (
 
 
 REPOSITORY = "Shakeri-Lab/dl-book"
-EXPECTED_VISIBLE_SURFACES = 197
+EXPECTED_VISIBLE_SURFACES = 199
 EXPECTED_HIDDEN_CELLS = 97
-EXPECTED_INCLUDED_SURFACES = 4
+EXPECTED_INCLUDED_SURFACES = 5
 SUPPORT_START = "# notebook-support-start"
 SUPPORT_END = "# notebook-support-end"
 
