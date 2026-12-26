@@ -162,7 +162,7 @@ real changes.
   reviewed portability contract compares that evidence with the canonical HTML freeze;
   exact comparison is the default, and accepted deviations remain visible in the CI
   report. Only the unexecuted public source that passed both gates is published. This
-  route carries the hidden plotting cells folded (since December 26, 2026) and does not alter either PDF.
+  route carries the hidden plotting cells folded (since December 26, 2026).
 
 When a version bump changes any printed number or figure, the fix is: update the
 pinned environment here, re-run the Execution Audit, refresh freeze caches

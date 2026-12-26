@@ -6,7 +6,7 @@ An optional, HTML-only mechanism excerpt for the autoencoder interlude
 (`chapters/interludes/making-pca-learnable.qmd`), placed immediately after the
 manifold-learning paragraph that ends "true manifold or its preferred coordinates." (an
 `after-paragraph` anchor since December 26, 2026, when the section gained text after that
-paragraph). It follows `fig-linear-nonlinear-ae` in "What if the map could bend?". The PDF is untouched:
+paragraph). It follows `fig-linear-nonlinear-ae` in "What if the map could bend?".
 `filters/mechanism-excerpts.lua` returns `{}` for any non-HTML format on its first
 executable line.
 
