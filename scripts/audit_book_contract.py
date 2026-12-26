@@ -83,13 +83,18 @@ HTML_EDITION_STATUS_RE = re.compile(
 )
 SUPPORT_URL = "https://buymeacoffee.com/hshakeri"
 SUPPORT_FREE_CONTRACT = (
-    "This book is free to read at **$0**, and no contribution unlocks\n"
+    "Everything on this site is open to every reader, and no contribution unlocks\n"
     "additional content."
 )
 SUPPORT_INVITATION = (
     "If it has been useful and you would like to help sustain ongoing\n"
-    "corrections, new figures, and open releases, you may make an optional contribution\n"
+    "corrections, new figures, and new animations, you may make an optional contribution\n"
     "here:"
+)
+# The text and figures are all rights reserved since December 26, 2026 (LICENSE-text.md).
+RETIRED_TERMS_RE = re.compile(
+    r"CC[ -]BY-NC-SA|licenses/by-nc-sa|\bfree, open book\b|\bremains free\b|\bfree to read\b",
+    re.IGNORECASE,
 )
 PUBLISH_WORKFLOW = ROOT / ".github/workflows/publish.yml"
 VOICE_CONTRACT = ROOT / "VOICE.md"
@@ -165,7 +170,7 @@ REVISION_COLLAPSE_CONTRACT = (
 )
 COFFEE_ICON_CONTRACT = (
     '<span class="bi bi-cup-hot-fill support-project-icon" '
-    'aria-hidden="true"></span> Support this open book'
+    'aria-hidden="true"></span> Support this book'
 )
 PART_III_LEARNABILITY_CALLBACK = (
     "Recurrence asks us to make the carried summary learnable:"
@@ -618,12 +623,16 @@ def main() -> None:
     ):
         if mention := OTHER_FORMAT_RE.search(source_text):
             fail(errors, f"{source_name}: names another format of the book: {mention.group()!r}")
+    for name in ("index.qmd", "README.md", "_quarto.yml", "CITATION.cff",
+                 "LICENSE-text.md", "THIRD_PARTY_NOTICES.md"):
+        if mention := RETIRED_TERMS_RE.search((ROOT / name).read_text()):
+            fail(errors, f"{name}: states retired terms for the text: {mention.group()!r}")
     if "The HTML edition on this website is the canonical text." in index_text:
         fail(errors, "index.qmd: obsolete HTML-first language authority remains")
     if index_text.count(SUPPORT_URL) != 1:
         fail(errors, "index.qmd: optional support URL must appear exactly once")
     if index_text.count(SUPPORT_FREE_CONTRACT) != 1:
-        fail(errors, "index.qmd: the $0/no-gated-content support contract is missing")
+        fail(errors, "index.qmd: the no-gated-content support contract is missing")
     if index_text.count(SUPPORT_INVITATION) != 1:
         fail(errors, "index.qmd: the amount-free optional-support invitation is missing")
     if index_text.count(ABOUT_COLLAPSE_CONTRACT) != 1:

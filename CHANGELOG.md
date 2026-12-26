@@ -8,6 +8,8 @@
 - **Run and watch.** Every page with labelled items opens with a folded list of its experiments and animations.
   Titles live in `data/print-companions.json`, which `load_manifest` now requires.
 - **Preface.** A new section says how to run the notebooks and how to use the animations.
+- **Terms.** The text and figures are now © Heman Shakeri, all rights reserved (`LICENSE-text.md`); the code stays
+  MIT. The Preface, footer, `README.md` and `CITATION.cff` agree, and `audit_book_contract.py` checks them.
 - **Audits.** `audit_notebook_exports.py` checks each figure cell's source, order, fold and note, and that an
   executed copy drew an image. `audit_print_companions.py` requires the list on every such page.
 - **Unchanged.** No recorded output or replay changed. Two figure labels in Chapter 16 now escape their

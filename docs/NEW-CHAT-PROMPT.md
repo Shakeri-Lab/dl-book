@@ -248,7 +248,7 @@ interlude `Table EX.` namespace, per-panel **Show all code**, narrow-screen pros
 output wrapping, and high-density exports for the two remaining soft figures.
 The August 19 pass adds the author-supplied cover to both derived PDFs without
 replacing the searchable title machinery, then closes the shared Preface with a
-restrained support invitation. The complete book remains free at $0, contributions
+restrained support invitation. Contributions
 unlock nothing, and one stable Buy Me a Coffee link leaves contribution amounts to
 the external account without inventing amount-specific URLs.
 The August 20 navigation pass closes root chapter groups and the two ancillary Preface

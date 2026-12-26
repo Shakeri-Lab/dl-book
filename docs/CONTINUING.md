@@ -858,7 +858,7 @@ continue the project without the original conversation history. Read `CLAUDE.md`
 > A branded 404 page returns stale links to the canonical table of contents.
 > The two derived PDFs now begin with the author-supplied cover while retaining the
 > searchable title page and title verso. The Preface closes with one optional support
-> invitation in all formats: the book remains free at $0, nothing is gated, and the
+> invitation in all formats: nothing is gated, and the
 > single Buy Me a Coffee link leaves contribution amounts to the external account.
 > Do not invent amount-specific URLs or embed a tracking widget. Support never gates
 > content. The website serves HTML only since September 26, 2026: the sidebar PDF

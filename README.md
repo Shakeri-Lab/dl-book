@@ -4,15 +4,15 @@
 Python and PyTorch, and the textbook for
 [DS 6050 Deep Learning](https://shakeri-lab.github.io/dl-course-site/)
 (School of Data Science, University of Virginia), by [Heman Shakeri](https://shakeri-lab.github.io/).
-Written in the open; every figure and result is produced by code in the source.
+Every figure and result is produced by code in the source.
 Experiments show their code, while concept diagrams keep their drawing source in the
 repository. The examples are written directly in Python and PyTorch and are CPU-friendly.
 
 **Read it:** <https://shakeri-lab.github.io/dl-book/> (the book's canonical
 address)
 
-**Support it:** The complete book remains free at $0. Optional contributions toward
-continued corrections, figures, and open releases are welcome at
+**Support it:** Optional contributions toward continued corrections, figures, and
+animations are welcome at
 [Buy Me a Coffee](https://buymeacoffee.com/hshakeri).
 
 **Stable release:** [v1.4 (September 28, 2026)](https://github.com/Shakeri-Lab/dl-book/releases/tag/v1.4).
@@ -80,7 +80,7 @@ machine-readable metadata in [CITATION.cff](CITATION.cff).
 
 ## License
 
-- **Text and figures:** [CC BY-NC-SA 4.0](LICENSE-text.md)
+- **Text and figures:** [© Heman Shakeri, all rights reserved](LICENSE-text.md)
 - **Code** (all code cells and `code/`): [MIT](LICENSE-code)
 - **Third-party data, weights, and attributed teaching fragments:** see
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

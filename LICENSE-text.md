@@ -1,13 +1,14 @@
-# License — Text and Figures
+# Text and Figures
 
-The prose, figures, and exercises of *Deep Learning: Making It Learnable*
-© Heman Shakeri are licensed under the
-Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License
-(CC BY-NC-SA 4.0).
+The prose, figures, and exercises of *Deep Learning: Making It Learnable* are
+© Heman Shakeri. All rights reserved.
 
-You may share and adapt this material for non-commercial purposes with attribution,
-distributing your contributions under the same license.
+You may read them on the book's website, link to them, and quote short passages with
+attribution. To reproduce, adapt, or redistribute more than that, contact the author.
 
-Full license text: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+These terms cover the current text. An earlier tagged release keeps the terms stated in
+that release.
 
-For commercial licensing (including print publication), contact the author.
+The code is licensed separately, under the MIT license in [LICENSE-code](LICENSE-code).
+Third-party material keeps its own terms; see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
