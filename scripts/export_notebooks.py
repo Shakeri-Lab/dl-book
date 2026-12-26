@@ -4,10 +4,11 @@
 The HTML book remains canonical.  Each notebook contains the same Plan text and
 learner-visible Python as one manuscript unit, plus one generated bootstrap cell
 that pins the execution environment and fetches only the commit-pinned artifacts
-needed by that unit.  Plot-only ``echo: false`` harnesses are deliberately absent
-from the public artifact.  An optional internal reference retains every
-Quarto-converted cell in source order so CI can execute both forms in the same
-pinned environment.
+needed by that unit.  The ``echo: false`` cells that draw the unit's figures follow
+in source order, folded and tagged ``dlbook-figure``, so running a notebook draws
+what its page shows.  Cells that start an Experiment carry its label and title.
+An optional internal reference retains every Quarto-converted cell in source order
+so CI can execute both forms in the same pinned environment.
 """
 
 from __future__ import annotations
@@ -37,8 +38,11 @@ from notebook_manifest import (
 
 
 REPOSITORY = "Shakeri-Lab/dl-book"
+SITE_URL = "https://shakeri-lab.github.io/dl-book/"
+COMPANIONS_PATH = PROJECT_ROOT / "data" / "print-companions.json"
 EXPECTED_VISIBLE_SURFACES = 199
 EXPECTED_HIDDEN_CELLS = 97
+EXPECTED_FIGURE_CELLS = 93
 EXPECTED_INCLUDED_SURFACES = 5
 SUPPORT_START = "# notebook-support-start"
 SUPPORT_END = "# notebook-support-end"
@@ -74,6 +78,18 @@ class Surface:
     include: str | None
     executable: bool
     native_ordinal: int | None
+
+
+@dataclass(frozen=True)
+class FigureCell:
+    """One folded ``echo: false`` cell that draws, or prepares to draw, a figure."""
+
+    ordinal: int
+    native_ordinal: int
+    source_line: int
+    anchor: str | None
+    note: str
+    code: str
 
 
 @dataclass(frozen=True)
@@ -383,6 +399,180 @@ def _support_code(document: ParsedDocument, selector: SupportSelector | None) ->
     return code
 
 
+PLOTTING_CALLS = ("plt.figure(", "plt.subplots(")
+FIGURE_DIV_RE = re.compile(r"^:{3,}\s*\{#(fig-[\w-]+)")
+UNRESOLVED_RE = re.compile(r"@(?:fig|tbl|eq|lst|sec)-|\\\\")
+
+
+def page_url(source: str) -> str:
+    """The published page of one manuscript source."""
+
+    return SITE_URL + str(Path(source).with_suffix(".html").as_posix())
+
+
+def _figure_identity(lines: list[str], cell: NativeCell) -> tuple[str | None, str]:
+    """Return a hidden cell's figure ID and caption, from its options or its div."""
+
+    if cell.label is not None and cell.label.startswith("fig-"):
+        caption = _cell_options(cell.body).get("fig-cap", "").strip().strip('"')
+        return cell.label, caption
+    above = cell.source_line - 2
+    while above >= 0 and not lines[above].strip():
+        above -= 1
+    div = FIGURE_DIV_RE.match(lines[above]) if above >= 0 else None
+    if div is None:
+        return None, ""
+    index = cell.source_line
+    while lines[index] != "```":
+        index += 1
+    caption: list[str] = []
+    for line in lines[index + 1 :]:
+        if line.startswith(":::"):
+            break
+        caption.append(line)
+    paragraphs = [" ".join(p.split()) for p in "\n".join(caption).split("\n\n")]
+    return div.group(1), next((p for p in reversed(paragraphs) if p), "").replace("--", "–")
+
+
+def collect_figure_cells(
+    document: ParsedDocument, unit: NotebookUnit
+) -> tuple[FigureCell, ...]:
+    """Return the hidden cells a public notebook needs to draw the unit's figures.
+
+    A cell that the bootstrap already runs whole as support is not repeated. A cell
+    that supplies only a delimited part of itself is, because the drawing helpers
+    outside the delimiters are what the later figure cells call.
+    """
+
+    lines = document.source.read_text(encoding="utf-8").splitlines()
+    cells: list[FigureCell] = []
+    for cell in document.native_cells:
+        if not cell.hidden:
+            continue
+        support = unit.support is not None and (
+            (cell.label is not None and cell.label == unit.support.cell_label)
+            or cell.ordinal == unit.support.cell_ordinal
+        )
+        if support and not unit.support.delimited:
+            continue
+        code = learner_code(cell.body)
+        if re.search(r"(^|\W)print\s*\(", code):
+            raise ValueError(
+                f"Figure cell prints, so its output belongs in a visible cell: "
+                f"{document.source}:{cell.source_line}"
+            )
+        code = "\n".join(
+            line for line in code.splitlines() if line not in (SUPPORT_START, SUPPORT_END)
+        ).strip()
+        draws = any(call in code for call in PLOTTING_CALLS)
+        anchor, caption = _figure_identity(lines, cell)
+        if draws and anchor is None:
+            raise ValueError(
+                f"Figure cell has no figure ID: {document.source}:{cell.source_line}"
+            )
+        if draws:
+            options = _cell_options(cell.body)
+            if "figsize" not in code and "fig-width" in options:
+                size = f"({options['fig-width']}, {options['fig-height']})"
+                code = f'plt.rcParams["figure.figsize"] = {size}\n' + code
+            first = re.split(r"(?<=[.?])\s", caption, maxsplit=1)[0].rstrip(":")
+            first = plain_references(first)
+            title = "" if UNRESOLVED_RE.search(first) else f" {first}"
+            note = (
+                f"**Figure.**{title} "
+                f"[Open it in the chapter]({page_url(unit.source)}#{anchor})."
+            )
+        else:
+            note = "**Figure helpers.** The figure cells below call these functions."
+        if not _compiles(code):
+            raise SyntaxError(
+                f"Figure cell does not compile: {document.source}:{cell.source_line}"
+            )
+        cells.append(
+            FigureCell(
+                ordinal=len(cells) + 1,
+                native_ordinal=cell.ordinal,
+                source_line=cell.source_line,
+                anchor=anchor,
+                note=note,
+                code=code,
+            )
+        )
+    return tuple(cells)
+
+
+def _heading_identifier(line: str) -> str | None:
+    """The ID that Pandoc gives a heading with no explicit one."""
+
+    heading = re.match(r"^#{2,}\s+(.*?)\s*$", line)
+    if heading is None or re.search(r"\{[^}]*#[^}]*\}$", heading.group(1)):
+        return None
+    text = re.sub(r"\s*\{[^}]*\}$", "", heading.group(1)).lower()
+    text = re.sub(r"[^\w\s.-]", "", text)
+    return re.sub(r"^[^a-z]+", "", re.sub(r"\s+", "-", text)) or None
+
+
+def experiment_headings(
+    document: ParsedDocument, unit: NotebookUnit, figures: tuple[FigureCell, ...]
+) -> dict[int, str]:
+    """Map a cell's source line to the headings of the Experiments that start there."""
+
+    page = Path(unit.source).with_suffix(".html").as_posix()
+    lines = document.source.read_text(encoding="utf-8").splitlines()
+    exported = {surface.source_line for surface in document.surfaces} | {
+        figure.source_line for figure in figures
+    }
+    labels = {
+        cell.label: cell.source_line
+        for cell in document.native_cells
+        if cell.label and cell.source_line in exported
+    }
+    entries = json.loads(COMPANIONS_PATH.read_text(encoding="utf-8"))["entries"]
+    headings: dict[int, list[str]] = {}
+    for entry in entries:
+        if entry["page"] != page or not entry["label"].startswith("Experiment"):
+            continue
+        anchor = entry["anchor"]
+        line = labels.get(anchor) or labels.get(anchor.removeprefix("cell-"))
+        if line is None:
+            pattern = re.compile(r"\{[^}]*#" + re.escape(anchor) + r"(?![\w-])")
+            found = [
+                n for n, text in enumerate(lines, start=1)
+                if pattern.search(text) or _heading_identifier(text) == anchor
+            ]
+            if len(found) != 1:
+                raise ValueError(f"{entry['label']}: #{anchor} is not one place in {page}")
+            line = found[0]
+            # A section may open with a schematic; its Experiment starts at the first run.
+            line = next(
+                (s.source_line for s in document.surfaces if s.source_line >= line), None
+            )
+        start = line
+        if start is None:
+            raise ValueError(f"{entry['label']}: no notebook cell follows #{anchor}")
+        headings.setdefault(start, []).append(
+            f"### {entry['label']}: {entry['title']}\n\n"
+            f"[Open it in the chapter]({SITE_URL}{page}#{anchor})."
+        )
+    return {line: "\n\n".join(items) for line, items in headings.items()}
+
+
+def _with_heading(heading: str | None, text: str) -> str:
+    return f"{heading}\n\n{text}" if heading else text
+
+
+def plan_markdown(surface: Surface, headings: dict[int, str]) -> str:
+    """The markdown cell that precedes one learner-visible surface."""
+
+    return _with_heading(headings.get(surface.source_line), "**Plan**\n\n" + surface.plan)
+
+
+def figure_markdown(figure: FigureCell, headings: dict[int, str]) -> str:
+    """The markdown cell that precedes one folded figure cell."""
+
+    return _with_heading(headings.get(figure.source_line), figure.note)
+
+
 def _git(*arguments: str, binary: bool = False) -> str | bytes:
     result = subprocess.run(
         ["git", *arguments],
@@ -509,7 +699,7 @@ def _bootstrap_source(
         (
             "# They are retained here as the execution control for the compact artifact."
             if reference
-            else "# Plot-only harnesses are not exported."
+            else "# The cells that draw the figures follow in place, folded."
         ),
         "import torch",
         "from torch import nn",
@@ -582,6 +772,37 @@ def _support_metadata(unit: NotebookUnit, support: str) -> dict[str, Any] | None
     }
 
 
+def _figure_metadata(figure: FigureCell) -> dict[str, Any]:
+    return {
+        "figure_ordinal": figure.ordinal,
+        "native_ordinal": figure.native_ordinal,
+        "source_line": figure.source_line,
+        "anchor": figure.anchor,
+        "learner_visible": False,
+    }
+
+
+def _figure_cells(figure: FigureCell, headings: dict[int, str]) -> list[Any]:
+    """One note and one folded code cell: Jupyter and Colab both keep it closed."""
+
+    note = nbformat.v4.new_markdown_cell(
+        figure_markdown(figure, headings),
+        metadata={"tags": ["dlbook-figure-note"], "dlbook": _figure_metadata(figure)},
+    )
+    note["id"] = f"figure-note-{figure.ordinal:03d}"
+    code = nbformat.v4.new_code_cell(
+        figure.code,
+        metadata={
+            "tags": ["dlbook-figure"],
+            "dlbook": _figure_metadata(figure),
+            "cellView": "form",
+            "jupyter": {"source_hidden": True},
+        },
+    )
+    code["id"] = f"figure-{figure.ordinal:03d}"
+    return [note, code]
+
+
 def _build_notebook(
     unit: NotebookUnit,
     revision: str,
@@ -597,6 +818,8 @@ def _build_notebook(
         _quarto_conversion(document)
     support = _support_code(document, unit.support)
     support_metadata = _support_metadata(unit, support)
+    figures = collect_figure_cells(document, unit)
+    headings = experiment_headings(document, unit, figures)
     assets = _asset_records(unit, revision)
     source_url = f"https://github.com/{repository}/blob/{revision}/{unit.source}"
 
@@ -616,6 +839,7 @@ def _build_notebook(
             "assets": list(assets),
             "support": support_metadata,
             "learner_visible_surfaces": len(document.surfaces),
+            "figure_cells": len(figures),
         },
     }
 
@@ -642,10 +866,13 @@ def _build_notebook(
     )
     bootstrap["id"] = "bootstrap"
     cells = [bootstrap]
+    pending = list(figures)
     for surface in document.surfaces:
+        while pending and pending[0].source_line < surface.source_line:
+            cells.extend(_figure_cells(pending.pop(0), headings))
         surface_meta = _surface_metadata(surface)
         plan = nbformat.v4.new_markdown_cell(
-            "**Plan**\n\n" + surface.plan,
+            plan_markdown(surface, headings),
             metadata={"tags": ["dlbook-plan"], "dlbook": surface_meta},
         )
         plan["id"] = f"plan-{surface.ordinal:03d}"
@@ -665,6 +892,8 @@ def _build_notebook(
             )
         visible["id"] = f"surface-{surface.ordinal:03d}"
         cells.append(visible)
+    for figure in pending:
+        cells.extend(_figure_cells(figure, headings))
 
     notebook = nbformat.v4.new_notebook(cells=cells, metadata=metadata)
     notebook["nbformat_minor"] = 5
@@ -817,6 +1046,10 @@ def validate_book_contract() -> dict[str, int]:
         "notebooks": len(documents),
         "visible_surfaces": sum(len(document.surfaces) for document in documents),
         "hidden_cells": sum(document.hidden_cells for document in documents),
+        "figure_cells": sum(
+            len(collect_figure_cells(document, unit))
+            for document, unit in zip(documents, NOTEBOOK_UNITS, strict=True)
+        ),
         "included_surfaces": sum(document.included_surfaces for document in documents),
         "nonexecutable_listings": sum(
             not surface.executable
@@ -828,6 +1061,7 @@ def validate_book_contract() -> dict[str, int]:
         "notebooks": EXPECTED_NOTEBOOKS,
         "visible_surfaces": EXPECTED_VISIBLE_SURFACES,
         "hidden_cells": EXPECTED_HIDDEN_CELLS,
+        "figure_cells": EXPECTED_FIGURE_CELLS,
         "included_surfaces": EXPECTED_INCLUDED_SURFACES,
         "nonexecutable_listings": 1,
     }
@@ -883,7 +1117,8 @@ def export_notebooks(
         written.append(path)
         print(
             f"exported {unit.slug}: "
-            f"{notebook.metadata['dlbook']['learner_visible_surfaces']} surfaces"
+            f"{notebook.metadata['dlbook']['learner_visible_surfaces']} surfaces, "
+            f"{notebook.metadata['dlbook']['figure_cells']} figure cells"
         )
         if reference_destination is not None:
             reference = _build_reference_notebook(
