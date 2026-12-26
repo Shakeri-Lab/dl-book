@@ -1,3 +1,20 @@
+# Rolling post-v1.4: dark mode, part labels, and a Preface for the website
+
+- **Dark mode.** `_quarto.yml` pairs the light theme with a dark one, `dlbook-dark.scss`, and follows the
+  reader's system setting; Quarto's toggle sits below the book title. The palette variables in `dlbook.scss`
+  are now `!default`, so the dark file can replace them. Figures and mechanism replays keep a white plate in
+  dark mode because their colours carry meaning; the five semantic math colours are lifted to stay legible.
+- **Part labels.** `scripts/postrender_html.py` writes "Part I" to "Part V" above each part title in the
+  sidebar, so Chapters 7 and 11 read as interludes between parts. The rendered-asset audit requires them.
+- **Phone menu.** The open menu was wider than the screen, which hid the arrows that open each part's chapters.
+  It now stays within the screen.
+- **Preface.** References to course-site self-checks and to
+  assignment rules on the course site are gone, because the course site no longer has either.
+- **One format.** The Preface, chapter labels, search index, and `README.md` name no other format of the book, and
+  the contract and rendered-asset audits now enforce that. Experiment and Animation labels keep their names,
+  links, and search entries.
+- **Unchanged.** No freeze, figure, or printed result changed. One sentence of Appendix D's source did.
+
 # Rolling post-v1.4: the print edition's corrections of October 19 and the beta-reader edits of October 17 and 18
 
 - **What carried over.** The two sets of review corrections the author had written to the Springer print

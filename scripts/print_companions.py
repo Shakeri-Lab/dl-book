@@ -1,4 +1,4 @@
-"""Static, searchable Springer companion labels without changing target IDs."""
+"""Static, searchable Experiment and Animation labels without changing target IDs."""
 
 from __future__ import annotations
 
@@ -105,8 +105,7 @@ def add_companions(text: str, page: str, manifest: dict) -> str:
             raise ValueError(f"{page}: {label} needs exactly one #{anchor}; found {len(found)}")
         body = (
             '<p class="print-companion-label">'
-            f'<a href="#{html.escape(anchor, quote=True)}">{html.escape(label)}</a>'
-            '<span class="print-companion-origin"> · print companion</span></p>'
+            f'<a href="#{html.escape(anchor, quote=True)}">{html.escape(label)}</a></p>'
         )
         edits.append((targets.label_positions[anchor][0], generated(body)))
 
@@ -123,7 +122,7 @@ def add_companions(text: str, page: str, manifest: dict) -> str:
                          f'{html.escape(entry["label"])}</a></li>')
         body = (
             '<details class="print-companion-index">'
-            '<summary>Companion material for the printed chapter</summary>'
+            '<summary>Experiments and animations for this chapter</summary>'
             '<p>These links include items presented on other chapter pages.</p>'
             '<ul>' + "".join(links) + '</ul></details>'
         )
@@ -147,7 +146,7 @@ def add_companions(text: str, page: str, manifest: dict) -> str:
     return text
 
 
-SEARCH_MARKER = "\n\nPrint companion: "
+SEARCH_MARKER = "\n\nLabel: "
 
 
 def add_search_companions(records: list[dict], manifest: dict) -> list[dict]:

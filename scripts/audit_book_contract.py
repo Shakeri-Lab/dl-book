@@ -67,9 +67,11 @@ EPILOGUE = ROOT / "chapters/epilogue.qmd"
 RMSPROP_PROVENANCE = (
     "- Tieleman and Hinton, “Lecture 6.5 — RMSProp,” *COURSERA: Neural Networks for"
 )
-SHARED_LANGUAGE_AUTHORITY = (
-    "The current Springer manuscript governs the language shared by the printed book and\n"
-    "this website."
+# Author's decision, December 25, 2026: readers are offered this website and are told of
+# no other format. The rendered-asset audit applies the same rule to every built page.
+OTHER_FORMAT_RE = re.compile(
+    r"\bPDFs?\b|\bSpringer\b|\bprint(?:ed)?[ -](?:edition|book|companion|manuscript|copy)\b",
+    re.IGNORECASE,
 )
 EDITION_STATUS_RE = re.compile(
     r"^dlbook-edition-status:\s*(stable|rolling)\s*$",
@@ -610,8 +612,12 @@ def main() -> None:
             errors,
             "index.qmd: canonical HTML cannot be stable while its derived PDF is rolling",
         )
-    if index_text.count(SHARED_LANGUAGE_AUTHORITY) != 1:
-        fail(errors, "index.qmd: Springer shared-language authority must appear exactly once")
+    for source_name, source_text in (
+        ("index.qmd", index_text),
+        ("README.md", (ROOT / "README.md").read_text()),
+    ):
+        if mention := OTHER_FORMAT_RE.search(source_text):
+            fail(errors, f"{source_name}: names another format of the book: {mention.group()!r}")
     if "The HTML edition on this website is the canonical text." in index_text:
         fail(errors, "index.qmd: obsolete HTML-first language authority remains")
     if index_text.count(SUPPORT_URL) != 1:

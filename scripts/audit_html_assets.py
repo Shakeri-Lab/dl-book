@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import date
+import html
 from html.parser import HTMLParser
 import json
 import posixpath
@@ -289,6 +290,15 @@ REQUIRED_CITATION_METADATA = {
     "citation_publisher",
     "citation_public_url",
 }
+# Author's decision, December 25, 2026: readers are offered this website and are told of
+# no other format. Links to publishers' articles stay allowed: only visible text is read.
+OTHER_FORMAT_RE = re.compile(
+    r"\bPDFs?\b|\bSpringer\b|\bprint(?:ed)?[ -](?:edition|book|companion|manuscript|copy)\b",
+    re.IGNORECASE,
+)
+NON_TEXT_RE = re.compile(
+    r"<!--.*?-->|<(script|style)\b.*?</\1\s*>|<[^>]+>", re.DOTALL | re.IGNORECASE
+)
 PINNED_MATHJAX_URL = "https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-chtml.js"
 # The website serves the HTML edition only: no PDF file in the bundle, and no link
 # to a PDF on this site or to the retired download page. Links to papers hosted
@@ -1234,6 +1244,11 @@ def main() -> int:
                     f"{page_name}: expected MathJax URLs {expected_mathjax}, "
                     f"found {html_parser.mathjax_urls}"
                 )
+        visible_text = html.unescape(NON_TEXT_RE.sub(" ", page_text))
+        if mention := OTHER_FORMAT_RE.search(visible_text):
+            navigation_errors.append(
+                f"{page_name}: names another format of the book: {mention.group()!r}"
+            )
         if html_parser.pdf_offers:
             navigation_errors.append(
                 f"{page_name}: the HTML-only site must not offer a PDF, found "
@@ -1264,16 +1279,19 @@ def main() -> int:
                     f"chapter-group control, found {title_toggle_groups}"
                 )
 
-            for part_path, title in EXPECTED_PART_PAGES.items():
+            for (part_path, title), numeral in zip(
+                EXPECTED_PART_PAGES.items(), ("I", "II", "III", "IV", "V"), strict=True
+            ):
                 sidebar_href = "./" + part_path
                 pattern = re.compile(
                     rf'<a\b(?=[^>]*\bclass="sidebar-item-text sidebar-link")'
                     rf'(?=[^>]*\bhref="{re.escape(sidebar_href)}")[^>]*>\s*'
-                    rf'<span class="menu-text">{re.escape(title)}</span></a>'
+                    rf'<span class="menu-text"><span class="part-label">Part {numeral}</span> '
+                    rf'{re.escape(title)}</span></a>'
                 )
                 if len(pattern.findall(page_text)) != 1:
                     navigation_errors.append(
-                        f"index.html: expected one linked sidebar part {title!r} "
+                        f"index.html: expected one sidebar link 'Part {numeral}' {title!r} "
                         f"at {sidebar_href}"
                     )
 

@@ -93,6 +93,9 @@ export GH_TOKEN=$(printf "protocol=https\nhost=github.com\n" | git credential fi
 
 Remote: `https://github.com/Shakeri-Lab/dl-book` (push to `main` → CI renders and
 publishes the HTML edition to `gh-pages` → https://shakeri-lab.github.io/dl-book/).
+Reader-facing text names no other format of the book (author's decision, December 25,
+2026): the site, `README.md`, and revision notes never mention a print edition, Springer,
+or a book PDF, and both audits fail if they do.
 The website serves HTML only (author's decision, September 26, 2026): CI builds no
 PDF, and the contract and asset audits fail if a PDF, a PDF link, or the retired
 `download.html` page returns. The book PDFs (print, continuous and press) are retired
@@ -203,6 +206,10 @@ Available: `\vect{}`, `\matr{}`, `\E`, `\Ex`, `\var`, `\cov`, `\norm{}`, `\argma
 `\featurepart{}`, `\parameterpart{}`, `\targetpart{}`, `\predictionpart{}`, and
 `\residualpart{}`. Seed-local `\newcommand`s are carried over by `tex2qmd.sh`
 automatically during conversion, but chapters should use the canonical set.
+
+A semantic colour macro also needs a dark-mode value: add its `rgb(...)` to the map in
+`dlbook-dark.scss`. A rule in `dlbook.scss` that writes a light colour directly needs its
+dark counterpart there too.
 
 ## Known failure modes
 
