@@ -1,0 +1,68 @@
+#!/usr/bin/env node
+// The checks every one-picture scene built with window.BookScene shares: the transport,
+// one state per beat under reduced motion, the visual grammar, readable label sizes, the
+// two layouts, and a fixture that the chapter still owns. A scene's own suite calls
+// registerSceneSuite() and adds what is particular to it: its arithmetic, evaluated
+// independently, and the marks that carry it.
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const {
+  entry, chapterSource, fixture, registerTransportTests, registerBeatHoldTest,
+  registerGrammarTests, registerLegibilityTest
+} = require('./excerpt-harness.cjs');
+
+function registerSceneSuite(name, {witness, anchors, wide, narrow}) {
+  registerTransportTests(name, {witness, anchors});
+  registerBeatHoldTest(name);
+  registerGrammarTests(name);
+  registerLegibilityTest(name);
+  const scene = entry(name);
+  test(`${name}: the chapter still holds every number and line the picture mirrors`, () => {
+    const source = chapterSource(name);
+    for (const literal of scene.fixture.literals) assert(source.includes(literal), `${scene.qmd} lost: ${literal}`);
+  });
+  test(`${name}: the picture has a wide and a phone layout, chosen by the space it gets`, t => {
+    const f = fixture(t, name, {width: 713}); f.load(); f.open();
+    const box = () => f.$('[data-figure] svg').getAttribute('viewBox');
+    assert.equal(box(), `0 0 ${wide.join(' ')}`);
+    f.resize(330); assert.equal(box(), `0 0 ${narrow.join(' ')}`);
+    f.resize(713); assert.equal(box(), `0 0 ${wide.join(' ')}`);
+  });
+  test(`${name}: the static panel prints both layouts of the last step`, t => {
+    const f = fixture(t, name);
+    const still = f.$('[data-drawing]').innerHTML, phone = f.$('[data-static-frame="narrow"]').innerHTML;
+    assert(still.length > 0 && phone.length > 0, 'both static frames are drawn');
+    f.load(); f.open(); f.seek(scene.duration);
+    assert.equal(f.$('[data-static-frame]'), null, 'the phone still leaves once the player draws');
+    assert.equal(f.$('[data-caption]').textContent.trim().endsWith('?'), false);
+  });
+}
+
+// The one value a reader may drag. `probe` is a value the timeline never holds at rest.
+function registerDialTests(name, {probe, read}) {
+  const scene = entry(name), label = scene.scene;
+  test(`${label}: the dial is hidden until it works, then follows the timeline`, t => {
+    const f = fixture(t, name), dial = f.$('[data-dial]'), knob = dial.querySelector('input');
+    assert(dial.hidden); f.load(); f.open(); assert(!dial.hidden);
+    assert(dial.querySelector('label').htmlFor === knob.id && dial.querySelector('output').htmlFor.contains(knob.id));
+    for (const beat of [...scene.beats, scene.duration]) {
+      f.seek(beat); assert.equal(Number(knob.value).toFixed(1), Number(read(f)).toFixed(1));
+      assert.equal(knob.getAttribute('aria-valuetext'), dial.querySelector('output').textContent);
+    }
+  });
+  test(`${label}: dragging the dial pauses and redraws; every timeline action takes it back`, t => {
+    const f = fixture(t, name); f.load(); f.open();
+    const knob = f.$('[data-dial] input');
+    const drag = value => { knob.value = String(value); knob.dispatchEvent(new f.w.Event('input', {bubbles: true})); };
+    f.play(); f.tick(300); const before = f.time; drag(probe);
+    assert(!f.playing); assert(Math.abs(f.time - before) < 1e-9, 'the timeline stays where it was');
+    assert.equal(Number(read(f)), probe);
+    f.resize(330); assert.equal(Number(read(f)), probe, 'a new layout keeps the dragged value');
+    f.step('next'); assert.notEqual(Number(read(f)), probe); f.settle();
+    drag(probe); f.seek(scene.duration); assert.notEqual(Number(read(f)), probe);
+    drag(probe); f.key('Home'); assert.notEqual(Number(read(f)), probe);
+    f.key('End', knob); assert.equal(f.time, 0, 'the dial keeps its own keys');
+  });
+}
+
+module.exports = {registerSceneSuite, registerDialTests};

@@ -1,335 +1,108 @@
-// Book-sized adaptation of Chapter 7's PatchScore scene. No runtime dependencies.
-// Immutable input and kernel are read from the static, accessible witness.
-(() => {
-  const root = document.getElementById('convolution-excerpt');
-  if (!root || root.dataset.ready) return;
-  const matrix = name => root.querySelector(`[data-matrix="${name}"]`);
-  const cells = name => [...matrix(name).querySelectorAll(':scope > span')];
-  const input = cells('input').map(cell => Number(cell.textContent));
-  const kernel = cells('kernel').map(cell => Number(cell.textContent.replace('−', '-')));
-  const positions = [[0, 0], [0, 1], [1, 1], [1, 0]];
-  const productsAt = ([row, col]) => kernel.map((weight, i) =>
-    weight * input[(row + Math.floor(i / 3)) * 4 + col + i % 3]);
-  const sumAt = position => productsAt(position).reduce((sum, value) => sum + value, 0);
-  const outputCells = cells('output');
-  const productCells = cells('products');
-  const play = root.querySelector('[data-action="play"]');
-  const slider = root.querySelector('input[type="range"]');
-  const caption = root.querySelector('.conv-excerpt__caption');
-  const calculation = root.querySelector('.conv-excerpt__calculation');
-  const stage = root.querySelector('.conv-excerpt__player');
-  const speedControl = root.querySelector('[data-speed]');
-  const grids = root.querySelector('.conv-excerpt__grids');
-  const rays = root.querySelector('.conv-excerpt__rays');
-  const fullscreen = root.querySelector('[data-action="fullscreen"]');
-  const dialog = root.querySelector('.conv-excerpt__dialog');
-  const notice = root.querySelector('.conv-excerpt__notice');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let step = 0;
-  let time = 0;
-  let speed = Number(speedControl.value);
-  let playing = false;
-  let frame = null;
-  let anchorTime = 0;
-  let anchorClock = 0;
-  let drawnStep = -1;
-  const lastStep = 15;
-  const phaseSeconds = 2.5;
-  const duration = (lastStep + 1) * phaseSeconds;
-  const number = value => Object.is(value, -0) ? '0' : String(value);
-  const formatTime = value => `${Math.floor(value / 60)}:${String(Math.floor(value % 60)).padStart(2, '0')}`;
-  // One declared duration fills the scrubber range, the printed clock, and the readout.
-  slider.max = String(duration);
-  root.querySelector('.conv-excerpt__controls [data-duration]').textContent = ` / ${formatTime(duration)}`;
-  root.dataset.duration = String(duration);
-  function labelButton(button, label) {
-    button.setAttribute('aria-label', label);
-    button.title = label;
-    button.querySelector('.conv-excerpt__sr-only').textContent = label;
-  }
-  function advance(now) {
-    time = Math.min(duration, anchorTime + Math.max(0, now - anchorClock) * speed / 1000);
-  }
-  function stop() {
-    if (playing) advance(performance.now());
-    playing = false;
-    if (frame !== null) window.cancelAnimationFrame(frame);
-    frame = null;
-    draw();
-  }
-  function drawStep() {
-    const visit = Math.floor(step / 4), phase = step % 4;
-    const [row, col] = positions[visit];
-    const products = productsAt(positions[visit]);
-    const sum = sumAt(positions[visit]);
-    const written = phase >= 2 ? visit + 1 : visit;
-    matrix('input').setAttribute('aria-label', phase === 3 && visit < 3
-      ? `Input: four rows of 0, 0, 1, 1. Sliding from row ${row + 1}, column ${col + 1} to row ${positions[visit + 1][0] + 1}, column ${positions[visit + 1][1] + 1}; no new output is computed while moving.`
-      : `Input: four rows of 0, 0, 1, 1. Selected patch begins at row ${row + 1}, column ${col + 1}.`);
-    productCells.forEach((cell, i) => { cell.textContent = phase >= 1 ? number(products[i]) : '·'; });
-    matrix('products').setAttribute('aria-label', phase >= 1
-      ? `Nine products, by row: ${products.map(number).join(', ')}.` : 'Nine products, not computed yet.');
-    outputCells.forEach((cell, i) => {
-      const visitIndex = positions.findIndex(([r, c]) => r * 2 + c === i);
-      const isWritten = visitIndex < written;
-      cell.textContent = isWritten ? number(sumAt(positions[visitIndex])) : '·';
-      cell.classList.toggle('is-written', isWritten);
-      cell.classList.toggle('is-active', i === row * 2 + col);
-    });
-    matrix('output').setAttribute('aria-label', 'Output, by row: ' +
-      outputCells.map(cell => cell.textContent === '·' ? 'not computed' : cell.textContent).join(', ') + '.');
-    calculation.replaceChildren();
-    if (phase >= 2) {
-      products.forEach((value, i) => {
-        if (i) calculation.append(' + ');
-        const term = document.createElement('span');
-        term.dataset.term = String(i);
-        term.textContent = number(value);
-        calculation.append(term);
-      });
-      calculation.append(' = ');
-      const result = document.createElement('strong');
-      result.textContent = number(sum);
-      calculation.append(result);
-    } else {
-      const pixel = input[row * 4 + col + 2], weight = kernel[2];
-      calculation.textContent = phase === 0 ? 'Select one patch before computing its score.'
-        : `Traced pair: ${number(pixel)} × ${number(weight)} = ${number(products[2])}. The same rule applies at all nine positions.`;
-    }
-    const where = `row ${row + 1}, column ${col + 1}`;
-    const captions = [
-      `Place the window at ${where}. Only these nine input pixels contribute to the outlined output cell.`,
-      `Follow the rays: input (${row + 1}, ${col + 3}) and kernel (1, 3) meet at ×, then reach product (1, 3). Predict the sum of all nine products.`,
-      `All nine products, including zeros, feed the + point. The green ray writes their sum, ${number(sum)}, into the output at ${where}.`,
-      visit === 3 ? 'Complete: every valid patch crosses the edge, so all four outputs are 4. The same local rule was reused everywhere.'
-        : 'Keep the written output. Slide the window one pixel ' + (visit === 0 ? 'right.' : visit === 1 ? 'down.' : 'left.') + ' The next patch gets its own calculation.',
-    ];
-    caption.textContent = captions[phase];
-    root.querySelectorAll('.conv-excerpt__stages span').forEach((node, i) => node.classList.toggle('is-current', i === phase));
-    // The step is announced once, by the scrubber's aria-valuetext. No second label.
-    root.dataset.step = String(step);
-  }
-  function drawRays() {
-    rays.replaceChildren();
-    const visit = Math.floor(step / 4), phase = step % 4;
-    const [row, col] = positions[visit];
-    const inputIndex = row * 4 + col + 2;
-    for (const name of ['input', 'kernel', 'products']) {
-      cells(name).forEach((cell, i) => cell.classList.toggle('is-component',
-        phase === 1 && i === (name === 'input' ? inputIndex : 2)));
-    }
-    const hidden = !root.open || (phase !== 1 && phase !== 2);
-    rays.toggleAttribute('hidden', hidden);
-    if (hidden) return;
-    const bounds = grids.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return;
-    rays.setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`);
-    const box = element => {
-      const r = element.getBoundingClientRect();
-      return { left: r.left - bounds.left, right: r.right - bounds.left,
-        top: r.top - bounds.top, bottom: r.bottom - bounds.top,
-        x: (r.left + r.right) / 2 - bounds.left,
-        y: (r.top + r.bottom) / 2 - bounds.top, width: r.width, height: r.height };
-    };
-    const node = (tag, attrs, parent = rays) => {
-      const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
-      Object.entries(attrs).forEach(([key, value]) => element.setAttribute(key, String(value)));
-      parent.append(element);
-      return element;
-    };
-    const defs = node('defs', {});
-    // Knock out the text centers, so a ray can never obscure a matrix digit.
-    const mask = node('mask', { id: 'convolution-ray-text', maskUnits: 'userSpaceOnUse',
-      x: 0, y: 0, width: bounds.width, height: bounds.height }, defs);
-    node('rect', { width: bounds.width, height: bounds.height, fill: 'white' }, mask);
-    for (const name of ['input', 'kernel', 'products', 'output']) {
-      cells(name).forEach(cell => {
-        const r = box(cell), w = Math.min(22, r.width * .65), h = Math.min(24, r.height * .65);
-        node('rect', { x: r.x - w / 2, y: r.y - h / 2, width: w, height: h, fill: 'black' }, mask);
-      });
-    }
-    function ray(kind, from, to, d, term) {
-      const attrs = { 'data-ray': kind, 'data-from': from, 'data-to': to,
-        d, mask: 'url(#convolution-ray-text)' };
-      if (term !== undefined) attrs['data-term'] = term;
-      if (kind !== 'term') {
-        const id = `convolution-arrow-${kind}`;
-        const marker = node('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5,
-          markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse' }, defs);
-        node('path', { d: 'M 0 0 L 10 5 L 0 10 Z', fill:
-          kind === 'input' ? '#2b6cb0' : kind === 'output' ? '#2f855a' : '#263445' }, marker);
-        attrs['marker-end'] = `url(#${id})`;
+// One kernel, slid over one image: nine products, one sum, one output pixel, then repeat.
+//
+// The tracked object is the window. It lands on a patch, its nine products appear in the
+// middle, their sum becomes one output pixel, and then the same window visits every position.
+// The panel's data-* attributes hold the image and the kernel; every product and sum is
+// computed here with no padding and a step of one pixel.
+window.BookScene('convolution-excerpt', ({root, numbers, span, clamp01}) => {
+  const [rows, cols] = numbers('shape'), image = numbers('image'), kernel = numbers('kernel'), [shownRow, shownCol] = numbers('patch');
+  const pixel = (r, c) => image[r * cols + c], high = rows - 2, wideOut = cols - 2, visits = high * wideOut;
+  const products = (r, c) => kernel.map((w, i) => w * pixel(r + Math.floor(i / 3), c + i % 3));
+  const total = list => list.reduce((sum, v) => sum + v, 0);
+  const output = Array.from({length: visits}, (_, k) => total(products(Math.floor(k / wideOut), k % wideOut)));
+  const most = Math.max(...output.map(Math.abs)), home = shownRow * wideOut + shownCol;
+  const sweep = f => {
+    const u = (visits - 1) * clamp01((f - 0.05) / 0.85) + 1e-9, k = Math.min(visits - 1, Math.floor(u));
+    return k === visits - 1 ? k : k + 0.999 * span(u - k, 0.6, 1);
+  };
+  const show = v => v < 0 ? `−${-v}` : String(v);
+  const steps = [
+    {name: 'Predict', caption: 'A 3 × 3 kernel will slide over this image. Where will it respond?'},
+    {name: 'Place', caption: 'Lay the kernel on one patch: nine weights over nine pixels.'},
+    {name: 'Multiply', caption: 'Multiply each pixel by the weight that covers it.'},
+    {name: 'Add', caption: `Add the nine products. The sum, ${show(output[home])}, is one output pixel.`},
+    {name: 'Slide', caption: 'Slide one pixel and repeat, always with the same nine weights.'},
+    {name: 'Takeaway', caption: 'The output is large where the image changes and zero where it is flat.'}
+  ];
+  return {
+    steps, shown: 2,
+    modes: {
+      wide: {viewBox: [713, 300], font: 15, cell: 38, image: [10, 60], grid: [282, 62], gw: 62, gh: 54, out: [546, 98], oc: 38, small: 13},
+      narrow: {viewBox: [330, 400], font: 13.5, cell: 31, image: [6, 30], grid: [66, 226], gw: 66, gh: 46, out: [211, 61], oc: 28, small: 12}
+    },
+    lit: {'cv-multiply': [2], 'cv-add': [3], 'cv-slide': [4]},
+    state: (step, f) => ({
+      land: step === 0 ? 0 : step === 1 ? span(f, 0.1, 0.6) : 1,
+      made: step < 2 ? 0 : step === 2 ? Math.floor(9 * clamp01((f - 0.05) / 0.75) + 1e-9) : 9,
+      sum: step < 3 ? 0 : step === 3 ? span(f, 0.15, 0.6) : 1,
+      // The sweep rests on a patch for most of a visit, then glides to the next one.
+      visit: step === 4 ? sweep(f) : home,
+      filled: step < 4 ? 0 : step === 4 ? Math.floor(sweep(f)) + 1 : visits
+    }),
+    publish: s => ({written: s.filled || (s.sum === 1 ? 1 : 0), output: s.filled === visits ? JSON.stringify(output) : 'none'}),
+    label: s => `An image ${rows} by ${cols}, dark on the left and bright on the right, and a 3 by 3 kernel.`
+      + (s.made === 9 && s.filled === 0 ? ` On the marked patch the products are ${products(shownRow, shownCol).map(show).join(', ')}.` : '')
+      + (s.sum === 1 && s.filled === 0 ? ` They add to ${show(output[home])}.` : '')
+      + (s.filled === visits ? ` Every row of the ${high} by ${wideOut} output reads ${output.slice(0, wideOut).map(show).join(', ')}.` : ''),
+    picture(s, m, pen, step) {
+      const wide = m.viewBox[0] > 600, [ix, iy] = m.image, [gx, gy] = m.grid, [ox, oy] = m.out;
+      const at = Math.floor(s.visit), glide = s.visit - at, row = Math.floor(at / wideOut), col = at % wideOut;
+      const upRow = Math.floor((at + 1) / wideOut), upCol = (at + 1) % wideOut, seenRow = row + (upRow - row) * glide, seenCol = col + (upCol - col) * glide;
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        pen.rect(ix + c * m.cell, iy + r * m.cell, m.cell, m.cell, pixel(r, c) ? 'cv-pixel is-bright' : 'cv-pixel');
       }
-      node('path', attrs);
+      pen.text(ix + cols * m.cell / 2, iy - 12, 'image', 'm-input m-strong');
+      // The kernel starts as its own grid in the middle and lands on the patch.
+      const px = ix + seenCol * m.cell, py = iy + seenRow * m.cell, kx = gx + (3 * m.gw - 3 * m.cell) / 2, ky = gy + (3 * m.gh - 3 * m.cell) / 2;
+      const wx = kx + (px - kx) * s.land, wy = ky + (py - ky) * s.land;
+      for (let i = 0; i < 9; i++) {
+        const cx = wx + (i % 3) * m.cell, cy = wy + Math.floor(i / 3) * m.cell;
+        if (s.land < 1) pen.rect(cx, cy, m.cell, m.cell, 'cv-weight', {'fill-opacity': 1 - 0.6 * s.land});
+      }
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const covered = s.land === 1 && r > seenRow - 1 && r < seenRow + 3 && c > seenCol - 1 && c < seenCol + 3;
+        if (!covered) pen.text(ix + (c + 0.5) * m.cell, iy + (r + 0.5) * m.cell + 5, String(pixel(r, c)), pixel(r, c) ? 'cv-on-bright' : 'm-note', {size: 14});
+      }
+      for (let i = 0; i < 9; i++) {
+        const cx = wx + (i % 3) * m.cell, cy = wy + Math.floor(i / 3) * m.cell;
+        if (s.land === 1) pen.rect(cx + 2, cy + 2, m.cell - 4, m.cell - 4, 'cv-weight is-on', {rx: 3});
+        pen.text(cx + m.cell / 2, cy + m.cell / 2 + 5, show(kernel[i]), 'm-param m-strong', {size: 15, value: `w-${i}`});
+      }
+      pen.rect(wx, wy, 3 * m.cell, 3 * m.cell, 'cv-window', {'data-mark': 'window', rx: 2});
+      if (s.land === 0) pen.text(gx + 1.5 * m.gw, ky - 12, 'kernel: nine weights', 'm-param m-strong');
+      // Nine products, one per covered pixel.
+      if (step >= 2) {
+        const list = products(row, col);
+        pen.text(gx + 1.5 * m.gw, gy - 12, 'pixel × weight', 'm-strong');
+        for (let i = 0; i < 9; i++) {
+          const cx = gx + (i % 3) * m.gw, cy = gy + Math.floor(i / 3) * m.gh, on = i < s.made;
+          pen.rect(cx, cy, m.gw, m.gh, on ? 'cv-product' : 'cv-product is-waiting');
+          if (!on) continue;
+          const x = pixel(row + Math.floor(i / 3), col + i % 3);
+          pen.text(cx + m.gw / 2, cy + (wide ? 21 : 18), `${x} × ${kernel[i] < 0 ? `(${show(kernel[i])})` : show(kernel[i])}`, 'm-note', {size: m.small});
+          pen.text(cx + m.gw / 2, cy + (wide ? 43 : 37), show(list[i]), list[i] ? 'm-strong' : 'm-note', {size: 17, value: `p-${i}`});
+        }
+        if (s.made > 0 && step === 2 && s.made < 9) {
+          const i = s.made - 1, cx = px + (i % 3) * m.cell, cy = py + Math.floor(i / 3) * m.cell;
+          pen.rect(cx, cy, m.cell, m.cell, 'cv-now'); pen.rect(gx + (i % 3) * m.gw, gy + Math.floor(i / 3) * m.gh, m.gw, m.gh, 'cv-now');
+        }
+      }
+      for (let k = 0; k < visits; k++) {
+        const r = Math.floor(k / wideOut), c = k % wideOut, on = k < s.filled || (s.sum === 1 && k === home);
+        const x = ox + c * m.oc, y = oy + r * m.oc;
+        pen.rect(x, y, m.oc, m.oc, on ? output[k] ? 'cv-out is-on' : 'cv-out' : 'cv-out is-waiting', {'data-mark': `out-${k}`});
+        if (on) pen.text(x + m.oc / 2, y + m.oc / 2 + 5, show(output[k]), output[k] ? 'cv-on-out m-strong' : 'm-note', {size: 15, value: `out-${k}`});
+      }
+      pen.text(ox + wideOut * m.oc / 2, oy - 12, 'output', 'm-pred m-strong');
+      if (step >= 2 && s.made === 9) {
+        const value = total(products(row, col)), sx = gx + 1.5 * m.gw, sy = gy + 3 * m.gh + (wide ? 26 : 24);
+        if (step >= 3) pen.text(sx, sy, `sum = ${show(value)}`, 'm-pred m-strong', {size: 17, value: 'sum'});
+        if (s.sum > 0 && s.sum < 1) {
+          const tx = ox + (home % wideOut + 0.5) * m.oc, ty = oy + (Math.floor(home / wideOut) + 0.5) * m.oc + 5;
+          pen.text(sx + 26 + (tx - sx - 26) * s.sum, sy + (ty - sy) * s.sum, show(value), 'm-pred m-strong', {size: 19});
+        }
+      }
+      if (step === 4) pen.rect(ox + col * m.oc, oy + row * m.oc, m.oc, m.oc, 'cv-window');
     }
-    function operation(name, symbol, x, y) {
-      const group = node('g', { 'data-operation': name });
-      node('circle', { cx: x, cy: y, r: 15 }, group);
-      node('text', { x, y }, group).textContent = symbol;
-    }
-    const inputBox = box(matrix('input')), kernelBox = box(matrix('kernel'));
-    const productBox = box(matrix('products'));
-    const productCard = box(matrix('products').parentElement);
-    const inputCard = box(matrix('input').parentElement);
-    const outputCard = box(matrix('output').parentElement);
-    const x = (productCard.right + outputCard.left) / 2;
-    if (phase === 1) {
-      // One stationary witness is legible at every speed; the sum uses all nine.
-      const a = box(cells('input')[inputIndex]), b = box(cells('kernel')[2]);
-      const p = box(productCells[2]);
-      const y = (inputCard.bottom + productCard.top) / 2;
-      const ax = inputBox.right + 5, bx = kernelBox.right + 5;
-      ray('input', `input:${inputIndex}`, 'multiply',
-        `M ${a.right - 4} ${a.bottom - 4} L ${ax} ${a.bottom - 4} L ${ax} ${y} L ${x - 16} ${y}`);
-      ray('kernel', 'kernel:2', 'multiply',
-        `M ${b.right - 4} ${b.bottom - 4} L ${bx} ${b.bottom - 4} L ${bx} ${y} L ${x + 16} ${y}`);
-      ray('product', 'multiply', 'products:2',
-        `M ${x} ${y + 16} L ${x} ${p.y} L ${p.right - 3} ${p.y}`);
-      operation('multiply', '×', x, y);
-    } else {
-      const y = productBox.y;
-      productCells.forEach((cell, i) => {
-        const r = box(cell), endY = y + (i - 4) * 2;
-        ray('term', `products:${i}`, 'sum',
-          `M ${r.right - 4} ${r.bottom - 4} C ${productBox.right + 5} ${r.bottom - 4}, ${x - 20} ${endY}, ${x - 15} ${endY}`, i);
-      });
-      const out = box(outputCells[row * 2 + col]);
-      ray('output', 'sum', `output:${row * 2 + col}`,
-        `M ${x + 16} ${y} C ${outputCard.left} ${y}, ${out.left + 4} ${y}, ${out.left + 4} ${out.y}`);
-      operation('sum', '+', x, y);
-    }
-  }
-  function draw() {
-    step = Math.min(lastStep, Math.floor(time / phaseSeconds));
-    if (step !== drawnStep) { drawStep(); drawnStep = step; drawRays(); }
-    const visit = Math.floor(step / 4), phase = step % 4;
-    const [row, col] = positions[visit];
-    const fraction = Math.min(1, (time - step * phaseSeconds) / phaseSeconds);
-    // The moving window is visual only. Arithmetic changes at exact phase
-    // boundaries, never at a fractional pixel, and Pause freezes both clocks.
-    const blend = phase === 3 && visit < 3 && !reducedMotion.matches ? fraction : 0;
-    const [nextRow, nextCol] = positions[Math.min(3, visit + 1)];
-    const windowBox = root.querySelector('.conv-excerpt__window');
-    windowBox.style.left = `${(col + (nextCol - col) * blend) * 25}%`;
-    windowBox.style.top = `${(row + (nextRow - row) * blend) * 25}%`;
-    slider.value = String(time);
-    slider.setAttribute('aria-valuetext', `${formatTime(time)} of ${formatTime(duration)}. Step ${step + 1} of 16. ${['Place', 'Multiply', 'Sum', 'Slide'][phase]}. Patch ${visit + 1} of 4.`);
-    root.querySelector('[data-elapsed]').textContent = formatTime(time);
-    root.dataset.time = String(time);
-    root.dataset.playing = String(playing);
-    labelButton(play, playing ? 'Pause' : time === duration ? 'Replay' : 'Play');
-    play.dataset.state = playing ? 'pause' : time === duration ? 'replay' : 'play';
-  }
-  function tick(now) {
-    frame = null;
-    if (!playing) return;
-    advance(now);
-    if (time >= duration) playing = false;
-    draw();
-    if (playing) frame = window.requestAnimationFrame(tick);
-  }
-  function start() {
-    if (playing || !root.open || document.hidden) return;
-    if (time >= duration) time = 0;
-    playing = true;
-    anchorTime = time;
-    anchorClock = performance.now();
-    draw();
-    frame = window.requestAnimationFrame(tick);
-  }
-  function togglePlay() { if (playing) stop(); else start(); }
-  function seek(value) {
-    stop();
-    time = Math.max(0, Math.min(duration, Number.isFinite(value) ? value : 0));
-    draw();
-  }
-  play.addEventListener('click', togglePlay);
-  slider.addEventListener('input', () => seek(Number(slider.value)));
-  speedControl.addEventListener('change', () => {
-    if (playing) advance(performance.now());
-    anchorTime = time;
-    anchorClock = performance.now();
-    speed = [0.5, 1, 1.5, 2].includes(Number(speedControl.value)) ? Number(speedControl.value) : 1;
-    speedControl.value = String(speed);
-    if (time >= duration) stop(); else draw();
-  });
-  const nativeFullscreen = typeof stage.requestFullscreen === 'function' && document.fullscreenEnabled !== false;
-  fullscreen.hidden = false;
-  labelButton(fullscreen, nativeFullscreen ? 'Fullscreen' : 'Expand');
-  function expand() {
-    dialog.append(stage);
-    stage.classList.add('is-expanded');
-    try { dialog.showModal(); }
-    catch (error) {
-      dialog.before(stage);
-      stage.classList.remove('is-expanded');
-      throw error;
-    }
-    labelButton(fullscreen, 'Exit expanded view');
-    fullscreen.dataset.state = 'contract';
-    drawRays();
-  }
-  dialog.addEventListener('close', () => {
-    stop();
-    dialog.before(stage);
-    stage.classList.remove('is-expanded');
-    labelButton(fullscreen, nativeFullscreen ? 'Fullscreen' : 'Expand');
-    fullscreen.dataset.state = 'expand';
-    drawRays();
-    if (root.open) fullscreen.focus();
-  });
-  dialog.addEventListener('cancel', stop);
-  fullscreen.addEventListener('click', async () => {
-    notice.textContent = '';
-    try {
-      if (dialog.open) dialog.close();
-      else if (document.fullscreenElement === stage) await document.exitFullscreen();
-      else if (nativeFullscreen) await stage.requestFullscreen();
-      else expand();
-    } catch (_) {
-      notice.textContent = 'Fullscreen is unavailable in this browser window. You can still play and resize the diagram on the page.';
-    }
-  });
-  let wasFullscreen = false;
-  document.addEventListener('fullscreenchange', () => {
-    const active = document.fullscreenElement === stage;
-    labelButton(fullscreen, active ? 'Exit fullscreen' : nativeFullscreen ? 'Fullscreen' : 'Expand');
-    fullscreen.dataset.state = active ? 'contract' : 'expand';
-    if (wasFullscreen && !active) stop();
-    wasFullscreen = active;
-    drawRays();
-  });
-  root.addEventListener('toggle', () => {
-    if (!root.open) {
-      stop();
-      if (dialog.open) dialog.close();
-      if (document.fullscreenElement === stage) document.exitFullscreen().catch(() => {});
-    }
-    drawRays();
-  });
-  root.addEventListener('keydown', event => { if (event.key === 'Escape') stop(); });
-  stage.addEventListener('keydown', event => {
-    // Native controls retain their own keys; shortcuts apply only to the player.
-    if (event.target !== stage || event.altKey || event.ctrlKey || event.metaKey) return;
-    if ([' ', 'k', 'K', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
-      event.preventDefault();
-      if (event.repeat && [' ', 'k', 'K'].includes(event.key)) return;
-      if ([' ', 'k', 'K'].includes(event.key)) togglePlay();
-      else seek(event.key === 'Home' ? 0 : event.key === 'End' ? duration
-        : time + (event.key === 'ArrowLeft' ? -phaseSeconds : phaseSeconds));
-    }
-  });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
-  window.addEventListener('pagehide', stop);
-  reducedMotion.addEventListener('change', draw);
-  // Recompute only on phase or layout changes, never continuously while paused.
-  if (typeof ResizeObserver === 'function') new ResizeObserver(drawRays).observe(grids);
-  window.addEventListener('resize', drawRays);
-  // No clock or motion starts until Play is explicitly requested.
-  root.querySelector('.conv-excerpt__controls').hidden = false;
-  root.querySelector('.conv-excerpt__timeline').hidden = false;
-  root.querySelector('.conv-excerpt__keyboard').hidden = false;
-  root.dataset.ready = 'true';
-  draw();
-  stop();
-})();
+  };
+});

@@ -1,171 +1,92 @@
-(() => {
-  const root = document.getElementById('bert-ledger-excerpt');
-  if (!root || root.dataset.ready) return;
-  const $ = selector => root.querySelector(selector);
-  // The rail is the one in-repo mirror of the manuscript fixture
-  // (chapters/part4/15-bert-pretraining.qmd:269-283): its cells carry the twelve tokens and its
-  // attributes carry the Boolean rows as position lists. interactives/manifest.json names those
-  // literals and scripts/audit_excerpt_fixtures.py keeps the chapter and this rail together.
-  const rail = $('[data-token-rail]');
-  const original = [...rail.querySelectorAll('[data-token] .bert-original')].map(cell => cell.textContent);
-  const row = name => {
-    const sites = new Set(rail.dataset[name].trim().split(/\s+/).filter(Boolean).map(Number));
-    return original.map((_, index) => sites.has(index));
-  };
-  const eligible = row('eligible'), selected = row('selected');
-  const mask_sites = row('maskSites'), random_sites = row('randomSites');
-  // Derived exactly as the chapter derives it: selected & ~mask_sites & ~random_sites.
-  const unchanged_sites = selected.map((bit, i) => bit && !mask_sites[i] && !random_sites[i]);
-  const visible = original.map(token => token !== '[PAD]');
-  const replacement = rail.dataset.randomReplacement;
-  const corrupted = original.map((token, i) => mask_sites[i] ? '[MASK]' : random_sites[i] ? replacement : token);
-  const ledgers = {eligible, selected, mask_sites, random_sites, unchanged_sites};
-  const scenes = [
-    {start: 0, until: 4, index: 8, phase: 0, kind: 'ask', title: 'Predict before playing'},
-    {start: 4, until: 8, index: 8, phase: 0, kind: 'setup', title: 'Change the input; save the originals'},
-    {start: 8, until: 14, index: 2, phase: 1, kind: 'case', title: 'Masked: quiet becomes [MASK]'},
-    {start: 14, until: 20, index: 4, phase: 2, kind: 'case', title: 'Replaced: rose becomes bank'},
-    {start: 20, until: 26, index: 8, phase: 3, kind: 'case', title: 'Unchanged, but chosen'},
-    {start: 26, until: 32, index: 3, phase: 4, kind: 'case', title: 'Also unchanged, but NOT chosen'},
-    {start: 32, until: 35, index: 9, phase: 4, kind: 'boundary', title: 'Special does not mean invisible'},
-    {start: 35, until: 38, index: 10, phase: 4, kind: 'boundary', title: 'Padding is a separate control'},
-    {start: 38, until: Infinity, index: 8, phase: 3, kind: 'recap', title: 'Chosen is what makes it count'}
+// The BERT masking ledger: which positions are read, which are graded.
+//
+// One picture: the sentence in columns, one column per position (one row per position on a
+// phone). An answer key keeps a copy of every chosen word, the input row is what BERT reads,
+// and a mark under a column means its prediction enters the loss. The tracked object is the
+// answer-key copy, which leaves the sentence before anything is changed and comes back down
+// to be compared. The rail's data-* attributes mirror the chapter's Boolean rows.
+window.BookScene('bert-ledger-excerpt', ({root, span, num}) => {
+  const words = root.dataset.tokens.trim().split(/\s+/);
+  const row = name => { const at = new Set(root.dataset[name].trim().split(/\s+/).map(Number)); return words.map((_, i) => at.has(i)); };
+  const chosen = row('selected'), masked = row('maskSites'), swapped = row('randomSites');
+  const pads = words.map(word => word === '[PAD]');
+  const read = words.map((word, i) => masked[i] ? '[MASK]' : swapped[i] ? root.dataset.randomReplacement : word);
+  const kept = chosen.findIndex((bit, i) => bit && !masked[i] && !swapped[i]);
+  const same = words.findIndex((word, i) => word === root.dataset.randomReplacement && !chosen[i]);
+  const steps = [
+    {name: 'Predict', caption: '“today” will stay exactly as it is. Can its prediction still be graded?'},
+    {name: 'Choose', caption: 'Choose four positions, and keep a copy of their words as the answer key.'},
+    {name: 'Change', caption: 'Now change the input: hide two, swap one, and leave “today” alone.'},
+    {name: 'Read', caption: 'BERT reads the changed sentence and predicts a word at each position.'},
+    {name: 'Grade', caption: 'Only the four chosen predictions are compared with the answer key.'},
+    {name: 'Compare', caption: '“today” counts because it was chosen. “bank” at position 3 was not.'},
+    {name: 'Takeaway', caption: 'Being chosen decides what is graded. Being changed does not.'}
   ];
-  const clamp = n => Math.max(0, Math.min(1, n));
-  const colors = {input: '#2b6cb0', target: '#7950b8', prediction: '#2f855a'};
-  let previousKey = '', progress = {}, reduced = false;
-  const geometry = {};
-  function drawRays() {
-    for (const [name, points] of Object.entries(geometry)) {
-      const amount = progress[name] || 0;
-      const ray = $(`[data-ray="${name}"]`), pulse = $(`[data-pulse="${name}"]`);
-      ray.style.display = amount > 0 ? '' : 'none';
-      ray.style.strokeDasharray = '1';
-      ray.style.strokeDashoffset = String(1 - amount);
-      ray.setAttribute('marker-end', amount >= 1 ? `url(#bert-${name}-arrow)` : 'none');
-      pulse.style.display = amount > 0 && amount < 1 && !reduced ? '' : 'none';
-      pulse.setAttribute('cx', points[0] + (points[2] - points[0]) * amount);
-      pulse.setAttribute('cy', points[1] + (points[3] - points[1]) * amount);
-      pulse.setAttribute('fill', colors[name]);
-      ray.dataset.progress = String(amount);
-    }
-  }
-  function layout() {
-    const bounds = $('[data-flow]').getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return;
-    $('.bert-rays').setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`);
-    const box = name => $(`[data-box="${name}"]`).getBoundingClientRect();
-    for (const [name, from, to, horizontal] of [
-      ['input', 'input', 'prediction', false],
-      ['target', 'target', 'loss', false],
-      ['prediction', 'prediction', 'loss', true]]) {
-      const a = box(from), b = box(to);
-      const points = horizontal
-        ? [a.right - bounds.left + 2, a.top + a.height / 2 - bounds.top,
-          b.left - bounds.left - 5, b.top + b.height / 2 - bounds.top]
-        : [a.left + a.width / 2 - bounds.left, a.bottom - bounds.top + 2,
-          b.left + b.width / 2 - bounds.left, b.top - bounds.top - 5];
-      geometry[name] = points;
-      const ray = $(`[data-ray="${name}"]`);
-      ray.setAttribute('d', `M${points[0]},${points[1]}L${points[2]},${points[3]}`);
-      ray.setAttribute('stroke', colors[name]);
-    }
-    drawRays();
-  }
-  function render(time, reducedMotion) {
-    const scene = scenes.find(s => time < s.until), i = scene.index;
-    reduced = reducedMotion;
-    const preparing = scene.kind === 'ask' || scene.kind === 'setup';
-    // Boundary scenes draw their routes on the same ramp as the cases, so [SEP] and
-    // [PAD] arrive rather than appearing complete the instant the scene starts.
-    const timed = scene.kind === 'case' || scene.kind === 'boundary';
-    const fraction = timed ? (time - scene.start) / (scene.until - scene.start) : preparing ? 0 : 1;
-    const beat = Math.min(3, Math.floor(fraction * 4));
-    // Drawing order is explanatory, not separate forward passes or masks.
-    progress = {
-      input: visible[i] ? clamp(fraction * 4) : 0,
-      target: selected[i] ? clamp(fraction * 4 - 1) : 0,
-      prediction: selected[i] ? clamp(fraction * 4 - 2) : 0
-    };
-    if (reduced) Object.keys(progress).forEach(name => { progress[name] = progress[name] >= 1 ? 1 : 0; });
-    const scored = !preparing && selected[i] && beat === 3;
-    const outputReady = !preparing && beat >= 1;
-    // One branch clause, used by the ledger line and by the scrubber. The caption is a
-    // live region, so aria-valuetext must not carry the caption sentence as well.
-    const branch = scene.kind === 'ask' ? 'predict first.' : mask_sites[i] ? 'selected; masked.'
-      : random_sites[i] ? 'selected; randomly replaced.'
-        : unchanged_sites[i] ? 'selected; unchanged.' : 'not selected.';
-    const key = `${scene.start}/${beat}`;
-    root.dataset.position = String(i);
-    root.dataset.selected = String(selected[i]);
-    root.dataset.visible = String(visible[i]);
-    root.dataset.scored = String(scored);
-    root.dataset.beat = String(beat);
-    if (key !== previousKey) {
-      previousKey = key;
-      [...root.querySelectorAll('[data-token]')].forEach((token, index) => {
-        const input = scene.kind === 'ask' ? original[index] : corrupted[index];
-        const chosen = scene.kind !== 'ask' && selected[index];
-        token.querySelector('b').textContent = input;
-        token.querySelector('.bert-change').textContent = input === original[index] ? '=' : '↓';
-        token.querySelector('[data-choice]').textContent = chosen ? (random_sites[index] ? 'chosen*' : 'chosen') : '';
-        token.classList.toggle('is-selected', chosen);
-        token.classList.toggle('is-changed', input !== original[index]);
-        token.classList.toggle('is-focus', index === i);
-        token.setAttribute('aria-label', `Position ${index}. Original ${original[index]}; input ${input}.${chosen ? ' Chosen for target selection.' : ''}${random_sites[index] && input !== original[index] ? ' Input is one illustrative random replacement.' : ''}${index === i ? ' Focused.' : ''}${!visible[index] ? ' Padding; blocked as attention key.' : ''}`);
+  return {
+    steps, shown: 4,
+    modes: {
+      wide: {viewBox: [713, 338], font: 14, cell: 52, at: i => 88 + 52 * i + 26, key: 58, input: 150, guess: 238, loss: 304},
+      narrow: {viewBox: [330, 494], font: 13, cell: 34, at: i => 70 + 34 * i + 17, key: 82, input: 170, guess: 243, loss: 298}
+    },
+    lit: {'bl-chosen': [4, 5, 6]},
+    state(step, f) {
+      return {
+        key: step === 0 ? 0 : step === 1 ? span(f, 0.15, 0.6) : 1,
+        change: step < 2 ? 0 : step === 2 ? span(f, 0.1, 0.5) : 1,
+        guess: step < 3 ? 0 : step === 3 ? span(f, 0.05, 0.6) : 1,
+        loss: step < 4 ? 0 : step === 4 ? span(f, 0.1, 0.6) : 1,
+        focus: step === 5 ? [kept, same] : step === 0 ? [kept] : []
+      };
+    },
+    publish: s => ({graded: s.loss === 1 ? chosen.map((bit, i) => bit ? i : '').filter(String).join(' ') : '',
+      reads: JSON.stringify(s.change > 0.5 ? read : words)}),
+    label: s => `Twelve positions: ${(s.change > 0.5 ? read : words).join(', ')}.`
+      + (s.key > 0 ? ` Answer key kept at positions ${chosen.map((bit, i) => bit ? i : '').filter(String).join(', ')}.` : '')
+      + (s.loss === 1 ? ' Only those predictions are graded.' : ''),
+    picture(s, m, pen, step) {
+      const flat = m.viewBox[0] > 600;
+      // One geometry for both layouts: `along` runs over the positions, `across` over the rows.
+      const place = (i, level) => flat ? [m.at(i), level] : [level, m.at(i)];
+      const w = flat ? m.cell - 3 : 82, h = flat ? 34 : 26;
+      const heads = [['answer key', m.key, s.key > 0], ['BERT reads', m.input, true], ['predicts', m.guess, s.guess > 0], ['graded', m.loss, s.loss > 0]];
+      for (const [name, level, on] of heads) if (on) {
+        if (flat) pen.text(4, level + 5, name, 'm-note', {anchor: 'start', size: 14});
+        else pen.text(level, 40, name, 'm-note', {size: 12.5});
+      }
+      words.forEach((word, i) => {
+        const dim = step === 5 && !s.focus.includes(i) ? 0.25 : pads[i] ? 0.5 : 1;
+        const [ix, iy] = place(i, m.input);
+        if (s.focus.includes(i)) {
+          const [x0, y0] = place(i, m.input);
+          if (flat) pen.rect(x0 - m.cell / 2, 6, m.cell, (step === 5 ? m.loss + 24 : m.input + 26) - 6, 'bl-focus', {rx: 6});
+          else pen.rect(4, y0 - m.cell / 2, (step === 5 ? 322 : m.input + 48) - 4, m.cell, 'bl-focus', {rx: 6});
+        }
+        if (flat) pen.text(ix, 24, String(i), 'm-note', {size: 13, opacity: dim}); else pen.text(16, iy + 5, String(i), 'm-note', {size: 12.5, opacity: dim});
+        const now = s.change > 0.5 ? read[i] : word, altered = now !== word;
+        pen.rect(ix - w / 2, iy - h / 2, w, h, `bl-input${altered ? ' is-changed' : ''}`, {rx: 4, opacity: dim, 'data-mark': `input-${i}`});
+        const flip = altered || (s.change > 0 && read[i] !== word) ? Math.abs(1 - 2 * s.change) : 1;
+        pen.text(ix, iy + 5, now, `${altered && now !== '[MASK]' ? 'm-strong ' : ''}m-input`, {opacity: dim * flip, size: now.length > 5 && flat ? m.font - 1 : m.font, value: `input-${i}`});
+        if (chosen[i] && s.key > 0) {
+          const [kx, ky] = place(i, m.key), x = ix + (kx - ix) * s.key, y = iy + (ky - iy) * s.key;
+          pen.rect(x - w / 2, y - h / 2, w, h, 'bl-key', {rx: 4, opacity: dim, 'data-mark': `key-${i}`});
+          pen.text(x, y + 5, word, 'm-target m-strong', {opacity: dim, value: `key-${i}`});
+        }
+        if (!pads[i] && s.guess > 0) {
+          const [gx, gy] = place(i, m.guess), r = flat ? 11 : 9;
+          const from = flat ? [ix, iy + h / 2 + 4] : [ix + w / 2 + 3, iy], to = flat ? [gx, gy - r - 4] : [gx - r - 3, gy];
+          pen.arrow(from[0], from[1], from[0] + (to[0] - from[0]) * s.guess, from[1] + (to[1] - from[1]) * s.guess, 'bl-pass', {opacity: dim, head: 7});
+          if (s.guess === 1) pen.circle(gx, gy, r, 'bl-guess', {opacity: dim, 'data-mark': `guess-${i}`});
+        }
+        if (chosen[i] && s.loss > 0) {
+          const [gx, gy] = place(i, m.guess), [lx, ly] = place(i, m.loss), r = flat ? 11 : 9;
+          const from = flat ? [gx, gy + r + 3] : [gx + r + 2, gy], to = flat ? [lx, ly - 15] : [lx - 14, ly];
+          pen.arrow(from[0], from[1], from[0] + (to[0] - from[0]) * s.loss, from[1] + (to[1] - from[1]) * s.loss, 'bl-graded', {opacity: dim, head: 7});
+          if (s.loss === 1) {
+            pen.circle(lx, ly, 12, 'bl-loss', {opacity: dim, 'data-mark': `loss-${i}`});
+            pen.path(`M${num(lx - 5)} ${num(ly)}l4 4 7 -8`, 'bl-check', {opacity: dim});
+          }
+        }
       });
-      $('[data-case]').textContent = scene.title;
-      $('[data-focus]').textContent = `Position ${i}: ${original[i]}`;
-      Object.entries(ledgers).forEach(([name, flags]) => {
-        const bit = $(`[data-bit="${name}"]`);
-        bit.textContent = scene.kind === 'ask' ? '?' : String(Number(flags[i]));
-        bit.dataset.value = scene.kind === 'ask' ? '' : String(Number(flags[i]));
-      });
-      $('[data-branch]').textContent = `Position ${i}: ${branch}`;
-      $('[data-input]').textContent = scene.kind === 'ask' ? original[i] : corrupted[i];
-      $('[data-input-heading]').textContent = visible[i] ? 'In BERT’s input' : 'Padding token';
-      $('[data-input-note]').textContent = visible[i] ? 'One position in the full corrupted context' : 'Blocked as an attention key';
-      $('[data-target]').textContent = preparing || selected[i] ? original[i] : 'Not a loss target';
-      $('[data-target-note]').textContent = preparing || selected[i] ? 'A loss target, not an extra BERT input' : 'No original-label route into this loss';
-      $('[data-output]').textContent = !outputReady ? 'Prediction comes next' : visible[i] ? `Prediction at ${i}` : 'No scored prediction';
-      $('[data-output-note]').textContent = visible[i] ? 'Uses every visible context position' : 'PAD is blocked as a key';
-      $('[data-loss]').textContent = preparing ? 'Does it count?' : scored
-        ? `Yes: −log p${String(i).replace(/[0-9]/g, d => '₀₁₂₃₄₅₆₇₈₉'[Number(d)])}(${original[i]})`
-        : !selected[i] && outputReady ? 'No direct term' : 'Follow the two paths';
-      $('[data-loss-note]').textContent = preparing ? 'Predict before the routes meet.' : scored
-        ? 'One term in the selected-position mean' : !selected[i] && outputReady
-          ? visible[i] ? 'Still useful as context' : 'Excluded from target selection'
-          : 'Original label + current prediction';
-      for (const name of ['target', 'loss']) $(`[data-box="${name}"]`).classList.toggle('is-muted', !preparing && !selected[i]);
-      $('[data-box="input"]').classList.toggle('is-muted', !visible[i]);
-      $('[data-box="prediction"]').classList.toggle('is-muted', !visible[i]);
-      $('[data-box="prediction"]').classList.toggle('is-waiting', !outputReady);
-      $('[data-box="loss"]').classList.toggle('is-arrived', scored);
-      [...root.querySelectorAll('.mechanism-stages span')].forEach((node, index) => node.classList.toggle('is-current', index === scene.phase));
-      let caption;
-      if (scene.kind === 'ask') caption = 'Today is unchanged. Does choosing it make its prediction count?';
-      else if (scene.kind === 'setup') caption = 'Save originals; change input copies. “Chosen” is bookkeeping, not input.';
-      else if (scene.kind === 'recap') caption = 'Changed input? Optional. Chosen target? Its prediction counts.';
-      else if (scene.kind === 'boundary') caption = visible[i]
-        ? '[SEP] supplies context but is not a target.'
-        : 'PAD is blocked as a key, unlike [MASK].';
-      else if (mask_sites[i]) caption = 'Input: [MASK]. Target: quiet. The saved original goes to the loss.';
-      else if (random_sites[i]) caption = 'Input: bank. Target: rose. The target stays the original token.';
-      else if (selected[i]) caption = scored ? 'Unchanged AND chosen: today still counts.'
-        : 'Today stays visible and was chosen. Follow its prediction to the loss.';
-      else caption = 'Bank is unchanged but not chosen. It supplies context, not a direct loss.';
-      // Same rule as the kernel scene: a polite live region is written only when it changes,
-      // and the beat guard above fires several times inside one scene.
-      const captionNode = $('[data-caption]');
-      if (captionNode.textContent !== caption) captionNode.textContent = caption;
-      layout();
     }
-    drawRays();
-    return `Position ${i}, ${original[i]}: ${branch}`;
-  }
-  // The fixture never changes while the scene runs; serialise the inspectable copy once.
-  root.dataset.ledgers = JSON.stringify(ledgers);
-  root.dataset.corrupted = JSON.stringify(corrupted);
-  root.dataset.original = JSON.stringify(original);
-  window.BookPlayback(root, render, layout);
-})();
+  };
+});

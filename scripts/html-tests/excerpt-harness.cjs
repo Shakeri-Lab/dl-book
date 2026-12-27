@@ -8,13 +8,9 @@
 // scene's arithmetic or Boolean invariants, which are the whole reason the scene
 // exists and belong beside it in its own suite.
 //
-// The stage strip (`.mechanism-stages`) is not part of this contract. The three scenes
-// that shipped before the visual grammar — convolution, kernel-weighting, bert-ledger —
-// keep one and test it in their own suites; a scene written to the grammar
-// (docs/animation-authoring.md, "Visual grammar") has none. Every generic check below
-// reads the stage from root.dataset.stage (or the key a suite names), never from a
-// strip; stageLabels() returns [] for a panel without one; and registerGrammarTests()
-// is the opt-in suite for the picture / formula / caption shape.
+// Every generic check below reads the stage from root.dataset.stage (or the key a suite
+// names), and registerGrammarTests() checks the picture / formula / caption shape
+// (docs/animation-authoring.md, "Visual grammar").
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -38,7 +34,6 @@ const entry = name => {
 const chapterSource = name => fs.readFileSync(path.join(ROOT, entry(name).qmd), 'utf8');
 
 const numbers = value => value.trim().split(/\s+/).map(Number);
-const clockText = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const close = (a, b, epsilon = 1e-12) => assert(Math.abs(a - b) <= epsilon, `${a} != ${b}`);
 // Attribute-token order is not drawing state; preserve every class and CSS value.
 const canonicalMarkup = markup => markup
@@ -140,6 +135,9 @@ function fixture(t, name, options = {}) {
     hide() {hidden = true; trigger(d, 'visibilitychange');},
     resize(next) {width = next; onResize();},
     reduce() {motion.matches = true; motionChange();},
+    step(direction) { $(`[data-step-action=${direction}]`).click(); },
+    // Deliver frames until playback rests, however many reading pauses are on the way.
+    settle(ms = 250, limit = 4000) { for (let n = 0; f.playing && n < limit; n++) f.tick(ms); assert(!f.playing, 'playback comes to rest'); },
     key(key, target = $('[data-pane]')) { target.dispatchEvent(new w.KeyboardEvent('keydown', {key, bubbles:true, cancelable:true})); },
     scripts() {return [...d.querySelectorAll('script[src]')];},
     finishScript() {
@@ -153,12 +151,12 @@ function fixture(t, name, options = {}) {
   return f;
 }
 
-// What the scene itself draws, with the transport's own bar taken out: the control bar
-// prints a clock that ticks whether or not the mechanism changes, so comparing it would
+// What the scene itself draws, with the transport's own marks taken out: the scrubber and
+// the "Step 2 of 6" line change whether or not the mechanism does, so comparing them would
 // make "this beat changes something" true by construction.
 function drawnMarkup(f) {
   const pane = f.$('[data-pane]').cloneNode(true);
-  pane.querySelectorAll('[data-controls], [data-notice]').forEach(node => node.remove());
+  pane.querySelectorAll('[data-controls], [data-notice], [data-step]').forEach(node => node.remove());
   return canonicalMarkup(pane.innerHTML);
 }
 
@@ -216,14 +214,38 @@ function registerTransportTests(name, options = {}) {
     f.scripts().at(-1).dispatchEvent(new f.w.Event('load'));
     assert(!f.root.dataset.ready); assert.match(f.$('[data-load-status]').textContent, /could not load/);
   });
-  test(`${label}: 1.5x default, fractional pause, changed speed, replay, and idempotent setup`, t => {
+  test(`${label}: normal speed by default, fractional pause, changed speed, replay, and idempotent setup`, t => {
     const f = fixture(t, name); f.load(); f.load(); f.open();
-    assert.equal(f.$('[data-speed]').value, '1.5'); f.play(); assert.equal(f.frames.size, 1);
-    f.tick(1100, false); f.play(); close(f.time, 1.65); assert.equal(f.frames.size, 0);
-    f.play(); f.tick(1000); close(f.time, 3.15); f.speed(2); f.tick(1000); close(f.time, 5.15);
-    f.tick((duration + 5) * 1000); assert.equal(f.time, duration); assert(!f.playing);
+    // Six of these fit in the first step, so nothing below meets a reading pause.
+    const unit = beats[1] / 6;
+    assert.equal(f.$('[data-speed]').value, '1'); f.play(); assert.equal(f.frames.size, 1);
+    f.tick(1100 * unit, false); f.play(); close(f.time, 1.1 * unit, 1e-9); assert.equal(f.frames.size, 0);
+    f.play(); f.tick(1000 * unit); close(f.time, 2.1 * unit, 1e-9); f.speed(2); f.tick(1000 * unit); close(f.time, 4.1 * unit, 1e-9);
+    f.settle(); assert.equal(f.time, duration);
     assert.equal(f.$('[data-action=play]').getAttribute('aria-label'), 'Replay');
     f.play(); assert.equal(f.time, 0); assert(f.playing);
+  });
+  test(`${label}: playback pauses on each new sentence before the picture moves`, t => {
+    const f = fixture(t, name); f.load(); f.open(); f.play();
+    f.tick((beats[1] + 0.2) * 1000);
+    assert.equal(f.time, beats[1], 'a frame that crosses a beat lands on it');
+    const words = f.$('[data-caption]').textContent.trim().split(/\s+/).length;
+    const pause = Math.min(4, 0.6 + 0.2 * words) + (f.$('[data-caption]').textContent.trim().endsWith('?') ? 1.5 : 0);
+    f.tick((pause - 0.05) * 1000); assert.equal(f.time, beats[1], 'the picture waits while the sentence is read');
+    f.tick(300); close(f.time, beats[1] + 0.25, 1e-9);
+  });
+  test(`${label}: Next plays one step and rests on it; Back replays it, then the one before`, t => {
+    const f = fixture(t, name); f.load(); f.open();
+    const last = beats.length - 1, end = index => index === last ? duration : beats[index + 1] - 0.001;
+    for (let index = 1; index <= last; index++) {
+      f.step('next'); assert.equal(f.time, beats[index]); assert(f.playing);
+      f.settle(); close(f.time, end(index), 1e-9);
+      assert.equal(f.$('[data-step]').textContent.split(' · ')[0], `Step ${index + 1} of ${beats.length}`);
+    }
+    assert.equal(f.$('[data-step-action=next]').getAttribute('aria-disabled'), 'true');
+    f.step('back'); assert.equal(f.time, beats[last]); f.settle();
+    f.seek(beats[last]); f.step('back'); assert.equal(f.time, beats[last - 1]); f.settle();
+    close(f.time, end(last - 1), 1e-9);
   });
   test(`${label}: scrubbing is deterministic and stops playback`, t => {
     const f = fixture(t, name); f.load(); f.open();
@@ -234,8 +256,7 @@ function registerTransportTests(name, options = {}) {
   });
   test(`${label}: pane keyboard and native control keys remain separate`, t => {
     const f = fixture(t, name); f.load(); f.open();
-    // One Right lands on the first declared beat after zero, whatever that scene calls it.
-    f.key('ArrowRight'); assert.equal(f.time, beats[1]);
+    f.key('ArrowRight'); assert.equal(f.time, beats[1]); assert(f.playing, 'Right is Next');
     f.key('End'); assert.equal(f.time, duration); f.key('Home'); assert.equal(f.time, 0);
     f.key(' '); assert(f.playing); f.key('Escape'); assert(!f.playing);
     f.key('End', f.$('[data-speed]')); assert.equal(f.time, 0);
@@ -248,11 +269,11 @@ function registerTransportTests(name, options = {}) {
     f.w.dispatchEvent(new f.w.Event('pagehide')); assert.equal(f.frames.size, 0);
   });
   test(`${label}: expanded view moves the same pane, retains time, and exits paused`, t => {
-    const f = fixture(t, name); f.load(); f.open(); f.seek(at(12.5));
+    const f = fixture(t, name); f.load(); f.open(); f.seek(beats[1]);
     const pane = f.$('[data-pane]'); f.$('[data-action=fullscreen]').click();
     assert(f.$('dialog').open); assert.equal(pane.parentElement, f.$('dialog'));
-    f.play(); f.tick(1000); f.$('[data-action=fullscreen]').click();
-    assert(!f.$('dialog').open); assert(!f.playing); close(f.time, at(12.5) + 1.5);
+    f.play(); f.tick(500); f.$('[data-action=fullscreen]').click();
+    assert(!f.$('dialog').open); assert(!f.playing); close(f.time, beats[1] + 0.5, 1e-9);
     assert.equal(pane, f.$('[data-pane]')); assert.notEqual(pane.parentElement, f.$('dialog'));
   });
   test(`${label}: native fullscreen exits paused; denied fullscreen is recoverable`, async t => {
@@ -299,19 +320,19 @@ function registerTransportTests(name, options = {}) {
     assert.equal(native.dataset.state, 'expand');
     assert.equal(native.getAttribute('aria-pressed'), null);
   });
-  test(`${label}: one declared duration fills the scrubber range, the clock, and the readout`, t => {
+  test(`${label}: one declared duration and one tick per beat fill the scrubber, and the state is a step`, t => {
     const f = fixture(t, name); f.load();
     const range = f.$('[data-controls] input[type=range]');
     assert.equal(f.root.dataset.duration, String(duration));
     assert.equal(range.max, f.root.dataset.duration);
-    assert.equal(f.$('[data-controls] [data-duration]').textContent, ` / ${clockText(duration)}`);
-    assert.equal(f.$('[data-elapsed]').textContent, clockText(0));
+    assert.deepEqual([...f.$('[data-ticks]').children].map(node => Number(node.style.getPropertyValue('--at'))),
+      beats.slice(1).map(beat => Number((beat / duration).toFixed(4))));
     f.seek(duration);
-    assert.match(range.getAttribute('aria-valuetext'),
-      new RegExp(`^${clockText(duration)} of ${clockText(duration)}\\. `));
+    assert.match(range.getAttribute('aria-valuetext'), new RegExp(`^Step ${beats.length} of ${beats.length}\\. `));
+    assert.equal(f.$('[data-step]').textContent, `Step ${beats.length} of ${beats.length} · Takeaway`);
   });
-  test(`${label}: arrow keys visit exactly the declared beats, then the duration`, t => {
-    const f = fixture(t, name); f.load(); f.open();
+  test(`${label}: under reduced motion the arrows visit exactly the declared beats, then the duration`, t => {
+    const f = fixture(t, name, {reduced: true}); f.load(); f.open();
     const declared = f.$('[data-pane]').dataset.beats.trim().split(/\s+/).map(Number);
     assert.deepEqual(declared, beats);
     assert.deepEqual(declared, [...declared].sort((a, b) => a - b), 'beats are declared in ascending order');
@@ -351,13 +372,11 @@ function registerTransportTests(name, options = {}) {
     observer.observe(caption, {childList: true, characterData: true, subtree: true});
     const texts = [caption.textContent];
     f.play();
-    // 100 delivered frames at the 1.5x default: fifteen seconds of content, crossing
-    // several caption boundaries and several beat boundaries inside one caption.
-    for (let n = 0; n < 100; n++) {
+    // Thirty seconds of delivered frames cross several captions and their reading pauses.
+    for (let n = 0; n < 300; n++) {
       f.tick(100);
       if (caption.textContent !== texts.at(-1)) texts.push(caption.textContent);
     }
-    close(f.time, 15);
     const records = observer.takeRecords();
     observer.disconnect();
     assert(texts.length > 2, 'the window must cross more than one caption');
@@ -372,7 +391,7 @@ function registerTransportTests(name, options = {}) {
         f.seek(time);
         const spoken = caption.textContent.trim(), valuetext = range.getAttribute('aria-valuetext');
         assert(spoken.length > 0, `${label} has no caption at ${time}s`);
-        assert.match(valuetext, /^\d+:\d\d of \d+:\d\d\. \S/, `${label} at ${time}s must still describe the state`);
+        assert.match(valuetext, /^Step \d+ of \d+\. \S/, `${label} at ${time}s must still describe the state`);
         assert(!valuetext.includes(spoken),
           `${label} at ${time}s announces the caption twice:\n  caption   ${spoken}\n  valuetext ${valuetext}`);
       }
@@ -386,12 +405,7 @@ function registerTransportTests(name, options = {}) {
 // into several stops inside one beat satisfies the sampled check in registerTransportTests
 // and fails this one, which is the difference the plan's hard rule is about.
 //
-// It is opt-in rather than part of registerTransportTests because the two players shipped
-// before this harness existed — kernel-weighting and bert-ledger — do not hold their beats
-// (measured: kernel beats 5/6/7 render 11/17/7 distinct states, BERT beats 2-7 render
-// 4/4/4/2/2/2). Making them hold is a change to two already-reviewed scenes, so it is the
-// author's call, not a side effect of a test helper. Every scene written against
-// interactives/_template calls this.
+// Every scene calls this.
 function registerBeatHoldTest(name, options = {}) {
   const scene = entry(name);
   configure(name, options);
@@ -420,26 +434,20 @@ function registerBeatHoldTest(name, options = {}) {
   });
 }
 
-// The stage strip is optional: [] when a panel has none. Only the pre-grammar scenes'
-// own suites read it; nothing generic does.
-const stageLabels = f => [...f.root.querySelectorAll('.mechanism-stages span')].map(node => node.textContent.trim());
-
 // The visual grammar every scene written from interactives/_template follows
 // (docs/animation-authoring.md, "Visual grammar"): one picture, one typeset formula
 // line, one caption, no strip and no cards; TeX in eq- wrappers that playback never
 // rewrites; one guarded typeset call after mount; captions within the text budget and
-// held long enough to read; a static fallback that is the final frame. Opt-in, like
-// registerBeatHoldTest, and for the same reason: convolution, kernel-weighting and
-// bert-ledger predate the grammar, and retrofitting them is the author's call. JSDOM
+// held long enough to read; a static fallback that is the final frame. JSDOM
 // never typesets, so these check the TeX source, the ids, the \class{} names and the
 // state the player publishes — never rendered math. Options:
-//   words   caption word budget; default 20.
+//   words   caption word budget; default 16.
 //   hold    seconds a caption must stand before the next replaces it; default 2.
 function registerGrammarTests(name, options = {}) {
   const scene = entry(name);
   configure(name, options);
   const label = scene.scene, duration = scene.duration, beats = scene.beats;
-  const budget = options.words || 20, hold = options.hold === undefined ? 2 : options.hold;
+  const budget = options.words || 16, hold = options.hold === undefined ? 2 : options.hold;
   const settle = () => new Promise(resolve => setImmediate(resolve));
   // The control bar carries icon SVGs; the picture is the SVG that is not one of them.
   const pictures = f => [...f.$('[data-pane]').querySelectorAll('svg')].filter(node => !node.closest('[data-controls]'));
@@ -525,6 +533,10 @@ function registerGrammarTests(name, options = {}) {
       assert(words.length > 0 && words.length <= budget,
         `${label} caption at ${time}s has ${words.length} words: "${caption()}"`);
     }
+    // One step, one sentence: the step a reader rests on is the step its caption describes.
+    const said = beats.map(beat => { f.seek(beat); return caption(); });
+    assert.equal(new Set(said).size, said.length, `${label} repeats a caption on two steps`);
+    f.seek(duration); assert(!caption().endsWith('?'), `${label} ends on a takeaway, not a question`);
     // Walk the clock: each caption but the last must stand for `hold` seconds before the
     // next replaces it. A reveal holds; nothing flashes.
     const runs = [];
@@ -553,8 +565,28 @@ function registerGrammarTests(name, options = {}) {
   });
 }
 
+// Text a reader can make out without leaning in: every font-size the picture writes is at
+// least 13 units on the wide drawing and 12 on the phone drawing, where one unit is one
+// CSS pixel. `small` names classes of marks that repeat a number already printed larger.
+function registerLegibilityTest(name, options = {}) {
+  const scene = entry(name);
+  configure(name, options);
+  test(`${scene.scene}: every label on the picture is large enough to read`, t => {
+    for (const [width, floor] of [[713, 13], [330, 12]]) {
+      const f = fixture(t, name, {width}); f.load(); f.open();
+      const ends = scene.beats.map((beat, index) => (scene.beats[index + 1] ?? scene.duration) - 0.002);
+      for (const time of ends) {
+        f.seek(time);
+        for (const node of f.$('[data-drawing]').querySelectorAll('text[font-size], tspan[font-size]'))
+          assert(Number(node.getAttribute('font-size')) >= floor,
+            `${scene.scene} at ${time}s, ${width}px: "${node.textContent}" is ${node.getAttribute('font-size')}px`);
+      }
+    }
+  });
+}
+
 module.exports = {
   ROOT, read, shared, loader, manifest, entry, chapterSource,
-  numbers, clockText, close, canonicalMarkup, drawnMarkup, stageLabels,
-  configure, fixture, registerTransportTests, registerBeatHoldTest, registerGrammarTests
+  numbers, close, canonicalMarkup, drawnMarkup,
+  configure, fixture, registerTransportTests, registerBeatHoldTest, registerGrammarTests, registerLegibilityTest
 };

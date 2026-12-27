@@ -1,190 +1,49 @@
-// Distance concentration, drawn as the band it is.
+// As the number of dimensions grows, the nearest and the farthest point move together.
 //
-// Contract with interactives/shared/playback.js:
-//   window.BookPlayback(root, render, layout?)
-//   render(time, reduced) -> the scrubber's description; a pure function of
-//     (time, reduced) that never measures the DOM.
-//   layout() -> the only place that measures.
-//
-// One picture: every distance between two random points in a cube, measured against the
-// typical distance, drawn as one band. The tracked object is that band, and the motion is
-// its collapse -- the two extremes sliding toward each other as the dimension climbs. Two
-// stills, at ten dimensions and at five thousand, show a wide band and a narrow one and
-// lose the rate: that the width falls as one over the square root of d, so a tenfold
-// squeeze costs a hundredfold in dimension and no quantity of data reopens it.
-(() => {
-  const root = document.getElementById('distance-band-excerpt');
-  if (!root || root.dataset.ready) return;
-  const $ = selector => root.querySelector(selector);
-  // The panel is the one in-repo mirror of the fixture
-  // (chapters/part1/06-generalization-inductive-bias.qmd:348-398).
-  const DIMS = root.dataset.dims.trim().split(/\s+/).map(Number);
-  const FOCUS = Number(root.dataset.focus);
-  const SPREAD = Number(root.dataset.spread), Z = Number(root.dataset.extreme);
-  const PRINTED = root.dataset.printed;
-  // For two points drawn uniformly from the unit cube the squared distance has mean d/6
-  // and variance 7d/180, so the distance's relative spread is sqrt(0.35 / d).
-  const sigma = d => Math.sqrt(SPREAD / d);
-  const edges = d => [1 - Z * sigma(d), 1 + Z * sigma(d)];
-  const ratio = d => { const [lo, hi] = edges(d); return lo / hi; };
-
-  const pane = $('[data-pane]'), figure = $('[data-figure]'), svg = figure.querySelector('svg');
-  const drawing = svg.querySelector('[data-drawing]');
-  svg.querySelectorAll('[data-static-frame]').forEach(node => node.remove());
-  const formula = $('[data-formula]'), caption = $('[data-caption]');
-  const beats = pane.dataset.beats.trim().split(/\s+/).map(Number);
-  const duration = Number(pane.dataset.duration || beats.at(-1));
-  const stageAt = time => beats.reduce((stage, beat, index) => (time >= beat ? index : stage), 0);
-  const STAGES = ['Ask', 'Ten', 'A hundred', 'Hold', String(FOCUS), 'Five thousand',
-    'Compare', 'The law'];
-  const CAPTIONS = [
-    'Two random points in a cube. How far apart, next to how far apart at most?',
-    'Ten dimensions: the nearest point is a third as far as the farthest.',
-    'A hundred: the band has closed, and near barely outranks far.',
-    'Fashion-MNIST lives in 784 dimensions. Predict the ratio there.',
-    'The chapter measured 0.89 with 300 sampled points. Geometry alone says the same.',
-    'Five thousand: every point is the same distance from every other.',
-    'Beside the band at ten dimensions, the same cube at five thousand has no near neighbours left.',
-    'Width falls as one over the square root of d. Data cannot buy it back.'
+// Each row is one number of dimensions; the tracked object is the band between nearest and
+// farthest. The panel's data-* attributes hold the chapter's dimensions and sample size; the
+// bands follow from the spread of random distances in a cube.
+window.BookScene('distance-band-excerpt', ({numbers, span}) => {
+  const dims = numbers('dims'), [points] = numbers('points'), [spread] = numbers('spread'), [extreme] = numbers('extreme'), wide_ = d => extreme * Math.sqrt(spread / d), ratio = d => (1 - wide_(d)) / (1 + wide_(d)), show = v => v.toFixed(2);
+  // A fixed scatter for the opening picture. It only illustrates the question.
+  let seed = 7; const next = () => { seed = (16807 * seed) % 2147483647; return 0.04 + 0.92 * seed / 2147483647; }, square = [[0.36, 0.6], ...Array.from({length: 60}, () => [next(), next()])];
+  const steps = [
+    {name: 'Predict', caption: `${points} random points in a cube. How near is the nearest compared with the farthest?`},
+    {name: `${dims[0]} dimensions`, caption: `In ${dims[0]} dimensions the nearest point is only a third as far as the farthest.`},
+    {name: `${dims[1]} dimensions`, caption: `In ${dims[1]} dimensions it is already ${show(ratio(dims[1]))} of the farthest distance.`},
+    {name: `${dims[2]} dimensions`, caption: `In ${dims[2]} dimensions, the pixels of a small image, it is ${show(ratio(dims[2]))}.`},
+    {name: 'Takeaway', caption: 'In high dimensions all points are almost equally far away. “Nearest” says little.'}
   ];
-  // Which dimension each beat holds. A hold repeats the one before it.
-  const AT = [null, 0, 1, 1, 2, 3, 3, 3];
-
-  const num = value => String(Number(value.toFixed(4)));
-  const fixed = value => value.toFixed(2);
-  const MODES = {
-    wide: {
-      viewBox: '0 0 713 280', box: [713, 280], font: 13,
-      axis: {x: 80, y: 186, span: 560, top: 1.6},
-      band: {top: 118, height: 52},
-      readout: [80, 52], number: [80, 90],
-      ladder: {y: 240, from: 150, to: 600}, compare: [640, 90]
+  return {
+    steps, shown: 2,
+    modes: {
+      wide: {viewBox: [713, 338], font: 16, x: [142, 560], rows: [74, 66], ratio: 640, tall: 34, name: true, square: [150, 34, 280], legend: [470, 150], pair: [0, 36]},
+      narrow: {viewBox: [330, 400], font: 13.5, x: [10, 252], rows: [88, 78], ratio: 300, tall: 28, name: false, square: [35, 34, 260], legend: [35, 330], pair: [130, 0]}
     },
-    narrow: {
-      viewBox: '0 0 296 336', box: [296, 336], font: 11,
-      axis: {x: 20, y: 210, span: 256, top: 1.6},
-      band: {top: 146, height: 48}, readout: [20, 44], number: [20, 84],
-      ladder: {y: 266, from: 46, to: 250}, compare: [276, 84]
+    lit: {'dn-narrow': [2, 3, 4]},
+    state: (step, f) => ({rows: step === 0 ? 0 : step === 4 ? 3 + span(f, 0.1, 0.5) : step - 1 + span(f, 0.05, 0.6)}),
+    publish: s => { const n = Math.floor(s.rows + 1e-9); return {dimension: n ? dims[n - 1] : 'none', ratio: n ? Number(ratio(dims[n - 1]).toFixed(6)) : 'none'}; },
+    label: s => { const n = Math.floor(s.rows + 1e-9); return n ? `Bands from the nearest to the farthest point: ${dims.slice(0, n).map(d => `${d} dimensions, ratio ${show(ratio(d))}`).join('; ')}.` : 'Points in a square, with the nearest and the farthest one from a marked point.'; },
+    picture(s, m, pen, step) {
+      const [x0, x1] = m.x, [first, gap] = m.rows, top = 1 + wide_(dims[0]), X = v => x0 + v / top * (x1 - x0), wide = m.viewBox[0] > 600, base = first + (dims.length - 1) * gap + m.tall / 2 + (wide ? 16 : 14);
+      if (step === 0) {
+        // The question on a flat square first: one point, its nearest and its farthest neighbor.
+        const [bx, by, side] = m.square, at = ([u, v]) => [bx + u * side, by + v * side], self = square[0], far = p => Math.hypot(p[0] - self[0], p[1] - self[1]), others = square.slice(1).sort((p, q) => far(p) - far(q)), near = others[0], away = others[others.length - 1];
+        pen.rect(bx, by, side, side, 'dn-square'); pen.line(...at(self), ...at(away), 'dn-far'); pen.line(...at(self), ...at(near), 'dn-near'); others.forEach(p => pen.circle(...at(p), 4, 'dn-dot'));
+        pen.circle(...at(self), 8, 'dn-self', {'data-mark': 'self'}); pen.circle(...at(near), 7, 'dn-ring', {'data-mark': 'near'}); pen.circle(...at(away), 7, 'dn-ring is-far', {'data-mark': 'far'});
+        const [tx, ty] = m.legend; pen.line(tx, ty - 5, tx + 30, ty - 5, 'dn-near'); pen.text(tx + 40, ty, 'nearest', 'm-pred m-strong', {anchor: 'start'}); pen.line(tx + m.pair[0], ty + m.pair[1] - 5, tx + m.pair[0] + 30, ty + m.pair[1] - 5, 'dn-far'); pen.text(tx + m.pair[0] + 40, ty + m.pair[1], 'farthest', 'm-loss m-strong', {anchor: 'start'}); pen.text(bx + side / 2, by - 12, 'in 2 dimensions', 'm-strong');
+        return;
+      }
+      pen.arrow(x0, base, x1 + 12, base, 'dn-axis', {head: 10}); pen.text(x0, base + 23, 'the point itself', 'm-note', {anchor: 'start'}); pen.text(x1 + 10, base + 23, 'distance from it', 'm-note', {anchor: 'end'}); pen.circle(x0, base, 6, 'dn-self');
+      if (s.rows) { pen.text(m.ratio, first - m.tall / 2 - (wide ? 34 : 52), wide ? 'nearest ÷ farthest' : 'nearest', 'm-strong', {size: wide ? 14 : 12.5}); if (!wide) pen.text(m.ratio, first - m.tall / 2 - 36, '÷ farthest', 'm-strong', {size: 12.5}); }
+      dims.forEach((d, i) => {
+        const grow = Math.max(0, Math.min(1, s.rows - i)); if (grow <= 0) return;
+        const y = first + i * gap, half = wide_(d), before = i ? wide_(dims[i - 1]) : half, now = before + (half - before) * grow, last = i === Math.ceil(s.rows - 1e-9) - 1;
+        pen.text(m.name ? 0 : x0, m.name ? y - 3 : y - m.tall / 2 - 7, m.name ? String(d) : `${d} dimensions`, last ? 'm-strong' : 'm-note', {anchor: 'start', size: m.name ? 18 : 13.5}); if (m.name) pen.text(0, y + 16, 'dimensions', last ? 'm-strong' : 'm-note', {anchor: 'start', size: 14});
+        pen.line(x0, y, X(1 + now), y, 'dn-thread'); pen.rect(X(1 - now), y - m.tall / 2, X(1 + now) - X(1 - now), m.tall, last ? 'dn-band is-now' : 'dn-band', {rx: 3, 'data-mark': `band-${d}`});
+        if (i === 0 && grow === 1) { const ty = y - m.tall / 2 - 8; if (wide) { pen.text(X(1 - now), ty, 'nearest', 'm-strong'); pen.text(X(1 + now), ty, 'farthest', 'm-strong'); } else { pen.text(X(1 - now) + 44, ty, 'nearest', 'm-strong', {anchor: 'start'}); pen.text(X(1 + now), ty, 'farthest', 'm-strong', {anchor: 'end'}); } }
+        if (grow === 1) pen.text(m.ratio, y + 7, show(ratio(d)), last ? 'm-pred m-strong' : 'm-pred', {size: wide ? 21 : 17, value: `ratio-${d}`});
+      });
     }
   };
-
-  let lastTime = 0, reduced = false, previousKey = '', captionKey = '', mode = 'wide';
-  function measure() {
-    mode = (figure.getBoundingClientRect().width || 600) < 600 ? 'narrow' : 'wide';
-  }
-
-  function draw(state) {
-    const g = MODES[mode], a = g.axis, b = g.band;
-    const {stage, dim, lo, hi, shownRatio, ghost} = state;
-    const parts = [];
-    const xOf = value => a.x + (value / a.top) * a.span;
-    const text = (x, y, content, cls, anchor = 'middle', extra = '', size = g.font) =>
-      parts.push(`<text x="${num(x)}" y="${num(y)}" class="${cls}" font-size="${size}" text-anchor="${anchor}"${extra}>${content}</text>`);
-
-    parts.push(`<line class="dn-axis" x1="${num(a.x)}" y1="${num(a.y)}" x2="${num(a.x + a.span)}" y2="${num(a.y)}"></line>`);
-    for (const at of [0, 0.5, 1, 1.5]) {
-      parts.push(`<line class="dn-tick" x1="${num(xOf(at))}" y1="${num(a.y)}" x2="${num(xOf(at))}" y2="${num(a.y + 5)}"></line>`);
-    }
-    // One tick is named, because the axis measures against it.
-    parts.push(`<line class="dn-typical" x1="${num(xOf(1))}" y1="${num(b.top - 12)}" x2="${num(xOf(1))}" y2="${num(a.y)}"></line>`);
-    text(xOf(1), a.y + 20, 'typical distance', 'dn-scenery');
-    text(xOf(0), a.y + 20, '0', 'dn-scenery');
-
-    // The band left behind for comparison, drawn before the live one so it sits behind.
-    if (ghost) {
-      parts.push(`<rect class="dn-ghost" data-mark="ghost" x="${num(xOf(ghost[0]))}" y="${num(b.top)}" `
-        + `width="${num(xOf(ghost[1]) - xOf(ghost[0]))}" height="${b.height}" rx="4"></rect>`);
-      text(xOf(ghost[0]) + 6, b.top + b.height + 20, `d = ${DIMS[0]}`, 'dn-scenery', 'start', '', g.font - 1);
-    }
-    if (dim !== null) {
-      parts.push(`<rect class="dn-band" data-mark="band" x="${num(xOf(lo))}" y="${num(b.top)}" `
-        + `width="${num(Math.max(xOf(hi) - xOf(lo), 1.5))}" height="${b.height}" rx="4"></rect>`);
-      // Each edge is named on the side that has room for the word; a band wide enough to
-      // push its label off the picture takes the label inside instead.
-      const gutter = 60;
-      for (const [at, name, outward] of [[lo, 'nearest', 'end'], [hi, 'farthest', 'start']]) {
-        const room = outward === 'end' ? xOf(at) - gutter >= 0 : xOf(at) + gutter <= g.box[0];
-        const anchor = room ? outward : (outward === 'end' ? 'start' : 'end');
-        parts.push(`<line class="dn-edge" x1="${num(xOf(at))}" y1="${num(b.top - 8)}" x2="${num(xOf(at))}" y2="${num(b.top + b.height + 8)}"></line>`);
-        text(xOf(at) + (anchor === 'end' ? -6 : 6), b.top - 10, name, 'dn-ink', anchor, '', g.font - 1);
-      }
-    }
-
-    text(g.readout[0], g.readout[1], 'nearest ÷ farthest', 'dn-scenery', 'start');
-    text(g.number[0], g.number[1], shownRatio === null ? '·' : fixed(shownRatio),
-      'dn-ink dn-number', 'start', ' data-value="ratio"');
-    if (stage >= 4) {
-      text(g.compare[0], g.compare[1], `the chapter measures ${PRINTED} at d = ${FOCUS}`,
-        'dn-scenery', 'end', ' data-value="printed"', g.font - 1);
-    }
-
-    // The ladder of dimensions the scene visits, with the one in view lit.
-    const l = g.ladder, step = DIMS.length > 1 ? (l.to - l.from) / (DIMS.length - 1) : 0;
-    DIMS.forEach((d, index) => {
-      const x = l.from + step * index, live = dim === d;
-      parts.push(`<circle class="dn-rung${live ? ' dn-rung-live' : ''}" data-mark="rung-${d}" cx="${num(x)}" cy="${num(l.y)}" r="${live ? 5.5 : 3.4}"></circle>`);
-      text(x, l.y + 20, live ? `d = ${d}` : String(d), live ? 'dn-ink dn-rung-text' : 'dn-scenery',
-        'middle', '', live ? g.font : g.font - 2);
-    });
-    return parts.join('');
-  }
-
-  function render(time, reducedMotion) {
-    lastTime = time; reduced = reducedMotion;
-    const clamped = Math.max(0, Math.min(duration, time));
-    const stage = stageAt(clamped);
-    const end = beats[stage + 1] === undefined ? duration : beats[stage + 1];
-    const held = reducedMotion ? end - 1e-6 : clamped;
-    const span = end - beats[stage];
-    const f = span > 0 ? Math.max(0, Math.min(1, (held - beats[stage]) / span)) : 1;
-    // The band collapses over the first seven tenths of a beat and stands for the rest.
-    const move = Math.min(1, f / 0.7);
-    const index = AT[stage], previousIndex = AT[stage - 1] === undefined ? null : AT[stage - 1];
-    const dim = index === null ? null : DIMS[index];
-    // Edges glide between the two dimensions, so the collapse is continuous rather than
-    // a cut: the reader watches the nearest and the farthest close on each other.
-    let lo = null, hi = null;
-    if (index !== null) {
-      const target = edges(DIMS[index]);
-      const arriving = previousIndex !== null && previousIndex !== index;
-      const start = arriving ? edges(DIMS[previousIndex]) : target;
-      const t = arriving ? move : 1;
-      lo = start[0] + (target[0] - start[0]) * t;
-      hi = start[1] + (target[1] - start[1]) * t;
-    }
-    const settled = index !== null && (previousIndex === null || previousIndex === index || move >= 1 - 1e-6);
-    // The answer is withheld through the beat whose caption asks for a prediction.
-    const shownRatio = stage === 3 || index === null || !settled ? null : ratio(DIMS[index]);
-    const ghost = stage >= 6 ? edges(DIMS[0]) : null;
-
-    root.dataset.stage = String(stage);
-    root.dataset.dimension = dim === null ? '' : String(dim);
-    root.dataset.ratio = shownRatio === null ? '' : shownRatio.toFixed(4);
-
-    const stateKey = [stage, mode, dim, lo === null ? 'x' : lo.toFixed(4),
-      hi === null ? 'x' : hi.toFixed(4), shownRatio, Boolean(ghost)].join('/');
-    if (stateKey !== previousKey) {
-      previousKey = stateKey;
-      svg.setAttribute('viewBox', MODES[mode].viewBox);
-      drawing.innerHTML = draw({stage, dim, lo, hi, shownRatio, ghost});
-      formula.classList.toggle('dn-law-lit', stage >= 1);
-      formula.classList.toggle('dn-land-lit', stage >= 4);
-    }
-
-    const sentence = CAPTIONS[stage];
-    if (captionKey !== sentence) { captionKey = sentence; caption.textContent = sentence; }
-    return `${STAGES[stage]}. ${shownRatio === null ? 'Ratio withheld' : `Ratio ${fixed(shownRatio)}`}.`;
-  }
-
-  function typeset() {
-    const done = () => { root.dataset.typeset = root.querySelector('mjx-container') ? 'mathjax' : 'none'; };
-    const mathjax = window.MathJax;
-    if (mathjax && typeof mathjax.typesetPromise === 'function' && !root.querySelector('mjx-container')) {
-      mathjax.typesetPromise([root]).then(done, done);
-    } else done();
-  }
-
-  measure();
-  window.BookPlayback(root, render, () => { measure(); previousKey = ''; render(lastTime, reduced); });
-  typeset();
-})();
+});
