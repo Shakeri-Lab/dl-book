@@ -1,5 +1,25 @@
 # A 1 × 1 convolution is one linear layer, run at every pixel: `pixel-skewer-excerpt`
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* A 1 × 1 kernel sees one pixel at a time. Can it do anything useful?
+2. *Column.* One pixel is 16 numbers deep. Pull that column out.
+3. *Mix.* One linear layer mixes the 16 values into 16 new ones.
+4. *Second pixel.* Another pixel goes through the same layer, with the same weights.
+5. *Sweep.* Run it at all 784 pixels. There are still only 272 parameters.
+6. *Takeaway.* A 1 × 1 convolution is one linear layer across channels, shared by every pixel.
+
+Runs 36 seconds. Computed here: The chapter prints neither weights nor activations, so the two columns of sixteen values and the 16 by 16 weights are made up. The mixed values are computed, and the 272 parameters are 16 x 16 + 16.
+Tests: `scripts/test_pixel_skewer_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 An optional, HTML-only mechanism excerpt for Chapter 9's "Question 3: 1 × 1 convolutions,
 and firing the flatten head", placed directly after the paragraph that introduces the
 1 × 1 kernel ("a **linear model across the channels, run separately at every pixel**")

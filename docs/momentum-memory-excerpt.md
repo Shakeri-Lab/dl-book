@@ -1,5 +1,26 @@
 # Momentum memory: source and acceptance receipt
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* Momentum remembers past gradients. Does that speed up every direction?
+2. *Plain descent.* Without memory: a zigzag across the valley, and tiny steps along it.
+3. *Memory.* Momentum steps along a running sum. Older gradients fade by 0.9 each step.
+4. *Across.* Across the valley the gradient keeps changing sign, so the sum cancels.
+5. *Along.* Along the valley the gradients agree, and the sum grows to 3.4 times the first.
+6. *Path.* So with momentum the path reaches the bottom in the same eight steps.
+7. *Takeaway.* Directions that agree build speed. Directions that keep flipping cancel.
+
+Runs 44 seconds. Computed here: A declared valley with curvature 40 across and 1 along, start (0.25, 10), step length 0.05, beta 0.9 and eight steps for both runs. Both components of the first gradient are 10, so size does not favor either direction. Every gradient, running sum and position is computed; after eight steps the sum along the valley is 3.4 times its first value.
+Tests: `scripts/test_momentum_memory_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 **Built, not yet author-reviewed.** The scene is inserted immediately before Chapter 4's
 level-2 heading *Adam: adaptive steps per knob*, so the panel closes the momentum section:
 `04-training-loss-sgd.html#momentum-memory-excerpt`. The shared manuscript and every

@@ -1,5 +1,25 @@
 # Channels say what, pooling says roughly where: `what-where-excerpt`
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* Two edge detectors, then pooling. Can side and top still be told apart?
+2. *Vertical.* The first detector responds to vertical edges: the two sides.
+3. *Horizontal.* The second responds to horizontal edges: the top and the bottom.
+4. *Pool.* Max pooling keeps the strongest value in each 2 × 2 block of each map.
+5. *Compare.* At the side only the first map is on. At the top, only the second.
+6. *Takeaway.* Channels keep what was found. Pooling keeps only roughly where.
+
+Runs 37 seconds. Computed here: The two edge maps are computed from the chapter's square and kernels. The chapter does not pool them; the pooled maps here use its 2 by 2 maximum.
+Tests: `scripts/test_what_where_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 An optional, HTML-only mechanism excerpt for Chapter 8, inserted before the level-2
 heading `LeNet: the whole machine`, whose first paragraph says the network "trades
 'where' for 'what' stage by stage". The PDF is untouched: `filters/mechanism-excerpts.lua`

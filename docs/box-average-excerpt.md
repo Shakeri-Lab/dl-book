@@ -1,5 +1,24 @@
 # The moving average, one window at a time: `box-average-excerpt`
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* The dots are a noisy signal. What is left after averaging every 9 neighbors?
+2. *One window.* The window covers 9 samples. Their average becomes one green dot in its middle.
+3. *Next window.* Slide by one sample and average again. That gives the next dot.
+4. *All windows.* Sliding on to the end, the jitter averages out and the slow wave remains.
+5. *Takeaway.* A sliding average is the simplest filter: equal weights that smooth a signal.
+
+Runs 33 seconds. Computed here: The averages of all 292 windows are computed from the chapter's 300 samples, which are transcribed from its seeded cell to seven decimals.
+Tests: `scripts/test_box_average_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 An optional, HTML-only mechanism excerpt for Chapter 7, inserted after the
 `cell-fig-moving-average` cell: under the chapter's moving-average figure and before
 "To 2D: the recipe". The PDF is untouched: `filters/mechanism-excerpts.lua` returns `{}`

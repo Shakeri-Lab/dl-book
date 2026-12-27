@@ -1,5 +1,25 @@
 # Sigmoid squash: source and acceptance receipt
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* This example scores −4, far on the class 0 side. How likely is class 1?
+2. *Curve.* The sigmoid curve gives the answer: 2%.
+3. *Boundary.* On the boundary the score is 0, and the probability is 50%.
+4. *One step.* Raise the score by 1, and the probability gains 23 points.
+5. *More steps.* Each further step of 1 gains less: 15, then 7, then 3.
+6. *Takeaway.* Any score becomes a probability, and a step counts most near the boundary.
+
+Runs 35 seconds. The reader may set one value: "Try your own score o". Computed here: One made-up example moves from score -4 across the boundary to 4. Probabilities are the sigmoid at those scores; the gains of the four equal steps, 23, 15, 7 and 3 points, are computed. The reader's score runs over the chapter's range -6 to 6.
+Tests: `scripts/test_sigmoid_squash_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 **Built, not yet author-approved.** The scene is registered in
 `interactives/manifest.json` as `sigmoid-squash-excerpt` and inserted immediately
 after `cell-fig-sigmoid` in `chapters/part1/02-logistic-softmax.qmd`, so it closes

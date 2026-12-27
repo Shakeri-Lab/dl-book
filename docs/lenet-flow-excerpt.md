@@ -1,5 +1,25 @@
 # LeNet's tensor, one layer at a time: `lenet-flow-excerpt`
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* An image of 28 × 28 pixels goes in, ten scores come out. What happens between?
+2. *First kernels.* 6 kernels write 6 maps. Padding keeps their size at 28 × 28.
+3. *Pooling.* Pooling halves every map to 14 × 14.
+4. *Again.* 16 kernels write 16 smaller maps, and pooling halves them to 5 × 5.
+5. *Dense layers.* That leaves 400 numbers. Three dense layers turn them into 10 scores.
+6. *Takeaway.* The maps get smaller and more numerous, then dense layers decide.
+
+Runs 39 seconds. Computed here: Every shape is computed from the chapter's layers with its size formula and matches the comments in its code.
+Tests: `scripts/test_lenet_flow_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 An optional, HTML-only mechanism excerpt for Chapter 8's "LeNet: the whole machine",
 placed after the paragraph that states the rhythm, *convolve, shrink, deepen; repeat;
 then decide*, and before the `lenet` cell. The PDF is untouched.

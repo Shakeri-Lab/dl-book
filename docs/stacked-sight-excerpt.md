@@ -1,5 +1,24 @@
 # Two 3 × 3s see what one 5 × 5 sees: `stacked-sight-excerpt`
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* Stack two 3 × 3 layers. How much of the input does one output see?
+2. *One layer back.* The output reads 3 × 3 values of the middle map.
+3. *Two layers back.* Each of those reads 3 × 3 pixels. Together they cover 5 × 5.
+4. *Compare.* One 5 × 5 kernel sees the same patch but needs 25 weights instead of 18.
+5. *Takeaway.* Two small kernels see as far as one large one, with fewer weights.
+
+Runs 32 seconds. Computed here: The patch that one output sees is traced through two 3 by 3 kernels. The weights 18 and 25 are per pair of channels; the counts at 32 channels are the chapter's.
+Tests: `scripts/test_stacked_sight_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 An optional, HTML-only mechanism excerpt for Chapter 9's "Question 1: why 5 × 5? Stack
 small kernels instead", placed after the paragraph ending "Same sight, fewer parameters,
 more nonlinearity." and before the `kernel-economics` cell. The PDF is untouched.

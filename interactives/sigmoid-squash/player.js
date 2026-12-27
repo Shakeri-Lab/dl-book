@@ -18,7 +18,7 @@ window.BookScene('sigmoid-squash-excerpt', ({numbers, span}) => {
     steps, shown: 1,
     modes: {
       wide: {viewBox: [713, 340], font: 15, box: [80, 30, 600, 250]},
-      narrow: {viewBox: [330, 340], font: 13, box: [44, 30, 276, 250]}
+      narrow: {viewBox: [330, 340], font: 13, box: [48, 30, 274, 250]}
     },
     lit: {'sq-score': [3, 4]},
     state: (step, f) => {

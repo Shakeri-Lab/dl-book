@@ -20,7 +20,7 @@ window.BookScene('svd-circle-excerpt', ({root, numbers, span}) => {
     steps, shown: 1,
     modes: {
       wide: {viewBox: [713, 320], font: 15, center: [246, 166], unit: 72, list: [540, 96, 52]},
-      narrow: {viewBox: [330, 330], font: 13.5, center: [165, 196], unit: 49, list: null}
+      narrow: {viewBox: [330, 330], font: 15.5, center: [165, 196], unit: 49, list: null}
     },
     lit: {'sc-first': [1], 'sc-stretch': [2, 4, 5], 'sc-second': [3]},
     state: (step, f) => ({first: step < 1 ? 0 : step === 1 ? span(f, 0.1, 0.8) : 1, stretch: step < 2 ? 0 : step === 2 ? span(f, 0.1, 0.8) : 1, second: step < 3 ? 0 : step === 3 ? span(f, 0.1, 0.8) : 1, keep: step < 4 ? 1 : step === 4 ? 1 - span(f, 0.15, 0.8) : 0}),
@@ -43,7 +43,7 @@ window.BookScene('svd-circle-excerpt', ({root, numbers, span}) => {
         if (length > 0.03) pen.arrow(...at([0, 0]), ...at([x, y]), cls, {head: 11, 'data-mark': cls});
         if (length > 0.6 && (s.stretch === 0 || s.stretch === 1)) {
           const text = s.stretch ? `× ${i ? weak : strong}` : '1', away = 18 / m.unit, ux = x / length, uy = y / length;
-          if (!(i && s.keep < 1)) { const [tx, ty] = at([x + ux * away, y + uy * away]); pen.text(Math.min(tx, m.viewBox[0] - (wide ? 200 : 16)), ty + 6 + (i || Math.abs(uy) > 0.02 ? 0 : -16), text, i ? 'sc-weak-text m-strong' : 'sc-strong-text m-strong', {size: wide ? 18 : 16, value: cls}); }
+          if (!(i && s.keep < 1)) { const [tx, ty] = at([x + ux * away, y + uy * away]); pen.text(Math.min(tx, m.viewBox[0] - (wide ? 200 : 16)), ty + 6 + (i || Math.abs(uy) > 0.02 ? 0 : wide ? -16 : -26), text, i ? 'sc-weak-text m-strong' : 'sc-strong-text m-strong', {size: wide ? 18 : 16, value: cls}); }
         }
       });
       const parts = [['turn', 1], [`stretch × ${strong}, × ${weak}`, 2], ['turn', 3]];

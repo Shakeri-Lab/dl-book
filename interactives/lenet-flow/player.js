@@ -36,7 +36,7 @@ window.BookScene('lenet-flow-excerpt', ({numbers, span}) => {
         if (!i) return;
         const [name, detail] = ops[i - 1], [px, py] = m.maps[i - 1];
         if (!m.rows) { const reach = j => (maps[j].size * m.scale + (maps[j].n - 1) * m.sheet) / 2, a = px + reach(i - 1) + 8, b = cx - reach(i) - 8; pen.arrow(a, 100, b, 100, 'lf-arrow', {head: 9}); pen.text((a + b) / 2, 22, name, now ? 'm-strong' : 'm-note', {size: 14}); if (detail) pen.text((a + b) / 2, 40, detail, now ? 'm-param m-strong' : 'm-param', {size: 13}); }
-        else { pen.text(290, cy + 5, name, now ? 'm-strong' : 'm-note', {anchor: 'middle', size: 13}); if (detail) pen.text(290, cy + 21, detail, 'm-param', {size: 12}); }
+        else { pen.text(290, cy + 5, name, now ? 'm-strong' : 'm-note', {anchor: 'middle', size: 13}); if (detail) pen.text(290, cy + 21, detail, 'm-param', {size: 13}); }
       });
       lengths.forEach((length, i) => {
         const grow = Math.max(0, Math.min(1, s.bars - i)); if (grow <= 0) return;

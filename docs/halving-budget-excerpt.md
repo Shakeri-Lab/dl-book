@@ -1,5 +1,24 @@
 # Search under a budget — `halving-budget-excerpt`
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* 27 settings, 27 epochs each: 729 epochs. Can a search spend less?
+2. *Round 1.* Train all 27 settings for just one epoch. That costs 27.
+3. *Round 2.* Keep the best 9 and train them on to epoch 3. That adds 18.
+4. *Rounds 3 and 4.* Again keep a third: 3 settings to epoch 9, then one to epoch 27.
+5. *Takeaway.* Dropping weak settings early cost 81 epochs instead of 729, one ninth.
+
+Runs 33 seconds. Computed here: The cost of each round, 27, 18, 18 and 18, is computed from the chapter's schedule and drawn as an area inside the 27 by 27 square.
+Tests: `scripts/test_halving_budget_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 An optional, HTML-only mechanism excerpt for the Trainer interlude, inserted before the
 level-2 heading `Train, validation, and test have different jobs` and therefore
 immediately after the successive-halving passage and the assumption the interlude states

@@ -1,5 +1,24 @@
 # The vertical Sobel kernel, taken apart: `sobel-split-excerpt`
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* A bright square has a left and a top edge. Which one does this kernel see?
+2. *Inside.* Inside the square, left and right are equally bright. Right minus left is 0.
+3. *Left edge.* On the left edge every row jumps from dark to bright. The response is 3.6.
+4. *Top edge.* On the top edge each row is even from left to right. The response is 0.
+5. *Takeaway.* The kernel compares left with right, so only vertical edges light up.
+
+Runs 32 seconds. Computed here: The responses 0, 3.6 and 0 inside, on the left edge and on the top edge, and the map of all 36 responses, are computed from the chapter's kernel and rectangle.
+Tests: `scripts/test_sobel_split_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 An optional, HTML-only mechanism excerpt for Chapter 7's "The filter zoo", placed after
 the section's three bullets and before its code: the reader meets the vertical Sobel
 kernel as two operations, then reads the code that applies it. The PDF is untouched:

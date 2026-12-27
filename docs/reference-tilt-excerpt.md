@@ -1,5 +1,25 @@
 # Reference tilt: source and acceptance receipt
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* The model prefers answer A. The reward prefers answer D. Which one wins?
+2. *Strong penalty.* β is the penalty for change. At 4, the model barely moves.
+3. *Medium penalty.* At β = 1, probability flows from A to the better-paid answers.
+4. *Weak penalty.* At β = 0.5, most of the probability sits on D.
+5. *Price.* The average reward went up, and so did the distance from the original model.
+6. *Takeaway.* A weaker penalty buys more reward and moves the model further from its start.
+
+Runs 37 seconds. The reader may set one value: "Try your own penalty β". Computed here: The tuned probabilities at the chapter's settings 4, 1 and 0.5, the average reward 2.56 and the KL divergence 1.69 are computed with the chapter's exact formula. The reader's setting runs from 0.25 to 4.
+Tests: `scripts/test_reference_tilt_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 Optional HTML-only Chapter 18 scene, requested after publication of the approved
 mask/predictor in `d08c41f`. The author **approved publication on September 11**
 after inspecting the local preview, and requested the next scene separately.

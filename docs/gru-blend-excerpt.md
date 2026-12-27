@@ -1,5 +1,24 @@
 # The GRU's keep gate blends the old state with the candidate: `gru-blend-excerpt`
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* A GRU mixes its old state 0.8 with a new candidate 0.3. Where does it land?
+2. *Keep all.* With the gate at 1 it keeps the old state: 0.8.
+3. *Half and half.* At 0.5 it lands halfway: half of 0.8 plus half of 0.3 is 0.55.
+4. *Keep nothing.* At 0 the candidate takes over completely: 0.3.
+5. *Takeaway.* One gate does two jobs. What it does not keep, it writes new.
+
+Runs 31 seconds. The reader may set one value: "Try your own gate z". Computed here: The old state 0.8 and the candidate 0.3 are made up. The new states 0.8, 0.55 and 0.3 are computed for a gate of 1, 0.5 and 0. The reader's gate runs from 0 to 1.
+Tests: `scripts/test_gru_blend_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 **Author-approved, September 29, 2026.** After reviewing the build and the revisions recorded below, the author asked to "commit and push".
 
 An optional, HTML-only mechanism excerpt for Chapter 10's "GRU: the streamlined cousin",

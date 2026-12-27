@@ -3,7 +3,7 @@
 // The tracked object is the new state on the line between the two. The panel's data-*
 // attributes hold two made-up values; the blend is computed here.
 window.BookScene('gru-blend-excerpt', ({numbers, span}) => {
-  const [old] = numbers('old'), [fresh] = numbers('candidate'), [half] = numbers('keep'), blend = keep => keep * old + (1 - keep) * fresh, show = v => String(Number(v.toFixed(2)));
+  const [old] = numbers('old'), [fresh] = numbers('candidate'), [half] = numbers('keep'), blend = keep => keep * old + (1 - keep) * fresh, show = v => String(Number(v.toFixed(3)));
   const steps = [
     {name: 'Predict', caption: `A GRU mixes its old state ${show(old)} with a new candidate ${show(fresh)}. Where does it land?`},
     {name: 'Keep all', caption: `With the gate at 1 it keeps the old state: ${show(blend(1))}.`},
@@ -19,7 +19,7 @@ window.BookScene('gru-blend-excerpt', ({numbers, span}) => {
     },
     lit: {'gb-keeps': [1, 2], 'gb-writes': [2, 3]},
     state: (step, f) => ({keep: step < 2 ? 1 : step === 2 ? 1 - (1 - half) * span(f, 0.08, 0.6) : step === 3 ? half * (1 - span(f, 0.08, 0.6)) : half, shown: step === 0 ? 0 : 1}),
-    dial: {value: s => s.keep, set: (s, keep) => ({keep, shown: 1}), text: keep => `keep ${show(keep)}, new state ${show(blend(keep))}`},
+    dial: {value: s => s.keep, set: (s, keep) => ({keep, shown: 1, mine: true}), text: keep => `keep ${show(keep)}, new state ${show(blend(keep))}`},
     publish: s => ({keep: s.keep, state: Number(blend(s.keep).toFixed(6))}),
     label: s => `The old state ${show(old)} and the candidate ${show(fresh)} on a line.` + (s.shown ? ` With the gate at ${show(s.keep)} the new state is ${show(blend(s.keep))}.` : ''),
     picture(s, m, pen, step) {
@@ -34,7 +34,7 @@ window.BookScene('gru-blend-excerpt', ({numbers, span}) => {
       pen.text(X(fresh), y - 46, 'candidate', 'gb-fresh-text m-strong'); pen.text(X(fresh), y - 24, show(fresh), 'gb-fresh-text m-strong', {size: wide ? 20 : 18}); pen.text(X(old), y - 46, 'old state', 'gb-old-text m-strong'); pen.text(X(old), y - 24, show(old), 'gb-old-text m-strong', {size: wide ? 20 : 18});
       if (!s.shown) return;
       const x = X(blend(s.keep)); pen.circle(x, y, 17, 'gb-new', {'data-mark': 'state'}); pen.line(x, y + 19, x, y + 40, 'gb-lead'); pen.text(x, y + 60, `new state ${show(blend(s.keep))}`, 'm-pred m-strong gb-halo', {size: wide ? 20 : 17, value: 'state'});
-      const steady = [0, half, 1].some(v => Math.abs(v - s.keep) < 1e-9) || step === 4; pen.text((x0 + x1) / 2, m.sum, `${show(s.keep)} × ${show(old)} + ${show(1 - s.keep)} × ${show(fresh)} = ${show(blend(s.keep))}`, 'm-strong', {size: wide ? 18 : 15.5, value: 'sum', opacity: steady ? 1 : 0.35});
+      const steady = s.mine || [0, half, 1].some(v => Math.abs(v - s.keep) < 1e-9) || step === 4; pen.text((x0 + x1) / 2, m.sum, `${show(s.keep)} × ${show(old)} + ${show(1 - s.keep)} × ${show(fresh)} = ${show(blend(s.keep))}`, 'm-strong', {size: wide ? 18 : 15.5, value: 'sum', opacity: steady ? 1 : 0.35});
     }
   };
 });

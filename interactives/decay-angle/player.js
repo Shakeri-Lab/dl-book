@@ -19,7 +19,7 @@ window.BookScene('decay-angle-excerpt', ({root, numbers, span}) => {
     steps, shown: 1,
     modes: {
       wide: {viewBox: [713, 290], font: 15, x: 60, unit: 118, rows: [110, 250]},
-      narrow: {viewBox: [330, 250], font: 13.5, x: 16, unit: 58, rows: [92, 210]}
+      narrow: {viewBox: [330, 250], font: 13.5, x: 12, unit: 55, rows: [92, 210]}
     },
     lit: {'da-push': [1, 2], 'da-len': [3, 4]},
     state: (step, f) => ({

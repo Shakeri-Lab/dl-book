@@ -24,7 +24,7 @@ window.BookScene('hinge-lift-excerpt', ({root, span}) => {
     steps, shown: 3,
     modes: {
       wide: {viewBox: [713, 392], font: 15, square: {x: 236, y: 300, side: 226}, axis: {x: 60, y: 346, t: 350, h: 232}, r: 6},
-      narrow: {viewBox: [330, 372], font: 13.5, square: {x: 70, y: 280, side: 190}, axis: {x: 28, y: 326, t: 172, h: 206}, r: 5}
+      narrow: {viewBox: [330, 372], font: 13.5, square: {x: 70, y: 280, side: 190}, axis: {x: 24, y: 326, t: 166, h: 206}, r: 5}
     },
     lit: {'hl-fold': [3], 'hl-cutting': [4, 5]},
     state(step, f) {
@@ -41,6 +41,9 @@ window.BookScene('hinge-lift-excerpt', ({root, span}) => {
     picture(s, m, pen, step) {
       const q = m.square, a = m.axis, T = t => a.x + t * a.t, H = h => a.y - h * a.h;
       const home = p => [q.x + p.x1 * q.side, q.y - p.x2 * q.side], shelf = p => [T(p.t), H(p.h * s.lift)];
+      const from = -0.05, to = from + (far + 0.1 - from) * s.cut;
+      // The side of the cut where the squares are. It comes first, so that it covers no label.
+      if (s.cut > 0) pen.path(`M${T(from)} ${H(cut(from))}L${T(to)} ${H(cut(to))}L${T(to)} ${H(cut(from))}Z`, 'hl-side', {opacity: s.cut});
       if (s.slide < 1) {
         pen.rect(q.x, q.y - q.side, q.side, q.side, 'hl-square', {opacity: 1 - s.slide});
         pen.text(q.x + q.side / 2, q.y + 44, 'x₁', 'm-input', {opacity: 1 - s.slide}); pen.text(q.x - 40, q.y - q.side / 2 + 5, 'x₂', 'm-input', {opacity: 1 - s.slide});
@@ -60,15 +63,12 @@ window.BookScene('hinge-lift-excerpt', ({root, span}) => {
         const hinge = -b, end = far + 0.05;
         pen.path(`M${T(0) - 18} ${a.y}L${T(hinge)} ${a.y}L${T(end)} ${H((end + b) * s.lift)}`, 'hl-relu', {opacity: s.cut > 0 ? 0.3 : 0.8});
         if (s.lift === 1) {
-          pen.text(T(hinge) + 2, a.y - 12, 'hinge', 'm-note hl-halo', {anchor: 'end', size: 13.5});
+          if (s.cut === 0) pen.text(T(hinge) + 2, a.y - 12, 'hinge', 'm-note hl-halo', {anchor: 'end', size: 13.5});
           pen.text(a.x - 18, H(top) + 4, 'neuron’s output h', 'm-pred m-strong', {anchor: 'start', size: 14});
           if (step === 3) points.filter(p => p.h > 0).forEach(p => pen.text(T(p.t) + (p.t === far ? -16 : 16), H(p.h) + (p.t === far ? -8 : 14), `${Number(p.h.toFixed(2))}`, 'm-pred m-strong hl-halo', {anchor: p.t === far ? 'end' : 'start', value: `h-${p.x1}${p.x2}`}));
         }
       }
       if (s.cut > 0) {
-        const from = -0.05, to = from + (far + 0.1 - from) * s.cut;
-        // The side of the cut where the squares are.
-        pen.path(`M${T(from)} ${H(cut(from))}L${T(to)} ${H(cut(to))}L${T(to)} ${H(cut(from))}Z`, 'hl-side', {opacity: s.cut});
         pen.line(T(from), H(cut(from)), T(to), H(cut(to)), 'hl-cut', {'data-mark': 'cut'});
         if (s.cut === 1) pen.text(T(0.42), H(cut(0.42)) - 26, 'straight cut', 'm-strong hl-cut-text hl-halo', {anchor: 'end', size: 14});
       }

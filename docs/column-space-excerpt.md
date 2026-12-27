@@ -1,5 +1,24 @@
 # Column space: the prediction cannot leave the plane
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* A prediction is built from two feature columns. Can it always reach the target?
+2. *Build.* Scale each column by its weight and add them. That is one prediction.
+3. *Move.* Other weights move the prediction, but it never leaves the plane of the columns.
+4. *Shortest.* The error is shortest, 3.0, where it meets the plane at a right angle.
+5. *Takeaway.* What is left points straight out of the plane. No weights can remove it.
+
+Runs 32 seconds. Computed here: Two made-up columns, (2, -1, 0) and (0, 1, -1), a target (3, 3, 0) and a path of weights. The best weights (1, 2) and the shortest error, 3, are solved from the normal equations.
+Tests: `scripts/test_column_space_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 Optional HTML-only scene for Chapter 1, inserted before the level-2 heading
 *Finding the best weights, method 2: walk downhill* — so it lands just after
 `fig-projection` and the paragraph that names the column space. Implementation:

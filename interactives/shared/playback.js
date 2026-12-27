@@ -277,7 +277,9 @@
         if (chosen === null) knob.value = String(value);
         if (knob.getAttribute('aria-valuetext') !== text) { readout.textContent = text; knob.setAttribute('aria-valuetext', text); }
       }
-      const sentence = steps[step].caption;
+      // A step's sentence may name a value that the reader has just replaced, so it steps aside.
+      const sentence = chosen === null ? steps[step].caption : 'Your own value. Play, Back or Next returns to the steps.';
+      if (chosen !== null) { const place = $('[data-step]'); place.textContent = 'Your value'; place.dataset.role = ''; }
       if (said !== sentence) { said = sentence; caption.innerHTML = sentence; }
       return `${steps[step].name}.`;
     }

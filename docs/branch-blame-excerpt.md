@@ -1,5 +1,25 @@
 # Branch accumulation — `branch-blame-excerpt`
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* The value a is used twice. How much gradient comes back to it?
+2. *Forward.* Both copies compute a − 0.3 = 0.41, and the loss multiplies them.
+3. *First path.* Backward, the upper path brings a gradient of 0.41 to a.
+4. *Second path.* The lower path brings another 0.41. The two are added: 0.82.
+5. *Overwriting.* Overwriting instead of adding would keep only the last one, half the gradient.
+6. *Takeaway.* A value collects one gradient from every place it is used, and adds them.
+
+Runs 35 seconds. Computed here: The forward value 0.71, the two copies 0.41 and the two gradients of 0.41 are recomputed from the chapter's w, x and b. The dashed bar shows what overwriting instead of adding would leave.
+Tests: `scripts/test_branch_blame_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 An optional, HTML-only mechanism excerpt for Chapter 5, inserted before the level-2
 heading `` `torch.autograd` in practice: five rules `` and therefore immediately after the
 scalar engine and its check, and immediately before **Rule 2 — gradients accumulate.**

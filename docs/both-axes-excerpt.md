@@ -1,5 +1,24 @@
 **Author-approved for publication, September 29, 2026.** The author reviewed the local build of the rendered chapter and asked for it to be committed and pushed as built. The flags below stay open; "Notes for a future edit" says where each would be changed.
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* “Bank” gives “river” a weight of 0.70. What changes if the words are reordered?
+2. *Rows.* Reorder the rows. The row of “bank” moves as a whole.
+3. *Columns.* Reorder the columns too. The 0.70 follows “river” to its new column.
+4. *Same output.* “Bank” still gives every word the same weight, so its output is the same.
+5. *Takeaway.* Attention does not see the order of the words. Position has to be added.
+
+Runs 31 seconds. Computed here: One new order of the chapter's four words, by, river, bank, the. The weights move with their words; rows and columns move one after the other only on the picture.
+Tests: `scripts/test_both_axes_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 # A weight moves with its query's row and its key's column: `both-axes-excerpt`
 
 An optional, HTML-only mechanism excerpt for `chapters/part4/14-self-attention-transformer.qmd`

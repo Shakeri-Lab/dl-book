@@ -1,5 +1,24 @@
 # Same subspace, different coordinates: source and review receipt
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* Two axes store a point as two numbers. If the axes turn, does it move?
+2. *Encode.* The encoder reads the point off the axes: 0.55 and 0.32.
+3. *Turn.* Turn the axes. The numbers become 0.22 and 0.60.
+4. *Decode.* The decoder walks these distances along the new axes and reaches the same point.
+5. *Takeaway.* Different codes can mean the same reconstruction. Compare reconstructions, not codes.
+
+Runs 32 seconds. Computed here: A made-up point (0.55, 0.32) and axes turned by 40 degrees. The new code (0.22, 0.60) and the rebuilt point are computed.
+Tests: `scripts/test_same_subspace_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 September 12, 2026. **Author approved for publication** with “push and do the
 next.” Publish this scene separately; the next eligible SVD scene requires its
 own local review. Mask-before-softmax was separately pushed as `6cde283`.

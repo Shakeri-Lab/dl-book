@@ -1,5 +1,25 @@
 # Chapter 7 convolution animation
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* A 3 × 3 kernel will slide over this image. Where will it respond?
+2. *Place.* Lay the kernel on one patch: nine weights over nine pixels.
+3. *Multiply.* Multiply each pixel by the weight that covers it.
+4. *Add.* Add the nine products. The sum, 4, is one output pixel.
+5. *Slide.* Slide one pixel and repeat, always with the same nine weights.
+6. *Takeaway.* The output is large where the image changes and zero where it is flat.
+
+Runs 40 seconds. Computed here: A five-by-six image of three dark and three bright columns is declared, so that the output shows a response at the edge and zeros on both flat sides. The products, the sum 4 and the output rows 0, 4, 4, 0 are computed with the chapter's Sobel kernel.
+Tests: `scripts/test_convolution_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 Approved for publication after local review, September 9, 2026. Built on book commit
 `366cd2d82b10876fa7be368b3a493b2403e281d2`; an HTML-only addition, not a new stable
 edition or numerical refresh. Confirm deployment through the publishing run for

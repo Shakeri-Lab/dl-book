@@ -1,5 +1,25 @@
 # Template score: source and acceptance receipt
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* A dot product scores how well input x matches template w. What makes it big?
+2. *Good match.* They point almost the same way. The shadow of x is long: score 2.8.
+3. *Right angle.* At a right angle x casts no shadow on w. The score is 0.
+4. *Opposite.* Beyond that, the shadow falls behind w. The score is negative: −1.5.
+5. *Longer input.* A longer x with a worse match scores 3.0, more than the good match.
+6. *Takeaway.* A high score can mean a good match, a long vector, or both.
+
+Runs 36 seconds. The reader may set one value: "Try your own angle θ". Computed here: Made-up lengths and angles: a template of length 1.5, an input of length 2 at 20, 90 and 120 degrees, and one of length 4 at 60 degrees. The scores 2.8, 0, -1.5 and 3.0 are computed. The reader's angle runs from 0 to 180 degrees.
+Tests: `scripts/test_template_score_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 **Built, not yet author-approved.** The scene is registered in
 `interactives/manifest.json` as `template-score-excerpt` and inserted immediately
 before the level-2 heading *The loss: what makes a hyperplane "bad"?* in

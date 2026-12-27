@@ -1,5 +1,24 @@
 # No straight line leaves less squared residual than PCA's flat one: `flat-line-excerpt`
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* PCA puts a flat line through this curve. Would a tilted line fit better?
+2. *Error.* The red lines are the errors. For the flat line they average 0.098.
+3. *Tilt.* Tilt the line and the error grows, up to 0.166 when it stands upright.
+4. *Flat again.* Turn on until it is flat again: 0.098, the smallest error of all.
+5. *Takeaway.* PCA finds the best straight line. Only a curve could follow the bend.
+
+Runs 31 seconds. The reader may set one value: "Try your own tilt". Computed here: Sixteen evenly spaced points on the chapter's curve. The error at every whole degree of tilt is computed with the chapter's normalization: 0.098 when flat, 0.166 when upright.
+Tests: `scripts/test_flat_line_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 **Author-approved, September 29, 2026.** After reviewing the build, the author asked to "commit and push".
 
 An optional, HTML-only mechanism excerpt for the autoencoder interlude

@@ -1,5 +1,24 @@
 # Shift versus shuffle — `shift-shuffle-excerpt`
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* A unit multiplies each pixel by its weight and adds up. Does the order matter?
+2. *Score.* The eight products add up to a score of 0.39.
+3. *Shuffle both.* Shuffle pixels and weights together. Every pair survives, and the score stays 0.39.
+4. *Slide pixels.* Slide only the pixels, and each weight meets a different one. The score becomes 1.40.
+5. *Takeaway.* What counts is which weight meets which pixel, not where the pair stands.
+
+Runs 32 seconds. Computed here: Eight made-up pixels and weights, one shuffle and the chapter's shift of two. The scores 0.39 and 1.40 are computed.
+Tests: `scripts/test_shift_shuffle_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 *2026-09-25:* the summary now reads "Watch the mechanism: retrained scramble versus
 zero-shot slide", and the question, the slide beat's caption, the scope note, and the
 lesson name the protocol behind each comparison, matching the chapter's protocol matrix.

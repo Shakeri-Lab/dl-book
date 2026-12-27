@@ -38,12 +38,12 @@ window.BookScene('column-space-excerpt', ({root, numbers, span}) => {
       pen.path('M' + quad.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L') + 'Z', 'cs-plane');
       for (let u = 0; u <= 2; u++) pen.line(...at(u, v0), ...at(u, v1), 'cs-grid'); for (let v = 0; v <= 3; v++) pen.line(...at(u0, v), ...at(u1, v), 'cs-grid');
       const [w1, w2] = s.w, p = at(w1, w2), top = at(best[0], best[1], shortest), left = quad[1], right = quad[3];
-      pen.text(left[0], left[1] - 34, 'column 1', 'cs-one m-strong', {anchor: 'start'}); pen.text(right[0], right[1] - 34, 'column 2', 'cs-two m-strong', {anchor: 'end'});
+      pen.text(left[0], left[1] - (wide ? 34 : 46), 'column 1', 'cs-one m-strong', {anchor: 'start'}); pen.text(right[0], right[1] - (wide ? 34 : 46), 'column 2', 'cs-two m-strong', {anchor: 'end'});
       if (s.parts > 0) {
         const one = Math.min(1, s.parts), two = Math.max(0, s.parts - 1), corner = at(w1, 0);
         pen.arrow(...at(0, 0), ...at(w1 * one, 0), 'cs-arrow is-one', {head: 13}); if (two > 0) pen.arrow(...corner, ...at(w1, w2 * two), 'cs-arrow is-two', {head: 13});
         const [mx, my] = at(w1 / 2, 0), [nx, ny] = at(w1, w2 / 2);
-        if (one === 1) pen.text(mx - 10, my - 8, `× ${show(w1)}`, 'm-param m-strong cs-halo', {anchor: 'end', value: 'w1'}); if (two === 1) pen.text(nx - 8, ny + (wide ? 24 : 20), `× ${show(w2)}`, 'm-param m-strong cs-halo', {anchor: 'end', value: 'w2'});
+        if (one === 1) pen.text(mx - (wide ? 10 : 2), my - (wide ? 8 : 15), `× ${show(w1)}`, 'm-param m-strong cs-halo', {anchor: 'end', value: 'w1'}); if (two === 1) pen.text(nx - 8, ny + (wide ? 24 : 20), `× ${show(w2)}`, 'm-param m-strong cs-halo', {anchor: 'end', value: 'w2'});
       }
       pen.circle(...at(0, 0), 4, 'cs-origin'); pen.line(...top, ...p, 'cs-error', {'data-mark': 'error'});
       if (step >= 3 && Math.abs(error(s.w) - shortest) < 1e-9) { const k = 0.36, e = [p[0], p[1] - k * m.unit * Math.cos(a) * 1.0], side = at(w1 - k / l1, w2); pen.path(`M${side.map(v => v.toFixed(1)).join(' ')}L${(side[0] + e[0] - p[0]).toFixed(1)} ${(side[1] + e[1] - p[1]).toFixed(1)}L${e.map(v => v.toFixed(1)).join(' ')}`, 'cs-square', {'data-mark': 'right-angle'}); }

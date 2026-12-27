@@ -1,5 +1,24 @@
 # In training mode, BatchNorm measures each value with its own batch's ruler: `batch-ruler-excerpt`
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* Your image has the value 2. Does its batch change what BatchNorm makes of it?
+2. *Batch A.* In training, values are measured from the batch average. Here 2 becomes +1.
+3. *Batch B.* With larger neighbors the average moves up. The same 2 now becomes −1.
+4. *Evaluation.* In evaluation the average is a stored one. The output is 0 with either batch.
+5. *Takeaway.* In training the whole batch decides the output, in evaluation only the image does.
+
+Runs 34 seconds. Computed here: Two made-up batches and made-up stored averages. The outputs +1, -1 and 0 are computed with the chapter's formula, leaving out its small epsilon.
+Tests: `scripts/test_batch_ruler_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 **Author-approved, September 29, 2026.** After reviewing the build, the author kept its one open choice as built ("defaults") and asked to "commit and push".
 
 An optional, HTML-only mechanism excerpt for Chapter 9 (`chapters/part2/09-modern-cnns-transfer.qmd`,

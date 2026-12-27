@@ -1,5 +1,25 @@
 # SGD zones: source and acceptance receipt
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* Five batches of four examples each give a gradient. When will they agree?
+2. *Far.* Far from the minimum, all five arrows point about the same way.
+3. *Walk.* Walk toward the minimum, one batch per step.
+4. *Near.* Near the minimum, the same five batches point in every direction.
+5. *Wander.* The noise never got smaller. The true gradient did, so the walk just wanders.
+6. *Takeaway.* Near the minimum the noise wins, so the learning rate has to shrink.
+
+Runs 39 seconds. Computed here: Twenty declared points in five batches of four, whose residuals make (-2, 1.5) the exact optimum and give every batch the same noise wherever the weights are. The walk takes 25 steps at the declared rate 0.12, and all arrows share one scale.
+Tests: `scripts/test_sgd_zones_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 **Built, not published.** Chapter 4's mechanism excerpt for §"Stochastic gradient
 descent" and §"The two zones of SGD", adapted from the `TwoZones` scene of the
 DS 6050 Chapter 4 film. The insertion point is `before-heading` → `The learning

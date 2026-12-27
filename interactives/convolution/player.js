@@ -28,7 +28,7 @@ window.BookScene('convolution-excerpt', ({root, numbers, span, clamp01}) => {
     steps, shown: 2,
     modes: {
       wide: {viewBox: [713, 300], font: 15, cell: 38, image: [10, 60], grid: [282, 62], gw: 62, gh: 54, out: [546, 98], oc: 38, small: 13},
-      narrow: {viewBox: [330, 400], font: 13.5, cell: 31, image: [6, 30], grid: [66, 226], gw: 66, gh: 46, out: [211, 61], oc: 28, small: 12}
+      narrow: {viewBox: [330, 400], font: 13.5, cell: 31, image: [6, 30], grid: [63, 226], gw: 68, gh: 46, out: [211, 61], oc: 28, small: 13}
     },
     lit: {'cv-multiply': [2], 'cv-add': [3], 'cv-slide': [4]},
     state: (step, f) => ({

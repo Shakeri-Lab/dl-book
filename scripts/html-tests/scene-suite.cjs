@@ -57,8 +57,9 @@ function registerDialTests(name, {probe, read}) {
     f.play(); f.tick(300); const before = f.time; drag(probe);
     assert(!f.playing); assert(Math.abs(f.time - before) < 1e-9, 'the timeline stays where it was');
     assert.equal(Number(read(f)), probe);
+    assert.match(f.$('[data-caption]').textContent, /^Your own value\./, 'the step\'s sentence does not describe a dragged value');
     f.resize(330); assert.equal(Number(read(f)), probe, 'a new layout keeps the dragged value');
-    f.step('next'); assert.notEqual(Number(read(f)), probe); f.settle();
+    f.step('next'); assert.notEqual(Number(read(f)), probe); assert.doesNotMatch(f.$('[data-caption]').textContent, /Your own value/); f.settle();
     drag(probe); f.seek(scene.duration); assert.notEqual(Number(read(f)), probe);
     drag(probe); f.key('Home'); assert.notEqual(Number(read(f)), probe);
     f.key('End', knob); assert.equal(f.time, 0, 'the dial keeps its own keys');

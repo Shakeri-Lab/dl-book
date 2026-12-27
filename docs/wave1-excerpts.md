@@ -1,5 +1,51 @@
 # Wave 1 mechanism excerpts — implementation receipt
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+### `softmax-shift-excerpt`
+
+1. *Predict.* Add 100 to all four scores. Which probability changes?
+2. *Softmax.* Softmax raises e to each score and divides by the total.
+3. *Add 1.* Start small and add 1. Every power of e grows 2.7 times.
+4. *Cancel.* The total also grew 2.7 times, so every probability stays the same.
+5. *Add 100.* Adding 100 makes the powers enormous, but the common factor cancels again.
+6. *Takeaway.* Softmax sees only the differences between scores, not their level.
+
+Runs 36 seconds. Computed here: The powers of e, their totals 12.1 and 33.0, and the probabilities 61%, 14%, 3% and 22% are computed from the chapter's scores. A shift of 1 is added before the chapter's 100 because its bars can be drawn.
+Tests: `scripts/test_softmax_shift_excerpt.cjs`.
+
+### `one-chain-excerpt`
+
+1. *Predict.* Turn the weight up a little. Does the loss rise or fall, and how fast?
+2. *Forward.* Forward: compute each value from the one before it, and keep it.
+3. *Loss.* Now go back from the loss. Per unit of output, the loss rises by 0.822.
+4. *Sigmoid.* One link back: multiply by 0.206, the slope of the sigmoid here.
+5. *Weight.* One more link: multiply by 2, the input. The weight’s gradient is 0.338.
+6. *Check.* Test it: raise the weight by 0.01, and the loss rises by 0.0034.
+7. *Takeaway.* Backpropagation reuses the kept values and multiplies one slope per link.
+
+Runs 40 seconds. Computed here: The forward values, the three slopes 0.822, 0.206 and 2, and their product 0.338 are recomputed from the chapter's w, x, b and target. The test at the end, raising the weight by 0.01, is this scene's own finite difference: the loss rises by 0.0034.
+Tests: `scripts/test_one_chain_excerpt.cjs`.
+
+### `gate-product-excerpt`
+
+1. *Predict.* A word enters at step 1. How much of its gradient is left 80 steps on?
+2. *Gate 0.5.* Each step multiplies it by the forget gate. At 0.5, half is lost every step.
+3. *Bias +1.* A bias of +1 opens the gate to 0.73. The word lasts a little longer.
+4. *Gate 0.98.* Push the gate to 0.98, and a fifth of the word survives all 80 steps.
+5. *Takeaway.* Only a gate held very close to 1 carries a word across 80 steps.
+
+Runs 30 seconds. The reader may set one value: "Try your own bias bf". Computed here: 0.5 to the power 80 is about 10 to the -24, the gate at a bias of +1 is 0.73, and a gate of 0.98 leaves 0.20 after 80 steps; all are computed. The reader's gate is a declared control.
+Tests: `scripts/test_gate_product_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 ## Print-language synchronization, 2026-10-31
 
 The one-chain panel now calls the computed loss quantities “loss derivatives” instead of “sensitivities.” Its locally defined `L`, printed `dL/dw` witness, finite differences, local activation derivatives, numeric computation, and controls are unchanged.

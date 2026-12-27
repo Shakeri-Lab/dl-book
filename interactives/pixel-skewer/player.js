@@ -23,7 +23,7 @@ window.BookScene('pixel-skewer-excerpt', ({root, numbers, span, clamp01}) => {
     steps, shown: 2,
     modes: {
       wide: {viewBox: [713, 316], font: 15, side: 140, input: [20, 92], output: [533, 92], cell: 15, colIn: [262, 46], colOut: [436, 46], heads: [30, 30]},
-      narrow: {viewBox: [330, 478], font: 13.5, side: 100, input: [8, 58], output: [204, 58], cell: 13, colIn: [70, 244], colOut: [240, 244], heads: [234, 234]}
+      narrow: {viewBox: [330, 478], font: 13.5, side: 100, input: [8, 62], output: [196, 62], cell: 13, colIn: [70, 244], colOut: [240, 244], heads: [234, 234]}
     },
     lit: {'sk-mixing': [2, 3], 'sk-everywhere': [4, 5]},
     state(step, f) {
@@ -42,8 +42,9 @@ window.BookScene('pixel-skewer-excerpt', ({root, numbers, span, clamp01}) => {
       const wide = m.viewBox[0] > 600, unit = m.side / size, p = pixels[s.which];
       const stack = ([x, y], cls, name) => {
         for (let i = 4; i >= 0; i--) pen.rect(x + i * 6, y - i * 6, m.side, m.side, `sk-sheet ${cls}`, {rx: 3});
-        pen.text(x + m.side / 2 + 8, y + m.side + 22, name, 'm-strong', {});
-        pen.text(x + m.side / 2 + 8, y + m.side + 41, `${size} × ${size} pixels, ${depth} deep`, 'm-note', {size: wide ? 13.5 : 12});
+        // On a phone the names stand above the stacks, clear of the lines that lead down from the pixel.
+        pen.text(x + m.side / 2 + (wide ? 8 : 12), wide ? y + m.side + 22 : y - 47, name, 'm-strong', {});
+        pen.text(x + m.side / 2 + (wide ? 8 : 12), wide ? y + m.side + 41 : y - 31, wide ? `${size} × ${size} pixels, ${depth} deep` : `${size} × ${size}, ${depth} deep`, 'm-note', {size: wide ? 13.5 : 13});
       };
       stack(m.input, 'is-in', 'input'); stack(m.output, 'is-out', 'output');
       const spot = ([x, y], q) => [x + q.col * unit, y + q.row * unit];

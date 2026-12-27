@@ -1,5 +1,24 @@
 # Downhill bowl: source and acceptance receipt
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* 20 steps downhill, one fixed learning rate. Will every step be equally long?
+2. *Slope.* Close lines mean a steep slope. The arrow shows how steep, pointing downhill.
+3. *Step.* One step covers a quarter of that arrow: the learning rate is 0.25.
+4. *Repeat.* Repeat the same rule. Each bar is the length of one step.
+5. *Takeaway.* The steps shrink because the slope flattens. The learning rate never changed.
+
+Runs 34 seconds. Computed here: Eight declared points near the chapter's line y = 2.5x - 1, because the figure's own sample is not printed. The start, the rate 0.25 and the twenty steps are the chapter's; the step lengths, from 1.05 to 0.006, are computed for the declared points.
+Tests: `scripts/test_downhill_bowl_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 **Built, not published.** Chapter 1's first mechanism excerpt, adapted from the
 `SDescent` scene of the DS 6050 Chapter 1 film. The insertion point is
 `before-heading` → `Build the complete model three ways` in

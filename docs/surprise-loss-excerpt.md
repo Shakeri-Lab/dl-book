@@ -1,5 +1,24 @@
 # Surprise loss: source and acceptance receipt
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* The true label is 1. How does the loss grow as belief in it falls?
+2. *First drop.* Belief falls from 0.9 to 0.5. The loss rises by 0.59.
+3. *Same drop.* The same drop again, from 0.5 to 0.1, costs almost three times as much.
+4. *Halve.* Now halve the belief, three times. Every halving adds 0.69.
+5. *Takeaway.* Being sure and wrong is expensive: the loss grows without limit.
+
+Runs 33 seconds. The reader may set one value: "Try your own belief". Computed here: The beliefs 0.9, 0.5, 0.1 and the three halvings 0.05, 0.025, 0.0125 are a declared schedule. Every loss is the natural -log p; a belief falling by 0.4 costs 0.59 and then 1.61, and every halving adds ln 2 = 0.69. The reader's belief runs from 0.01 to 0.99.
+Tests: `scripts/test_surprise_loss_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 **Built, not yet author-approved.** The scene is registered in
 `interactives/manifest.json` as `surprise-loss-excerpt` and inserted immediately
 *before* the level-3 heading **The beautiful gradient** in
