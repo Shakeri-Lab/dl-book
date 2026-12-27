@@ -1,266 +1,102 @@
-// Channels say what; pooling says roughly where.
+// Channels keep what was found; pooling keeps roughly where.
 //
-// Contract with interactives/shared/playback.js:
-//   window.BookPlayback(root, render, layout?)
-//   render(time, reduced) -> the scrubber's description; a pure function of
-//     (time, reduced) that never measures the DOM.
-//   layout() -> the only place that measures.
-//
-// One picture: the chapter's square, the two edge detectors' maps stacked as two
-// channels, and each map max-pooled on its own. The tracked object is the probe: one
-// spot, read through the depth of the stack. Before pooling it reads (4, 0) on the
-// square's side and (0, 4) on its top; after pooling each map separately it still does,
-// while one maximum across both maps would read 4 at both. The motion is the two windows
-// that make the maps (one window, two reports; one pooling window per map, in step)
-// and the probe that reads the same spot through the stack. Two stills show two pairs
-// of maps and lose which operation acted along which axis.
-(() => {
-  const root = document.getElementById('what-where-excerpt');
-  if (!root || root.dataset.ready) return;
-  const $ = selector => root.querySelector(selector);
-  const numbersOf = name => root.dataset[name].trim().split(/\s+/).map(Number);
-  // The panel is the one in-repo mirror of the manuscript fixture
-  // (chapters/part2/08-cnn.qmd:245-262): the corner-detector cell's square and kernel.
-  const N = Number(root.dataset.size), [S0, S1] = numbersOf('square');
-  const KV = numbersOf('kernel'), POOL = Number(root.dataset.pool);
-  const KH = [0, 1, 2].flatMap(b => [0, 1, 2].map(a => KV[3 * a + b]));   // sobel_v.T
-  const PROBES = numbersOf('probes');
-  const probe = k => ({r: PROBES[2 * k], c: PROBES[2 * k + 1]});
-  const input = (r, c) => (r >= S0 && r < S1 && c >= S0 && c < S1 ? 1 : 0);
-  // F.conv2d(..., padding=1).abs(): zero outside the frame.
-  const report = kernel => Array.from({length: N}, (_, r) => Array.from({length: N}, (_, c) => {
-    let s = 0;
-    for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) {
-      const rr = r - 1 + a, cc = c - 1 + b;
-      if (rr >= 0 && rr < N && cc >= 0 && cc < N) s += kernel[3 * a + b] * input(rr, cc);
-    }
-    return Math.abs(s);
-  }));
-  const MAPS = [report(KV), report(KH)];                 // channel 0 vertical, 1 horizontal
-  const M = N / POOL;
-  // F.max_pool2d(..., 2): one maximum per map and per block.
-  const POOLED = MAPS.map(map => Array.from({length: M}, (_, i) => Array.from({length: M}, (_, j) => {
-    let best = -Infinity;
-    for (let a = 0; a < POOL; a++) for (let b = 0; b < POOL; b++) best = Math.max(best, map[POOL * i + a][POOL * j + b]);
+// One square, two edge detectors, two feature maps, each max-pooled on its own. The tracked
+// objects are two places on the square, one on its side and one on its top, marked in every
+// picture. The panel's data-* attributes hold the square, the kernel and the two places; the
+// maps are computed here as |kernel * image| with one pixel of padding, as the chapter does.
+window.BookScene('what-where-excerpt', ({root, numbers, span, clamp01}) => {
+  const [size] = numbers('size'), [from, to] = numbers('square'), kernel = numbers('kernel'), [pool] = numbers('pool'), spots = numbers('probes');
+  const half = size / pool, inside = (r, c) => r >= from && r < to && c >= from && c < to ? 1 : 0;
+  const transpose = kernel.map((_, i) => kernel[(i % 3) * 3 + Math.floor(i / 3)]);
+  const detect = weights => Array.from({length: size}, (_, r) => Array.from({length: size}, (_, c) =>
+    Math.abs(weights.reduce((sum, w, i) => sum + w * inside(r + Math.floor(i / 3) - 1, c + (i % 3) - 1), 0))));
+  const maps = [detect(kernel), detect(transpose)];
+  const pooled = maps.map(map => Array.from({length: half}, (_, r) => Array.from({length: half}, (_, c) => {
+    let best = 0;
+    for (let i = 0; i < pool; i++) for (let j = 0; j < pool; j++) best = Math.max(best, map[r * pool + i][c * pool + j]);
     return best;
   })));
-  const TOP = Math.max(...MAPS.flat(2));
-  const NAMES = ['vertical', 'horizontal'];
-
-  const pane = $('[data-pane]'), figure = $('[data-figure]'), svg = figure.querySelector('svg');
-  const drawing = svg.querySelector('[data-drawing]');
-  svg.querySelectorAll('[data-static-frame]').forEach(node => node.remove());
-  const formula = $('[data-formula]'), caption = $('[data-caption]');
-  const beats = pane.dataset.beats.trim().split(/\s+/).map(Number);
-  const duration = Number(pane.dataset.duration || beats.at(-1));
-  const stageAt = time => beats.reduce((stage, beat, index) => (time >= beat ? index : stage), 0);
-  const STAGES = ['Ask', 'Two detectors', 'One spot, two readings', 'Pool each map', 'Hold',
-    'Still told apart', 'The shapes', 'What and where'];
-  const CAPTIONS = [
-    'Two edge detectors, one square. After pooling, can the network still tell its side from its top?',
-    'One window sweeps the image; at every stop both detectors write into their own map.',
-    'Read one spot through the stack: each detector’s reading sits at the same place in its own map.',
-    'Pooling runs a 2 × 2 window through each map in step, keeping each map’s own maximum.',
-    'The probe sits on the pooled side and the pooled top. Can the pair still tell them apart?',
-    'Yes: pooled map by map, the side still reads vertical and the top horizontal.',
-    'The convolution changed the depth; pooling changed only the height and width.',
-    'Channels say what was found; pooling says roughly where. Neither does the other’s job.'
+  const most = Math.max(...maps.flat(2));
+  const places = [{name: 'side', row: spots[0], col: spots[1]}, {name: 'top', row: spots[2], col: spots[3]}];
+  const at = (map, p) => map[Math.floor(p.row / pool)][Math.floor(p.col / pool)];
+  const names = ['vertical edges', 'horizontal edges'];
+  const steps = [
+    {name: 'Predict', caption: 'Two edge detectors, then pooling. Can side and top still be told apart?'},
+    {name: 'Vertical', caption: 'The first detector responds to vertical edges: the two sides.'},
+    {name: 'Horizontal', caption: 'The second responds to horizontal edges: the top and the bottom.'},
+    {name: 'Pool', caption: 'Max pooling keeps the strongest value in each 2 × 2 block of each map.'},
+    {name: 'Compare', caption: 'At the side only the first map is on. At the top, only the second.'},
+    {name: 'Takeaway', caption: 'Channels keep what was found. Pooling keeps only roughly where.'}
   ];
-
-  const num = value => String(Number(value.toFixed(4)));
-  const clamp01 = v => Math.max(0, Math.min(1, v));
-  const ease = v => v * v * (3 - 2 * v);
-  const fmt = v => String(Number(v.toFixed(1)));
-  const MODES = {
-    wide: {
-      viewBox: '0 0 713 364', font: 13, cell: 4.5,
-      input: [20, 107], maps: [[200, 22], [200, 196]], pooled: [[380, 53.5], [380, 227.5]],
-      labels: [[200, 14], [200, 188]], inputLabel: [20, 99],
-      readout: {x: 478, y: 44, labels: 150, col: 52}, ledger: 352, ledgerX: [83, 263, 411.5],
-      arrows: true
+  return {
+    steps, shown: 3,
+    modes: {
+      wide: {viewBox: [713, 334], font: 15, side: 112, image: [14, 113], maps: [[216, 28], [216, 198]], pools: [[418, 56], [418, 226]]},
+      narrow: {viewBox: [330, 430], font: 13.5, side: 116, image: [107, 24], maps: [[24, 170], [190, 170]], pools: [[53, 328], [219, 328]]}
     },
-    narrow: {
-      viewBox: '0 0 296 580', font: 12, cell: 4.4,
-      input: [86.4, 30], maps: [[14, 184], [158, 184]], pooled: [[45, 330], [189, 330]],
-      labels: [[14, 176], [158, 176]], inputLabel: [86.4, 22],
-      readout: {x: 14, y: 424, labels: 150, col: 70}, ledger: 568, ledgerX: [148, 148, 148],
-      arrows: false
+    lit: {'ww-channels': [4, 5], 'ww-pool': [3, 5]},
+    state: (step, f) => ({
+      found: [step > 1 ? 1 : step === 1 ? clamp01((f - 0.05) / 0.7) : 0, step > 2 ? 1 : step === 2 ? clamp01((f - 0.05) / 0.7) : 0],
+      pool: step > 3 ? 1 : step === 3 ? clamp01((f - 0.05) / 0.75) : 0,
+      read: step > 4 ? 1 : step === 4 ? span(f, 0.05, 0.35) : 0
+    }),
+    publish: s => ({pooled: s.pool === 1 ? JSON.stringify(places.map(p => pooled.map(map => at(map, p)))) : 'none'}),
+    label: s => `A bright square on a ${size} by ${size} image.` + (s.found[0] === 1 ? ' The first map is bright along its left and right sides.' : '')
+      + (s.found[1] === 1 ? ' The second map is bright along its top and bottom.' : '') + (s.pool === 1 ? ` Each map is pooled to ${half} by ${half}.` : '')
+      + (s.read === 1 ? places.map(p => ` At the ${p.name}, the pooled maps read ${pooled.map(map => at(map, p)).join(' and ')}.`).join('') : ''),
+    picture(s, m, pen, step) {
+      const wide = m.viewBox[0] > 600, side = m.side, unit = side / size, small = side / 2, block = small / half;
+      const frame = ([x, y], cls, width = side) => pen.rect(x, y, width, width, cls);
+      const cells = ([x, y], grid, step, done, mark) => {
+        const last = Math.floor(grid.length * done + 1e-9);
+        for (let r = 0; r < last; r++) {
+          // Runs of equal value become one rectangle, so a map is a few dozen marks.
+          for (let c = 0; c < grid.length;) {
+            let end = c; while (end < grid.length && grid[r][end] === grid[r][c]) end++;
+            if (grid[r][c] > 0) pen.rect(x + c * step, y + r * step, (end - c) * step, step, 'ww-on', {'fill-opacity': 0.12 + 0.88 * grid[r][c] / most});
+            c = end;
+          }
+        }
+        if (done > 0 && done < 1) pen.line(x, y + last * step, x + grid.length * step, y + last * step, 'ww-scan', {'data-mark': mark});
+      };
+      const [ix, iy] = m.image;
+      frame(m.image, 'ww-frame'); pen.rect(ix + from * unit, iy + from * unit, (to - from) * unit, (to - from) * unit, 'ww-square');
+      pen.text(ix + side / 2, iy - 9, 'image', 'm-strong');
+      m.maps.forEach((origin, i) => {
+        frame(origin, s.found[i] > 0 ? 'ww-frame' : 'ww-frame is-empty');
+        cells(origin, maps[i], unit, s.found[i], `scan-${i}`);
+        pen.text(origin[0] + side / 2, origin[1] - 9, names[i], 'm-pred m-strong', {opacity: s.found[i] > 0 ? 1 : 0.45});
+        if (wide) pen.arrow(ix + side + 12, iy + side / 2 + (i ? 14 : -14), origin[0] - 10, origin[1] + side / 2, 'ww-arrow', {opacity: s.found[i] > 0 ? 1 : 0.25});
+        const target = m.pools[i];
+        frame(target, s.pool > 0 ? 'ww-frame' : 'ww-frame is-empty', small);
+        cells(target, pooled[i], block, s.pool, `pool-${i}`);
+        if (wide) { pen.arrow(origin[0] + side + 14, origin[1] + side / 2, target[0] - 12, target[1] + small / 2, 'ww-arrow', {opacity: s.pool > 0 ? 1 : 0.25}); pen.text((origin[0] + side + target[0]) / 2, origin[1] + side / 2 - 12, 'pool', 'm-note', {size: 14, opacity: s.pool > 0 ? 1 : 0.4}); }
+      });
+      m.maps.forEach(([x, y], i) => {
+        if (s.found[i] === 1) pen.text(wide ? x + side / 2 : x + side / 2, y + side + 17, `${size} × ${size}`, 'm-note', {size: 13});
+        const [px, py] = m.pools[i];
+        if (s.pool === 1) pen.text(px + small / 2, py + small + 17, `${half} × ${half}`, 'm-note', {size: 13});
+      });
+      if (s.read > 0) {
+        const ring = ([x, y], along, down, cls) => pen.circle(x + along, y + down, 6, cls, {opacity: s.read});
+        places.forEach((p, k) => {
+          ring(m.image, p.col * unit, p.row * unit, `ww-ring is-${k}`);
+          m.pools.forEach(origin => ring(origin, (Math.floor(p.col / pool) + 0.5) * block, (Math.floor(p.row / pool) + 0.5) * block, `ww-ring is-${k}`));
+        });
+        if (wide) {
+          places.forEach((p, k) => {
+            const x = 560 + k * 84;
+            pen.text(x, 44, p.name, `m-strong ww-text-${k}`, {opacity: s.read, size: 16});
+            pooled.forEach((map, i) => { const v = at(map, p); pen.text(x, m.pools[i][1] + small / 2 + 10, String(v), v ? `m-strong ww-text-${k}` : 'm-note', {size: 28, opacity: s.read, value: `${p.name}-${i}`}); });
+          });
+        } else {
+          places.forEach((p, k) => {
+            pen.text(ix + (k ? side / 2 : -10), iy + (k ? from * unit - 12 : side / 2 + 5), k ? '' : p.name, `m-strong ww-text-${k}`, {anchor: k ? 'middle' : 'end', opacity: s.read});
+            if (k) pen.text(ix + side + 10, iy + from * unit + 5, p.name, `m-strong ww-text-${k}`, {anchor: 'start', opacity: s.read});
+            pooled.forEach((map, i) => { const v = at(map, p); pen.text(m.pools[i][0] + small / 2 + (k ? 32 : -32), m.pools[i][1] + small + 38, `${p.name} ${v}`, v ? `m-strong ww-text-${k}` : 'm-note', {size: 15, opacity: s.read, value: `${p.name}-${i}`}); });
+          });
+        }
+      }
     }
   };
-
-  let lastTime = 0, reduced = false, previousKey = '', captionKey = '', mode = 'wide';
-  function measure() {
-    mode = (figure.getBoundingClientRect().width || 600) < 600 ? 'narrow' : 'wide';
-  }
-
-  // A map is drawn as one outlined frame and one path per intensity level, so a 28 x 28
-  // map costs a handful of elements rather than 784. `upto` hides cells a sweep has not
-  // written yet, counted in reading order.
-  function mapMarkup(values, x0, y0, cell, cls, upto, mark, top = TOP) {
-    const n = values.length, levels = new Map();
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-      if (r * n + c >= upto) continue;
-      const v = values[r][c];
-      if (v <= 0) continue;
-      const d = `M${num(x0 + c * cell)} ${num(y0 + r * cell)}h${num(cell)}v${num(cell)}h${num(-cell)}z`;
-      levels.set(v, (levels.get(v) || '') + d);
-    }
-    const parts = [`<rect class="ww-map" data-mark="${mark}" x="${num(x0)}" y="${num(y0)}" width="${num(n * cell)}" height="${num(n * cell)}"></rect>`];
-    for (const [v, d] of [...levels].sort((a, b) => a[0] - b[0])) {
-      parts.push(`<path class="${cls}" fill-opacity="${num(0.25 + 0.75 * v / top)}" d="${d}"></path>`);
-    }
-    return parts.join('');
-  }
-
-  function draw(state) {
-    // A pooled map is drawn at the same cell size, so it is visibly half as wide; the
-    // pooling window on the full map covers POOL x POOL of its cells.
-    const g = MODES[mode], s = g.cell, ps = s, pw = s * POOL;
-    const {convAt, poolAt, spot, pooledSpots, reveal, withheld, ledger} = state;
-    const parts = [];
-    const text = (x, y, content, cls, anchor = 'middle', extra = '', size = g.font) =>
-      parts.push(`<text x="${num(x)}" y="${num(y)}" class="${cls}" font-size="${size}" text-anchor="${anchor}"${extra}>${content}</text>`);
-
-    // The input, one channel.
-    const inputRows = Array.from({length: N}, (_, r) => Array.from({length: N}, (_, c) => input(r, c)));
-    parts.push(mapMarkup(inputRows, g.input[0], g.input[1], s * (mode === 'narrow' ? 0.82 : 1), 'ww-input', N * N, 'input', 1));
-    text(g.inputLabel[0], g.inputLabel[1], 'input, 1 channel', 'ww-scenery', 'start', '', g.font - 1);
-    const inputCell = s * (mode === 'narrow' ? 0.82 : 1);
-
-    // The two reports and their pooled versions.
-    MAPS.forEach((map, o) => {
-      const [x, y] = g.maps[o];
-      parts.push(mapMarkup(map, x, y, s, 'ww-report', convAt, `map-${NAMES[o]}`));
-      text(g.labels[o][0], g.labels[o][1], `${NAMES[o]} detector`, 'ww-ink', 'start', '', g.font - 1);
-      const [px, py] = g.pooled[o];
-      if (poolAt > 0) parts.push(mapMarkup(POOLED[o], px, py, ps, 'ww-report', poolAt, `pooled-${NAMES[o]}`));
-      else parts.push(`<rect class="ww-map ww-pending" data-mark="pooled-${NAMES[o]}" x="${num(px)}" y="${num(py)}" width="${num(M * ps)}" height="${num(M * ps)}"></rect>`);
-      if (g.arrows) {
-        const ay = y + N * s / 2;
-        parts.push(`<path class="ww-arrow" d="M${num(x + N * s + 12)} ${num(ay)}H${num(px - 10)}M${num(px - 16)} ${num(ay - 4)}L${num(px - 10)} ${num(ay)}L${num(px - 16)} ${num(ay + 4)}"></path>`);
-        text((x + N * s + px) / 2, ay - 8, 'max pool', 'ww-scenery', 'middle', '', g.font - 2);
-        const ix = g.input[0] + N * s + 8, iy = g.input[1] + N * s / 2;
-        parts.push(`<path class="ww-arrow" d="M${num(ix)} ${num(iy)}L${num(x - 10)} ${num(ay)}"></path>`);
-      }
-    });
-
-    // The windows that make the maps: one conv window on the input, its output cell lit in
-    // both maps at once; one pooling window per map, in step.
-    if (convAt > 0 && convAt < N * N) {
-      const r = Math.floor(convAt / N), c = convAt % N;
-      parts.push(`<rect class="ww-window" data-mark="conv-window" x="${num(g.input[0] + (c - 1) * inputCell)}" y="${num(g.input[1] + (r - 1) * inputCell)}" width="${num(3 * inputCell)}" height="${num(3 * inputCell)}"></rect>`);
-      MAPS.forEach((_, o) => parts.push(`<rect class="ww-window" x="${num(g.maps[o][0] + c * s)}" y="${num(g.maps[o][1] + r * s)}" width="${num(s)}" height="${num(s)}"></rect>`));
-    }
-    if (poolAt > 0 && poolAt < M * M) {
-      const i = Math.floor(poolAt / M), j = poolAt % M;
-      MAPS.forEach((_, o) => {
-        parts.push(`<rect class="ww-window" data-mark="pool-window-${o}" x="${num(g.maps[o][0] + j * pw)}" y="${num(g.maps[o][1] + i * pw)}" width="${num(pw)}" height="${num(pw)}"></rect>`);
-      });
-    }
-
-    // The probe: one spot, read through the depth of the stack.
-    const ring = (x, y, size, markName) => parts.push(`<rect class="ww-probe" data-mark="${markName}" x="${num(x - 3)}" y="${num(y - 3)}" width="${num(size + 6)}" height="${num(size + 6)}" rx="3"></rect>`);
-    const R = g.readout;
-    if (spot) {
-      ring(g.input[0] + spot.c * inputCell, g.input[1] + spot.r * inputCell, inputCell, 'probe-input');
-      MAPS.forEach((_, o) => ring(g.maps[o][0] + spot.c * s, g.maps[o][1] + spot.r * s, s, `probe-${o}`));
-      text(R.x, R.y, `one spot, ${spot.name}`, 'ww-scenery', 'start');
-      MAPS.forEach((map, o) => {
-        const y = R.y + 26 + 26 * o;
-        text(R.x, y, NAMES[o], 'ww-ink', 'start', '', g.font - 1);
-        text(R.x + 96, y, fmt(map[spot.r][spot.c]), 'ww-prediction-text ww-number', 'start', ` data-value="spot-${o}"`);
-      });
-    }
-    if (pooledSpots) {
-      // The pooled readout is laid out as the stack reads it: one row per channel, one
-      // column per probed block, and, once revealed, the row pooling across maps would give.
-      const cols = [R.x + R.labels, R.x + R.labels + R.col];
-      text(R.x, R.y, 'pooled blocks', 'ww-scenery', 'start');
-      pooledSpots.forEach((b, k) => {
-        MAPS.forEach((_, o) => ring(g.pooled[o][0] + b.j * ps, g.pooled[o][1] + b.i * ps, ps, `pooled-probe-${k}-${o}`));
-        text(cols[k], R.y, b.name, 'ww-scenery', 'middle');
-        MAPS.forEach((_, o) => {
-          text(cols[k], R.y + 26 + 24 * o, withheld ? '\u00b7' : fmt(POOLED[o][b.i][b.j]), 'ww-prediction-text ww-number', 'middle', ` data-value="pooled-${b.name}-${o}"`);
-        });
-        if (reveal > 0) {
-          const across = Math.max(POOLED[0][b.i][b.j], POOLED[1][b.i][b.j]);
-          const opacity = reveal < 1 ? ` opacity="${num(reveal)}"` : '';
-          text(cols[k], R.y + 86, fmt(across), 'ww-scenery ww-ghost ww-number', 'middle', ` data-value="across-${b.name}"${opacity}`);
-        }
-      });
-      MAPS.forEach((_, o) => text(R.x, R.y + 26 + 24 * o, NAMES[o], 'ww-ink', 'start', '', g.font - 1));
-      if (reveal > 0) {
-        const opacity = reveal < 1 ? ` opacity="${num(reveal)}"` : '';
-        text(R.x, R.y + 86, 'if pooled across maps', 'ww-scenery', 'start', opacity, g.font - 2);
-      }
-    }
-
-    // The shape ledger: which axis each operation changed.
-    if (ledger > 0) {
-      const opacity = ledger < 1 ? ` opacity="${num(ledger)}"` : '';
-      const shapes = [`1 × ${N} × ${N}`, `2 × ${N} × ${N}`, `2 × ${M} × ${M}`];
-      if (g.arrows) {
-        shapes.forEach((shape, k) => text(g.ledgerX[k], g.ledger, shape, 'ww-ink ww-number', 'middle', ` data-value="shape-${k}"${opacity}`));
-        text((g.ledgerX[0] + g.ledgerX[1]) / 2, g.ledger - 16, 'conv: depth 1 → 2', 'ww-scenery', 'middle', opacity, g.font - 2);
-        text((g.ledgerX[1] + g.ledgerX[2]) / 2 + 8, g.ledger - 16, 'pool: space ½', 'ww-scenery', 'middle', opacity, g.font - 2);
-      } else {
-        text(g.ledgerX[0], g.ledger, shapes.join('  →  '), 'ww-ink ww-number', 'middle', ` data-value="shapes"${opacity}`, g.font - 1);
-      }
-    }
-    return parts.join('');
-  }
-
-  function render(time, reducedMotion) {
-    lastTime = time; reduced = reducedMotion;
-    const clamped = Math.max(0, Math.min(duration, time));
-    const stage = stageAt(clamped);
-    const end = beats[stage + 1] === undefined ? duration : beats[stage + 1];
-    const held = reducedMotion ? end - 1e-6 : clamped;
-    const span = end - beats[stage];
-    const f = span > 0 ? clamp01((held - beats[stage]) / span) : 1;
-    const sweep = clamp01(f / 0.7);
-
-    const convAt = stage === 0 ? 0 : stage === 1 ? Math.floor(sweep * N * N) : N * N;
-    const poolAt = stage < 3 ? 0 : stage === 3 ? Math.floor(sweep * M * M) : M * M;
-    // Beat 2's probe visits the side, the top and the corner, a third of the beat each.
-    let spot = null;
-    if (stage === 2) {
-      const k = Math.min(2, Math.floor(f * 3));
-      spot = {...probe(k), name: ['on the side', 'on the top', 'at the corner'][k]};
-    }
-    const pooledSpots = stage >= 4 ? [0, 1].map(k => ({i: Math.floor(probe(k).r / POOL), j: Math.floor(probe(k).c / POOL), name: ['side', 'top'][k]})) : null;
-    const withheld = stage === 4;
-    const reveal = stage === 5 ? ease(clamp01((f - 0.3) / 0.4)) : stage > 5 ? 1 : 0;
-    const ledger = stage === 6 ? ease(clamp01(f / 0.3)) : stage > 6 ? 1 : 0;
-
-    root.dataset.stage = String(stage);
-    root.dataset.written = String(convAt);
-    root.dataset.pooled = String(poolAt);
-    root.dataset.spot = spot ? `${spot.r} ${spot.c}` : '';
-
-    const stateKey = [stage, mode, convAt, poolAt, spot ? spot.name : 'x', withheld, reveal.toFixed(3), ledger.toFixed(3)].join('/');
-    if (stateKey !== previousKey) {
-      previousKey = stateKey;
-      svg.setAttribute('viewBox', MODES[mode].viewBox);
-      drawing.innerHTML = draw({convAt, poolAt, spot, pooledSpots, reveal, withheld, ledger});
-      formula.classList.toggle('ww-channels-lit', stage === 1 || stage === 2);
-      formula.classList.toggle('ww-pool-lit', stage >= 3 && stage <= 5);
-    }
-
-    const sentence = CAPTIONS[stage];
-    if (captionKey !== sentence) { captionKey = sentence; caption.textContent = sentence; }
-    return `${STAGES[stage]}.`;
-  }
-
-  function typeset() {
-    const done = () => { root.dataset.typeset = root.querySelector('mjx-container') ? 'mathjax' : 'none'; };
-    const mathjax = window.MathJax;
-    if (mathjax && typeof mathjax.typesetPromise === 'function' && !root.querySelector('mjx-container')) {
-      mathjax.typesetPromise([root]).then(done, done);
-    } else done();
-  }
-
-  measure();
-  window.BookPlayback(root, render, () => { measure(); previousKey = ''; render(lastTime, reduced); });
-  typeset();
-})();
+});
