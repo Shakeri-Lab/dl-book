@@ -1,5 +1,25 @@
 # The shortcut adds a lane; it does not guarantee a gradient: `identity-lane-excerpt`
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* A gradient of 1 comes back to a residual block. How much of it reaches x?
+2. *Shortcut.* The shortcut carries it back unchanged: 1.
+3. *Learned path.* The learned path multiplies it by its slope, 0.5. Together, 1.5 arrives.
+4. *Slope 0.* With a slope of 0 the learned path sends nothing. The full 1 still arrives.
+5. *Slope −0.9.* With a slope of −0.9 it cancels most of the shortcut. Only 0.1 arrives.
+6. *Takeaway.* The shortcut always offers a way back, but the learned path can still cancel it.
+
+Runs 37 seconds. The reader may set one value: "Try your own slope". Computed here: A gradient of 1 and the slopes 0.5, 0 and -0.9 are made up. What arrives, 1.5, 1 and 0.1, is computed. The reader's slope runs from -1 to 1.
+Tests: `scripts/test_identity_lane_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 **Author-approved, September 29, 2026.** After reviewing the build, the author kept its one open choice as built ("defaults") and asked to "commit and push".
 
 An optional, HTML-only mechanism excerpt for Chapter 10 (`chapters/part2/09-modern-cnns-transfer.qmd`;

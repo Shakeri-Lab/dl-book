@@ -1,3 +1,24 @@
+# Rolling post-v1.4: animations that can be followed at first sight
+
+- **All 53 animations are redrawn.** Each is one picture in five to eight named steps. The first step asks a
+  question, each following one changes one thing, and the last states the takeaway. A step has one sentence of at
+  most sixteen words and rests until it can be read.
+- **Controls.** `Back` and `Next` move by step, the scrubber marks the steps, and playback starts at normal speed.
+  Reduced motion shows each finished step.
+- **On the pictures.** Labels of at least 13 px (about 12 px on phones), two or three significant digits, plain names,
+  one formula. Every scene has its own phone layout. Exact values are in the transcripts.
+- **Sliders.** Sixteen scenes let the reader set one value.
+- **One way to build a scene.** `window.BookScene` in `interactives/shared/playback.js` replaces the drawing code that
+  each scene used to carry. Chapter 7's convolution scene uses the shared player too, so
+  `filters/convolution-excerpt.lua` and `interactives/convolution/loader.js` are no longer used. Its example is now a
+  five-by-six image with one vertical edge.
+- **Tests.** `scripts/html-tests/scene-suite.cjs` holds the checks every scene shares. Each scene's own suite recomputes
+  its numbers, and its check question, in a different way from the player. Kernel weighting and BERT's ledger have their
+  own test files.
+- **Records.** Every record in `docs/` opens with the steps that ship. `docs/animation-authoring.md`,
+  `interactives/_template` and the manifest's list of computed values are rewritten to match.
+- **Unchanged.** Chapter text, figures, code and recorded output.
+
 # Rolling post-v1.4: code to run, animations to watch
 
 - **Notebooks draw the figures.** `scripts/export_notebooks.py` now exports the 93 `echo: false` cells that draw

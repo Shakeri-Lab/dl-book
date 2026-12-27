@@ -1,5 +1,24 @@
 # Counting the window's stops: `out-size-excerpt`
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* A window of 3 cells slides along 8 cells. How many outputs does it write?
+2. *Slide.* It fits in 6 places and writes one output at each: 6 outputs.
+3. *Padding.* Add a zero at each end. It fits in 8 places, so the size stays 8.
+4. *Stride.* Move 2 cells at a time instead of 1. Only 4 places are left.
+5. *Takeaway.* Padding adds places for the window. A stride of 2 cuts them in half.
+
+Runs 32 seconds. Computed here: The stops of the window are counted for the chapter's three settings, which gives its printed 6, 8 and 4.
+Tests: `scripts/test_out_size_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 An optional, HTML-only mechanism excerpt for Chapter 8's "Padding and stride: the
 bookkeeping with a payoff", placed after the paragraph that reads @eq-outsize aloud ("the
 numerator is the padded length minus the window ... $+1$ counts the starting position")

@@ -1,5 +1,26 @@
 # Scale granularity: one loud row can erase a quiet one
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* One row reaches 10, another only 0.01. Can one 8-bit grid serve both?
+2. *Shared grid.* Stretch the 8-bit grid to reach 10. Its points now sit 0.079 apart.
+3. *Zoom.* Zoom in a thousand times, onto the quiet row. One grid point is left in view.
+4. *Erased.* Every quiet weight rounds to that one point, zero. The row is erased.
+5. *Own scale.* Now give the quiet row its own scale, reaching only 0.01.
+6. *Kept.* Each weight has a grid point close by, so the row survives.
+7. *Takeaway.* One scale per row keeps the quiet rows, and adds only 1.5% to the storage.
+
+Runs 39 seconds. Computed here: The grid spacings 10/127 and 0.01/127, the sampled weights of the quiet row and the extra storage of 1.5% are computed from the chapter's row ranges and table size. The quiet row is shown a thousand times enlarged.
+Tests: `scripts/test_scale_granularity_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 September 13, 2026. **Author-approved for publication.**
 The author reviewed the final local scene and requested “push and do the next.”
 Publish this scene separately from the next Chapter 14 LayerNorm-axis preview.

@@ -1,5 +1,25 @@
 # Attention bill: source and acceptance receipt
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* Cut an image into patches half as wide. How many more scores does attention need?
+2. *Tokens.* Patches of 32 pixels cut this image into 49 tokens.
+3. *Scores.* Each token is scored against each token: 49 × 49 = 2,401 scores.
+4. *Smaller patches.* Patches of 16 pixels give 196 tokens, four times as many.
+5. *New grid.* Both sides of the grid grow fourfold, so it holds sixteen old grids.
+6. *Takeaway.* Half the patch width: four times the tokens, sixteen times the scores.
+
+Runs 36 seconds. Computed here: The token counts 49 and 196 and the score counts 2,401 and 38,416 are recomputed from the image and patch sizes. The landscape only stands in for an image, and sixteen equal tiles compare the two grids.
+Tests: `scripts/test_attention_bill_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 **Approved for publication, September 11, 2026.** The author approved score field
 for publication (`ec2e0f6`), requested this scene separately, then approved its
 linked-patch revision with “push. Do next.” It follows Chapter 16's computational-price paragraph,

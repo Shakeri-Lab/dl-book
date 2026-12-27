@@ -1,5 +1,26 @@
 **Author-approved for publication, September 29, 2026.** The author reviewed the local build of the rendered chapter and asked for it to be committed and pushed as built. The flags below stay open; "Notes for a future edit" says where each would be changed.
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* The most common pair merges first. Will w+e (8) merge before l+o (7)?
+2. *Merge 1.* e+s appears 9 times, the most of all, so it becomes one piece.
+3. *Recount.* Count again. In “newest”, e now belongs to es: w+e drops from 8 to 2.
+4. *Merges 2 and 3.* The next two merges, also at 9, build the ending est</w>.
+5. *Merge 4.* Count again. l+o leads with 7, so it merges. w+e is still at 2.
+6. *Merge 5.* One more merge joins lo and w. Now “low” is a single piece.
+7. *Takeaway.* Every merge changes the counts, so the loop counts again before each one.
+
+Runs 40 seconds. Computed here: The chapter's loop is run on its four words. The counts of w+e, 8 and then 2, of l+o, 7, and the five merges are computed, with ties resolved as in the chapter.
+Tests: `scripts/test_pair_recount_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 # Every round counts the pairs again: `pair-recount-excerpt`
 
 An optional, HTML-only mechanism excerpt for Chapter 15 by file prefix

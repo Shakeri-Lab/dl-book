@@ -1,5 +1,25 @@
 # Hinge lift: the cut never bends, the space does
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* XOR: squares are 1, rings are 0. Can one straight line separate them?
+2. *Best line.* No. The best line still leaves one corner on the wrong side.
+3. *Line up.* A neuron reads one number, x₁ + 0.65x₂. Line the corners up by it.
+4. *Fold.* ReLU is zero up to a hinge, then climbs. The corners rise with it.
+5. *Cut.* Now one straight cut has both rings above it and both squares below.
+6. *Takeaway.* The cut stays straight. The hidden unit folds the space until a straight cut works.
+
+Runs 35 seconds. Computed here: The best single line, w = (1, 1) with threshold 0.5, is one of many that reach three of four corners. The numbers on the neuron's axis (0, 0.65, 1, 1.65), the lifted heights max(0, u - 0.25) and the straight cut below the squares are computed from the declared weights and bias.
+Tests: `scripts/test_hinge_lift_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 **Built, not yet author-approved.** The scene is registered in `interactives/manifest.json`
 and inserted immediately after `cell-fig-neuron-hinge` in Chapter 3, outside Plan → Code:
 `03-nonlinearity-mlp.html#hinge-lift-excerpt`. Implementation:

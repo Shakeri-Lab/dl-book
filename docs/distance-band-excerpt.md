@@ -1,5 +1,24 @@
 # Distance concentration — `distance-band-excerpt`
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* 300 random points in a cube. How near is the nearest compared with the farthest?
+2. *10 dimensions.* In 10 dimensions the nearest point is only a third as far as the farthest.
+3. *100 dimensions.* In 100 dimensions it is already 0.72 of the farthest distance.
+4. *784 dimensions.* In 784 dimensions, the pixels of a small image, it is 0.89.
+5. *Takeaway.* In high dimensions all points are almost equally far away. “Nearest” says little.
+
+Runs 31 seconds. Computed here: The bars are computed, not sampled: the relative spread of the distance between random points in a cube tends to the square root of 0.35/d, and the ends lie 2.7131 spreads from the middle, the expected extreme of 300 values. The ratios are 0.33, 0.72, 0.89 and 0.96; the chapter measures 0.89 at 784. The opening square is an illustration in two dimensions.
+Tests: `scripts/test_distance_band_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 An optional, HTML-only mechanism excerpt for Chapter 6, inserted after the
 `cell-fig-curse` cell — that is, immediately under the measured curve it explains, and
 before the section that names the cure. The PDF is untouched:

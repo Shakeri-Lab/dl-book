@@ -1,5 +1,25 @@
 # Step length: source and acceptance receipt
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* Three learning rates, one bowl, one start. Is the largest rate the fastest?
+2. *Small.* At 0.005, eight steps barely move the ball.
+3. *Middle.* At 0.12, the same eight steps bring it to the bottom.
+4. *Large.* At 1.1, every step jumps across the bottom and lands higher.
+5. *Limit.* At 1, the limit for this bowl, it bounces between the same two heights.
+6. *Takeaway.* Too small is slow. Too large never arrives.
+
+Runs 36 seconds. The reader may set one value: "Try your own rate η". Computed here: The bowl (w - 2.5) squared, with curvature 2, is declared; its limit for the learning rate, 2 over the curvature, is 1. Eight steps from the chapter's start -0.5 at the chapter's rates 0.005, 0.12 and 1.1 and at the limit give the losses 7.66, 0.11, 166 and 9. The reader's rate runs from 0 to 1.25.
+Tests: `scripts/test_step_length_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 **Built, not published.** Chapter 4's mechanism excerpt for §"The learning rate",
 adapted from the `LearningRate` scene of the DS 6050 Chapter 4 film. The insertion
 point is `before-heading` → `The batch size` in

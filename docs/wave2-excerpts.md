@@ -1,5 +1,61 @@
 # Wave 2 mechanism excerpts — implementation receipt
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+### `pooling-bins-excerpt`
+
+1. *Predict.* Max pooling keeps the largest value of each block. Does it notice a small shift?
+2. *Pool.* Each block passes on its largest value: 9, 0, 0 and 3.
+3. *Shift right.* Move both values one cell right. They stay in their blocks, so nothing changes.
+4. *Shift down.* Move them one cell down instead. The 9 enters another block, and the output changes.
+5. *Takeaway.* Pooling hides a small shift only while the value stays inside its block.
+
+Runs 32 seconds. Computed here: The shift by one cell down is added here. Its pooled output 0, 0, 9, 3 is computed with the chapter's rule.
+Tests: `scripts/test_pooling_bins_excerpt.cjs`.
+
+### `hinge-bump-excerpt`
+
+1. *Predict.* Each of these three ramps only rises. Can they add up to a bump?
+2. *Add.* Added as they are, the sum only gets steeper at every bend.
+3. *Turn.* Give the middle ramp a negative factor. At −1 the sum levels off.
+4. *Land.* At a factor of −2 it lands on zero, and the third ramp keeps it there.
+5. *Takeaway.* A weighted sum of simple ramps makes a bump wherever you place the bends.
+
+Runs 32 seconds. The reader may set one value: "Try your own factor c". Computed here: The factor of the middle ramp is left free and moves from 1 to the chapter's -2. The slopes after each bend, 1, 1 + c and 2 + c, are computed. The reader's factor runs from -3 to 1.
+Tests: `scripts/test_hinge_bump_excerpt.cjs`.
+
+### `quantization-grid-excerpt`
+
+1. *Predict.* Eight weights, but 3 bits allow only 7 values. What happens to the weights?
+2. *Round.* Each weight moves to the nearest allowed value.
+3. *Collide.* Two pairs landed on the same value. They can no longer be told apart.
+4. *More bits.* With 8 bits there are 255 values, and the weights hardly move.
+5. *Cost.* The price is memory: 1 GB for a billion weights instead of 0.375 GB.
+6. *Takeaway.* Fewer bits save memory, but the weights lose precision.
+
+Runs 36 seconds. The reader may set one value: "Try your own bits b". Computed here: The rounded weights, the largest error 0.127, the two shared values and the 8-bit grid of 255 values are computed with the chapter's rule. The memory bar is the chapter's Nb/8 for one billion weights. The reader's bits run from 2 to 8.
+Tests: `scripts/test_quantization_grid_excerpt.cjs`.
+
+### `lstm-valves-excerpt`
+
+1. *Predict.* An LSTM carries a memory. If its output gate closes, is the memory lost?
+2. *Forget.* The forget gate is half open. It keeps half of the old memory: 0.5.
+3. *Add.* The input gate opens and adds the new value 0.5. The memory is 1.0.
+4. *Show.* The output gate is half open. It shows part of the memory: 0.38.
+5. *Close.* Now the output gate closes. The output is 0, and the memory still holds 1.0.
+6. *Takeaway.* Three gates decide what the memory forgets, what it adds and what it shows.
+
+Runs 39 seconds. Computed here: The gate openings 1, 0.5 and 0, the old memory 1.0 and the new value 0.5 are round examples; the chapter prints none. The memory 1.0 and the output 0.38, half of tanh(1), are computed.
+Tests: `scripts/test_lstm_valves_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 ## Print-language synchronization, 2026-10-31
 
 The quantization-grid panel now names the maximum signed code `q_max`, matching `q_{\max}` in the current chapter. The formula, transcript, scope text, and accessible labels use that notation. Internal `Q` variables and CSS/data hooks remain stable; all grids, rounding, numbers, and controls are unchanged. Earlier entries below retain the notation used during those dated reviews.

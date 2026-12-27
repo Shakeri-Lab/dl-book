@@ -191,7 +191,7 @@ class SupportAssetParser(HTMLParser):
             self.assets.append(("script", src))
             if "mathjax" in src.lower():
                 self.mathjax_urls.append(src)
-        elif tag == "details" and ({"conv-excerpt", "mechanism-excerpt"} & set(classes)):
+        elif tag == "details" and "mechanism-excerpt" in classes:
             if player := values.get("data-player"):
                 self.assets.append(("deferred player", player))
             if playback := values.get("data-playback"):

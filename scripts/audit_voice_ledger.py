@@ -238,7 +238,7 @@ SKIP_CLASSES = {
 OUTPUT_CLASSES = {
     "cell-output", "cell-output-stdout", "cell-output-stderr", "cell-output-error",
 }
-REPLAY_CLASSES = {"mechanism-excerpt", "conv-excerpt"}
+REPLAY_CLASSES = {"mechanism-excerpt"}
 TEXT_BLOCK_TAGS = {
     "p", "li", "dt", "dd", "h1", "h2", "h3", "h4", "h5", "h6", "figcaption",
     "caption", "td", "th", "summary",

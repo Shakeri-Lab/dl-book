@@ -1,5 +1,41 @@
 # Kernel weighting and BERT masking — implementation receipt
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+### `kernel-weighting-excerpt`
+
+1. *Predict.* The query sits at 3.5. Which observation should count most?
+2. *Closeness.* Put a bell over the query. The closer a key, the taller its bar.
+3. *Weights.* Each bar’s share of the total is its weight.
+4. *Average.* Average the three values with those weights: that is the prediction.
+5. *Slide left.* Slide the query. The bell moves with it, and so do the weights.
+6. *Slide right.* Each key takes over as the query passes it.
+7. *Takeaway.* The nearest observations carry the prediction, and it never leaves their range.
+
+Runs 38 seconds. Computed here: The query moves from 3.5 to 1, to 5 and back, with keys, values and bandwidth fixed. Every bell height, weight and prediction on the way is computed.
+Tests: `scripts/test_kernel_weighting_excerpt.cjs`.
+
+### `bert-ledger-excerpt`
+
+1. *Predict.* “today” will stay exactly as it is. Can its prediction still be graded?
+2. *Choose.* Choose four positions, and keep a copy of their words as the answer key.
+3. *Change.* Now change the input: hide two, swap one, and leave “today” alone.
+4. *Read.* BERT reads the changed sentence and predicts a word at each position.
+5. *Grade.* Only the four chosen predictions are compared with the answer key.
+6. *Compare.* “today” counts because it was chosen. “bank” at position 3 was not.
+7. *Takeaway.* Being chosen decides what is graded. Being changed does not.
+
+Runs 38 seconds. Computed here: The changed sentence and the saved answers are computed from the declared rows of chosen, hidden and swapped positions. The swapped-in word is an example. No prediction or loss value is invented.
+Tests: `scripts/test_bert_ledger_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 Implemented September 9, 2026, against clean `main`
 `304f3d4a73dd916f5a50fc2ca5cde66e2dbea656`. **Both are author-approved for
 publication**, including the BERT revision after local feedback. Confirm the

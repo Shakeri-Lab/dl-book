@@ -2,6 +2,16 @@
 
 Author-approved September 9, 2026. These are optional HTML explanations of existing
 book examples, not videos, new experiments, or a replacement for the static book.
+
+**Redraw, December 27, 2026:** the author asked for a review of all 53 scenes because some were
+"hard to comprehend quickly". Watched as a student would, most asked for too much at once: moving
+parts in several places, four to six decimals, 11 px labels, two or three formulas, and captions
+that ran past before they could be read. All 53 are now built the same way: one picture, five to
+eight named steps, one short sentence per step, and a pause at the end of each step. The rules are
+in "Visual grammar" below, and each record in `docs/` opens with the steps that ship. Paragraphs
+elsewhere in this file that describe an earlier picture explain why the idea was chosen, not what
+is on the page now.
+
 **Chapters 1 to 4 replays — September 19, 2026:** nine further scenes from the author's film
 picks, each scoped against the manuscript before it was built. Two rules were reaffirmed by
 dropping picks: a table is not a mechanism however it animates, and a scene whose evidence is
@@ -191,6 +201,9 @@ not an acceptance probability. Record the future harvest and primary sources in
 the scene receipt and arc ledger, not in an extra dashboard or premature lecture.
 
 ## The first ten committed examples
+
+This section records the first designs. Every scene has been redrawn since (December 27, 2026, above);
+the teaching boundaries still hold.
 
 | Location | What the reader follows | Teaching boundary |
 |---|---|---|
@@ -481,7 +494,7 @@ Fixture, source hashes, timing, and checks:
 ## Reusable design rules
 
 1. **One question, one mechanism.** Begin with a prediction; reveal its answer
-   through a visible operation. Aim for about forty content seconds, not a slide
+   through a visible operation. Aim for about thirty to forty content seconds, not a slide
    deck condensed onto a web page. Timing is presentation, never performance data.
    No extra parameter knobs — with one amendment, requested by the author on
    September 10, 2026 for the gate product: **A scene may carry ONE parameter control
@@ -510,11 +523,11 @@ Fixture, source hashes, timing, and checks:
    panel uses the MathJax the page already loads for the chapter's own equations, so
    it is not a new payload (see the visual grammar's recipe).
 4. **Closed and paused initially.** Direct anchors open the relevant disclosure
-   without autoplay. Keep one on-pane bar: Play/Pause (Replay at the end), scrubber,
-   time, speed, and fullscreen. Default to 1.5x; retain keyboard navigation without
-   taking native controls' keys. When the pane declares `data-beats`, the arrow keys
-   seek between those scene boundaries rather than by a fixed step, so inspection
-   lands where the mechanism changes; without them the fixed step stands. Pause on
+   without autoplay. Keep one on-pane bar: Play/Pause (Replay at the end), Back, Next, a
+   scrubber with a mark per step, speed, and fullscreen. Default to 1x. Next plays one step
+   and stops; Back replays the step before it. During Play the picture rests at the end of
+   every step for as long as its sentence takes to read. With the pane focused, the arrow
+   keys do the same as Back and Next, without taking native controls' keys. Pause on
    close, tab hiding, page exit, or Escape.
 5. **Derive frames from time.** Scrubbing to a time must reconstruct the same values,
    focus, and geometry, regardless of playback history. Preserve fractional time
@@ -549,9 +562,13 @@ math — and it is what `interactives/_template` encodes and the harness's
 `registerGrammarTests()` checks.
 
 1. **One picture.** The pane is a single inline SVG, not a grid of cards. No tab or stage
-   strip, no side tables, no readout chips. A number that must be shown sits on the
-   picture, next to the mark it measures, in that mark's colour.
-2. **One object the eye tracks**, continuously, through the whole forty seconds: a nudge
+   strip and no readout chips. A number that must be shown sits on the picture, next to the
+   mark it measures, in that mark's colour. When a scene tries several cases, a short list
+   beside the picture may keep the result of each one, filled in as the steps go by.
+   **Five to eight named steps.** The first step asks a question the reader can guess at
+   ("Predict"); each following step changes one thing; the last one states the takeaway in
+   one sentence and shows it.
+2. **One object the eye tracks**, through every step: a nudge
    travelling down a chain, a group of bars translating together, a packet shrinking
    through gates. Everything else is scenery that stays put. If two things move at once
    they must be the same thing seen twice.
@@ -604,32 +621,26 @@ math — and it is what `interactives/_template` encodes and the harness's
    `class="mechanism-accent"`, which hands that one glyph to the serif face and leaves the
    prose around it in the body face. Precomposed letters — U+0177 `ŷ`, U+0175 `ŵ` — are
    single glyphs the sans face draws correctly and are left as they are.
-6. **Text budget.** On the picture: labels only (`w`, `x`, `y`, `z`, `a`, `L`, a unit, a
-   value). One typeset formula line under the picture. One caption line of at most twenty
-   words saying what is happening now. The question above the pane, the boundary
-   below it, and the transcript are prose, not the picture — but prose is budgeted too.
-   The boundary shows **one** sentence (about thirty words at most): the single most
-   important thing the scene does not claim. Every further qualifier — drawing devices,
-   computed variants, colour decisions, what a later section measures — sits in a closed
-   `details.mechanism-scope` disclosure, "Scope and caveats", beside the transcript. The
-   September 17 review measured 70–360 words of always-visible caveats under forty-second
-   pictures; on a phone the caveats were longer than the animation. Nothing was deleted:
-   the wrapper keeps the `mechanism-boundary` class, so suites that read its text still
-   bind every sentence.
+6. **Text budget.** On the picture, plain words: "old memory", "batch average", "error". A
+   symbol appears there only when the sentence or the formula uses it. Numbers carry two or
+   three significant digits; the exact values of the chapter go into the transcript. One
+   typeset formula, shown from the step that needs it, with the part at work highlighted.
+   One sentence per step, at most sixteen words, above the picture. No label is smaller than
+   13 px on a desktop page or about 12 px on a phone, and none may overlap another.
+   The question above the pane, the boundary below it, and the transcript are prose, not the
+   picture, and prose is budgeted too. The boundary shows one sentence; further qualifiers sit
+   in the closed `details.mechanism-scope` disclosure, "Scope and caveats".
    **Close with a transfer check.** Every panel ends with one closed
    `details.mechanism-check`: "Check yourself." plus a question that applies the
    mechanism to a case the picture did not show, its answer hidden until asked for.
-   The answer's numbers follow from the declared fixture and are recomputed by
-   `scripts/test_excerpt_checks.cjs`. A question the reader can answer by reading the
+   The answer's numbers follow from the declared fixture and are recomputed by the scene's
+   own suite or by `scripts/test_excerpt_checks.cjs`. A question the reader can answer by reading the
    final frame, or by dragging the scene's own control, is recall, not transfer.
-7. **Stillness when the reader should read.** A reveal holds for at least two seconds.
-   Nothing flashes. **A prediction is never spoiled:** from the moment a caption asks the
-   reader to predict until the scene's own reveal — which follows at least two still
-   seconds — the answer is absent from the drawing, the svg `aria-label` and the scrubber's
-   value text, including a glide that has already started toward it. Test this from the
-   DOM at fine time steps, not by re-implementing the player's timing.
-8. **Reduced motion** is the same picture at each beat with the object jumped to its beat
-   position.
+7. **Stillness when the reader should read.** Motion fills the first part of a step and the
+   finished picture rests for the remainder. Nothing flashes. **A prediction is never
+   spoiled:** while the first step asks its question, the answer is absent from the drawing,
+   the svg `aria-label` and the scrubber's value text.
+8. **Reduced motion** shows the finished picture of each step without the movement.
 9. **Static fallback** is the final frame drawn as static SVG inside the panel,
    carrying the witness values. A reflowing scene ships both wide and narrow prints,
    selected by scoped CSS without JavaScript; active playback removes the unused
@@ -678,37 +689,25 @@ typeset by the page's MathJax with the book's macros, and the caret-and-parenthe
 rendering E17 asked about no longer exists anywhere in a rebuilt panel. The MathJax is the
 page's own, so rule 3 above stands.
 
-### Scenes that predate the grammar
+### Two layouts
 
-The convolution, kernel-weighting and BERT-ledger scenes were built and reviewed before
-this grammar existed. They keep their stage strips, cards and Unicode text; their own
-suites keep testing that shape; `registerGrammarTests()` is not applied to them; and the
-`.mechanism-stages` rules stay in `interactives/shared/player.css` for them. They are
-candidates for a later retrofit, which is the author's decision — nothing in the Wave 1
-rebuild touches them.
+Every scene draws itself twice, for a pane about 713 px wide and for a phone (330 px), from the
+same state. The phone layout moves lists below the picture and shortens words; it never shrinks
+the wide one. Look at both, at the end of every step, before a scene ships.
 
 ## Implementation map
 
-- `interactives/convolution/`: the approved first player. It keeps its own
-  transport rather than being retrofitted onto the shared helper, but it is not
-  frozen: it has taken that helper's ancestor-walking anchors and its
-  derive-the-duration behaviour, and the action-button rule applies to it too.
-- `interactives/kernel-weighting/` and `interactives/bert-ledger/`: each scene's
-  static panel, scoped styles, and computation/reveal logic.
-- `interactives/softmax-shift/`, `interactives/one-chain/`, `interactives/gate-product/`:
-  the Wave 1 scenes, same three files each, all on the shared transport with no
-  transport change of any kind. Two of them define an orange `…-parameter` class in
-  their own stylesheet rather than in `shared/player.css`, deliberately: a rule added
-  to the shared sheet is emitted into every chapter that carries a panel, including
-  ones that do not use it.
-- `interactives/shared/`: only demonstrably shared transport, compact controls,
-  styles, and deferred loading for every scene on the shared transport. Each scene
-  keeps its own arithmetic or Boolean state. Nested-disclosure anchors open their
-  target as well as its ancestors. The transport finds its scrubber as
-  `[data-controls] input[type="range"]` — inside its own bar — since the gate
-  product's `b_f` slider put a second range in a pane (the one change the
-  one-parameter-control amendment needed in shared code; every scene on the shared
-  transport has exactly one range inside `[data-controls]`, so nothing else moved).
+- `interactives/<scene>/`: `panel.html` (question, picture, transcript, check), `player.js` and
+  `player.css`. A player is one call to `window.BookScene(id, build)`. `build` reads the panel's
+  `data-*` attributes and returns the two layouts, the steps, `state(step, fraction)`,
+  `picture(state, layout, pen, step)`, a text label, the formula parts to highlight and, if the
+  reader may set one value, a `dial`. It keeps no other state, so any moment can be redrawn.
+- `interactives/shared/playback.js`: the transport (`window.BookPlayback`) and the scene plumbing
+  (`window.BookScene`): it turns time into a step and a fraction, redraws only when the state
+  changes, and keeps the sentence, the picture's name, the formula highlights and the dial in
+  step. `shared/controls.html`, `shared/player.css` and `shared/loader.js` complete it. The
+  transport finds its scrubber as `[data-controls] input[type="range"]`, so a scene's own dial
+  can never become the clock.
 - `interactives/manifest.json`: the index of shipped scenes — panel id, scene
   directory, chapter, anchor (an executable cell's `cell-<label>` or an exact
   heading), the filter that ships it, whether it uses the shared transport or its
@@ -739,12 +738,8 @@ rebuild touches them.
   scrubber's `max`, and the pane's `data-beats`. The transport writes the duration
   into the scrubber range, the printed clock, and `data-duration` on the panel root,
   so the length is stated once; the manifest mirrors both and the audit keeps them
-  equal wherever the panel declares them. A scene-transport player — today only
-  convolution — runs its own transport, declares no `data-pane` and no `data-beats`,
-  and derives its grid from its own phase length. Its manifest beats are bound
-  instead by the audit, which requires the uniform grid the declared duration
-  implies, and by `scripts/test_convolution_excerpt.cjs`, which deep-equals them
-  against `(lastStep + 1)` phases of `phaseSeconds` read from the player source.
+  equal. All 53 scenes, convolution included, use the shared transport. While a reader's own
+  value is on the picture, the sentence says so instead of describing the step.
 - `filters/mechanism-excerpts.lua`: manifest-driven. It decodes
   `interactives/manifest.json` with `pandoc.json.decode`, the same way
   `filters/chapter-tools.lua` reads `scripts/notebook_manifest.json`, and inserts every
@@ -761,18 +756,15 @@ rebuild touches them.
   need not acquire a `cell-` prefix. Do not use two `after-cell` entries on the
   same target: repeated insertion reverses their order. Use distinct insertion
   points and check both players initialize in actual document order.
-  `filters/convolution-excerpt.lua` still names its own chapter and heading; it inserts
-  the same way and fails the same way.
-- `interactives/_template/`: the skeleton a new scene copies, in the visual grammar —
-  one inline SVG that is both the static fallback (the final frame, with its witness
-  values) and the drawing the player animates; one `eq-` formula line; one caption; a
-  player that looks each `[data-mark]` up once, moves it by attributes from
-  `render(time, reduced)`, toggles formula classes, measures only in `layout()`, and
-  makes one guarded typeset call after mount; scoped styles declaring the macro
-  colours; and a README naming the four places a scene must be registered (manifest
-  entry, `_quarto.yml` resources, its test file, the wave receipt). Nothing here is
-  rendered: no manifest entry names it. Run through the harness with placeholders
-  substituted, it passes the transport, beat-hold and grammar suites as it stands.
+  `filters/convolution-excerpt.lua` and `interactives/convolution/loader.js` belonged to the first
+  convolution player and are no longer used.
+- `interactives/_template/`: a small working scene to copy, with a README naming the four places
+  a scene must be registered (manifest entry, `_quarto.yml` resources, its test file, its
+  record). Nothing here is rendered: no manifest entry names it.
+- `scripts/html-tests/scene-suite.cjs`: the checks every scene shares, `registerSceneSuite(name,
+  {witness, anchors, wide, narrow})` and, for a scene with a dial, `registerDialTests(name, {probe,
+  read})`. A scene's own suite adds its arithmetic, computed in a different way from the player,
+  and the marks that carry it.
 - `scripts/html-tests/excerpt-harness.cjs`: test-only. The JSDOM fixture, the markup
   canonicalisers, the per-scene rectangle stub, and `registerTransportTests(sceneId)` —
   **21 transport checks** every shared-transport scene inherits, driven by the manifest's
@@ -782,11 +774,7 @@ rebuild touches them.
   the whole reduced timeline at 0.05 s and requires exactly one drawn state per beat
   interval, where the inherited check samples only `beat` and `beat + 0.01`. A quantity
   quantised into several stops inside one beat passes the sampled check and fails this one.
-  Every scene written from `interactives/_template` calls it. It is opt-in because
-  `kernel-weighting` and `bert-ledger`, which shipped before this harness, do not hold
-  their beats (measured: kernel beats 5/6/7 render 11/17/7 states, BERT beats 2–7 render
-  4/4/4/2/2/2); making them hold is an author decision about two reviewed scenes, not a
-  side effect of a test helper. `registerGrammarTests(sceneId)` is the opt-in visual
+  Every scene calls it through `registerSceneSuite`. `registerGrammarTests(sceneId)` is the visual
   grammar suite — one picture, one formula line, one caption, no strip and no tables;
   TeX in `eq-<scene>-` wrappers whose `\class{}` names the scene's stylesheet styles;
   playback that changes formula state without rewriting TeX; exactly one guarded

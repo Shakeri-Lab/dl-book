@@ -1,5 +1,25 @@
 # Derivative gates: active forward, quiet backward
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* As z grows, the output climbs toward 1. What happens to the slope?
+2. *Flat.* At z = 6 the output is almost 1, and the curve is almost flat.
+3. *Backward.* Going backward, the gradient is multiplied by the slope. Almost nothing gets through.
+4. *ReLU.* For positive z, ReLU has slope 1. The gradient passes whole.
+5. *Ten layers.* Now multiply ten slopes in a row, each sigmoid at its best, 0.25.
+6. *Takeaway.* A large output does not mean a large slope. Ten small slopes erase the gradient.
+
+Runs 36 seconds. The reader may set one value: "Try your own z". Computed here: The sigmoid, its slope at the chosen z and the product of up to ten best-case slopes of 0.25 are computed. ReLU is evaluated at the same z. The reader's z runs over the chapter's range.
+Tests: `scripts/test_derivative_gates_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 ## Print-language synchronization, 2026-10-31
 
 The panel now names activation derivatives and unit probes directly. Its logarithmic ruler says “derivative product”; the area legend names probe magnitude. This is still an isolated local activation derivative or product of such factors, not an observed loss gradient. The live caption and accessibility description call the ten sigmoid quantities derivative factors, not architectural gates. Internal IDs, numeric calculations, motion, and controls are unchanged. Earlier review quotations retain their original wording.

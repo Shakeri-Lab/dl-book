@@ -1,5 +1,25 @@
 # Batch vote: source and acceptance receipt
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* A batch averages gradients. Does a batch 4 times larger make the noise 4 times smaller?
+2. *Batch of 1.* With one example per batch, the estimates scatter widely. The noise is 11.2.
+3. *Batch of 4.* Average 4 examples, and the noise falls by about half, to 5.5.
+4. *Batch of 16.* Average 16, and it halves again, to 2.4. Each halving costs four times more.
+5. *All examples.* With all 64 examples nothing is left to chance. The noise is 0.
+6. *Takeaway.* Four times the batch buys only about half the noise.
+
+Runs 35 seconds. The reader may set one value: "Try your own batch size B". Computed here: A declared least-squares problem with 64 examples at fixed weights. Its noise for batches of 1, 4, 16 and 64, which is 11.2, 5.5, 2.4 and 0, follows the chapter's two factors exactly. The 64 dots are the averages of 64 windows of one declared shuffle, so their center is the full gradient at every size.
+Tests: `scripts/test_batch_vote_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 The optional HTML-only mechanism excerpt inserted before Chapter 4's heading
 *Momentum: give the ball some mass*, so it closes the batch-size section
 (`chapters/part1/04-training-loss-sgd.qmd`, §"The batch size", lines 275–290, and its

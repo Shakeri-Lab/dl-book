@@ -1,5 +1,26 @@
 # Score field: source and acceptance receipt
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* The score points uphill in density. What is it halfway between two humps?
+2. *Pulls.* Take x = −1. Each hump’s center pulls the point toward itself.
+3. *Weights.* Weight each pull by how likely that hump is to have made the point.
+4. *Sum.* Add the two. At −1 the score points left, up the nearer hump.
+5. *Middle.* In the middle, the two pulls are equal and opposite. The score is zero.
+6. *Right side.* Past the middle, the right hump takes over and the arrow flips.
+7. *Takeaway.* The score points uphill everywhere. In the valley between humps it is zero.
+
+Runs 38 seconds. Computed here: The pull of each hump, its share and the resulting score are computed from the declared two-hump density while x moves from -1 through 0 to the right.
+Tests: `scripts/test_score_field_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 ## Print-language synchronization, 2026-10-31
 
 The score formula now uses `\sigma^2` for the component variance, matching the current chapter equation. This is a displayed-symbol change only: `data-scale`, `score_scale`, and all numerical calculations stay unchanged. The current Springer figure caption still uses the older symbol `s`; the manuscript is not edited in this pass.

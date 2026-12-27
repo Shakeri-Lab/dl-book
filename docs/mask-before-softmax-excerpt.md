@@ -1,5 +1,25 @@
 # Mask before softmax: source and review receipt
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* Two real words and two padding slots. Does a score of 0 shut padding out?
+2. *Zero.* Try it: set both padding scores to 0.
+3. *Power.* Softmax raises e to each score. For a score of 0, that gives 1.
+4. *Share.* Divide each value by the total. Padding takes 54% of the weight.
+5. *Minus infinity.* Now set the padding scores to minus infinity. Their powers of e become 0.
+6. *Takeaway.* Padding needs a score of minus infinity, not 0. Only then is its weight 0.
+
+Runs 35 seconds. Computed here: The query and the four keys are the second example's second query in the chapter's seeded audit, printed there only through its weights. Scores, powers of e and weights are computed for a padding score of 0 and of minus infinity.
+Tests: `scripts/test_mask_before_softmax_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 September 11, 2026. **Author-approved for publication** with “push and do next.”
 Attention bill was separately pushed as `061eff3`; its run `34595314339` passed
 all jobs and the live player and both PDFs were verified before this publication.

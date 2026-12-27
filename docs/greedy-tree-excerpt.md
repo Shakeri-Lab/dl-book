@@ -1,5 +1,25 @@
 # Greedy versus beam: the best next token can lose the sequence
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* Word A is likelier than word B. Does the best sentence start with A?
+2. *Greedy.* Greedy search keeps only the likeliest next word at every step.
+3. *Greedy total.* Its sentence, A x, has probability 0.6 × 0.55 × 0.8 = 0.264.
+4. *Beam.* Beam search with width two keeps both candidates alive.
+5. *Compare.* The sentence B y reaches 0.361. It started behind and finishes ahead.
+6. *Takeaway.* The likeliest first word does not always start the likeliest sentence.
+
+Runs 38 seconds. Computed here: The products 0.264 and 0.361 and the shares of the branches marked other are computed from the chapter's table of probabilities. The largest hidden share, 0.27, is below the winner.
+Tests: `scripts/test_greedy_tree_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 September 13, 2026. **Author-approved for publication.** After approving
 derivative gates, the author explicitly chose “Add the shared example, then
 animate it.” The static Chapter 11 addition belongs to both HTML and PDF. The

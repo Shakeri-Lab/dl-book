@@ -1,5 +1,25 @@
 # SVD: from a circle to a line
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* A matrix turns this circle into a tilted ellipse. What does it do inside?
+2. *Turn.* First it turns the circle, so that the two arrows lie on the axes.
+3. *Stretch.* Then it stretches: 3 times along one axis, 1 time along the other.
+4. *Turn.* Then it turns the result. Every matrix is a turn, a stretch and a turn.
+5. *Drop.* Drop the weaker stretch, and the ellipse collapses to a line.
+6. *Takeaway.* Keeping only the strongest stretch gives the closest simple copy of the matrix.
+
+Runs 36 seconds. Computed here: Every frame applies the chapter's two angles, 30 and -45 degrees, and stretches 3 and 1 to the unit circle. The motion between the factors is a drawing device. The dropped stretch, 1, is the error of the rank-one copy.
+Tests: `scripts/test_svd_circle_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 September 13, 2026. **Author-approved for publication.** After reviewing the
 local SVD preview, the author requested “push and do the next.” Publish this
 scene separately, then prepare Chapter 18's preference ruler for local review.

@@ -1,5 +1,24 @@
 # Preference scores: a ruler without a fixed zero
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* Add 37 to every reward score. Does answer A become more likely to win?
+2. *Gap.* Answer A scores 1 and answer C scores −1. The gap is 2.
+3. *Probability.* The sigmoid turns a gap of 2 into a chance of 88% that A wins.
+4. *Shift.* Add 37 to both: 38 and 36. The gap and the chance stay the same.
+5. *Takeaway.* Only the gap between rewards counts. A single score means nothing on its own.
+
+Runs 31 seconds. The reader may set one value: "Add your own number". Computed here: The gap 2 and the chance 0.881 are computed from the chapter's scores and stay the same for every shift up to the chapter's 37. The reader may choose the shift.
+Tests: `scripts/test_preference_ruler_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 September 13, 2026. **Author-approved for publication.** The author reviewed the
 local scene and requested “push and do the next.” Publish this scene separately;
 Chapter 17's scale-granularity scene is next for local review only. SVD was pushed

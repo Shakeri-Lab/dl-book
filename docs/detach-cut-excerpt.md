@@ -1,5 +1,24 @@
 # Detach passes the value, not the gradient; reset passes neither: `detach-cut-excerpt`
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* A long sequence is trained in chunks. What gets across the cut between them?
+2. *State.* The state is carried across, so step 6 still knows about step 2.
+3. *Gradient.* The gradient of step 6 runs back to step 4 and stops at the cut.
+4. *Reset.* Starting each chunk from zero stops both. Nothing gets across.
+5. *Takeaway.* Detach lets the state through and stops the gradient. A reset stops both.
+
+Runs 33 seconds. Computed here: Six steps and one cut stand in for real chunks. Which states and gradients cross follows from detaching or resetting the state at the cut.
+Tests: `scripts/test_detach_cut_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 **Author-approved, September 29, 2026.** After reviewing the build and the revisions recorded below, the author asked to "commit and push".
 
 An optional, HTML-only mechanism excerpt for Chapter 10, *Sequences and Recurrence*,

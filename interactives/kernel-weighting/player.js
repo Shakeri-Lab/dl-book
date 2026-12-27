@@ -1,116 +1,95 @@
-(() => {
-  const root = document.getElementById('kernel-weighting-excerpt');
-  if (!root || root.dataset.ready) return;
-  const $ = selector => root.querySelector(selector);
-  // The panel is the one in-repo mirror of the manuscript fixture
-  // (chapters/part4/12-kernel-regression.qmd:231-234). interactives/manifest.json names those
-  // literals and scripts/audit_excerpt_fixtures.py keeps the chapter and this panel together,
-  // so nothing below retypes a number the manuscript owns.
-  const declared = name => root.dataset[name].trim().split(/\s+/).map(Number);
-  const keys = declared('keys'), values = declared('values');
-  const bandwidth = Number(root.dataset.bandwidth);
-  // The chapter's printed query, read once: while the transport runs, root.dataset.query
-  // publishes the moving query instead, returning to this value at rest.
-  const home = Number(root.dataset.query);
-  // Nonnegative weights summing to one keep the prediction inside this hull; never a typed literal.
-  const lowest = Math.min(...values), highest = Math.max(...values);
-  const cards = [...root.querySelectorAll('[data-observation]')];
-  // The stage strip is static markup; read its labels once so the scrubber can name the
-  // stage without borrowing the caption sentence (the caption is a live region).
-  const stageNodes = [...root.querySelectorAll('.mechanism-stages span')];
-  const stageNames = stageNodes.map(node => node.textContent.trim());
-  const svg = $('.kernel-plot svg'), drawing = $('[data-drawing]'), caption = $('[data-caption]');
-  let lastTime = 0, reduced = false, previousKey = '', plotWidth = 600;
-  // The transport runs render() every animation frame, so it must never measure.
-  // The plot width is read once here and refreshed only from the layout callback.
-  function measure() {
-    plotWidth = Math.max(180, Math.round($('[data-plot]').getBoundingClientRect().width || 600));
-  }
-  // The sweep leaves the printed query, visits the outermost keys, and comes back.
-  // Its endpoints are the fixture's; only the seconds below are choreography.
+// Kernel weighting: a bell sits over the query, each key's bar rises to the bell, the bars'
+// shares are the weights, and the prediction is the values averaged with those weights.
+//
+// One picture on one input axis. The upper half carries the three observed values and the
+// prediction; the lower half carries the bell and the bars. The tracked object is the query:
+// the bell, the bars, the rays and the prediction all follow from its position. The panel's
+// data-* attributes mirror the chapter's cell and nothing below retypes one of its numbers.
+window.BookScene('kernel-weighting-excerpt', ({numbers, span, num, ease}) => {
+  const keys = numbers('keys'), values = numbers('values');
+  const [h] = numbers('bandwidth'), [home] = numbers('query');
   const first = keys[0], last = keys[keys.length - 1];
-  function queryAt(t) {
-    if (t < 20 || t >= 36) return home;
-    if (t < 22) return home - (t - 20) * ((home - first) / 2);
-    if (t < 32) return first + (t - 22) * ((last - first) / 10);
-    return last - (t - 32) * ((last - home) / 4);
-  }
-  function render(time, reducedMotion) {
-    lastTime = time; reduced = reducedMotion;
-    let query = queryAt(time);
-    if (reduced) query = Math.round(query * 4) / 4;
-    const stage = time < 4 ? 0 : time < 8 ? 1 : time < 12 ? 2 : time < 16 ? 3 : time < 20 ? 4 : 5;
-    const distances = keys.map(key => Math.abs(query - key));
-    const affinities = distances.map(distance => Math.exp(-(distance ** 2) / (2 * bandwidth ** 2)));
-    const total = affinities.reduce((a, b) => a + b, 0);
-    const weights = affinities.map(a => a / total);
-    const products = weights.map((w, i) => w * values[i]);
-    const prediction = products.reduce((a, b) => a + b, 0);
-    root.dataset.query = String(query);
-    root.dataset.weights = JSON.stringify(weights);
-    root.dataset.prediction = String(prediction);
-    root.dataset.stage = String(stage);
-    $('[data-query]').textContent = query.toFixed(2);
-    cards.forEach((card, i) => {
-      for (const [name, number, digits, reveal] of [
-        ['distance', distances[i], 2, 1], ['affinity', affinities[i], 5, 2],
-        ['weight', weights[i], 4, 3], ['product', products[i], 4, 4]]) {
-        const cell = card.querySelector(`[data-${name}]`);
-        cell.textContent = stage >= reveal ? number.toFixed(digits) : '·';
-        cell.setAttribute('aria-label', stage >= reveal ? `${name}: ${number.toFixed(digits)}` : `${name}: not revealed yet`);
+  const bell = (q, k) => Math.exp(-((q - k) ** 2) / (2 * h * h));
+  const read = q => {
+    const heights = keys.map(k => bell(q, k)), total = heights.reduce((a, b) => a + b, 0);
+    const weights = heights.map(a => a / total);
+    return {heights, weights, prediction: weights.reduce((sum, w, i) => sum + w * values[i], 0)};
+  };
+  const percent = w => `${Math.round(100 * w)}%`;
+  const steps = [
+    {name: 'Predict', caption: `The query sits at ${home}. Which observation should count most?`},
+    {name: 'Closeness', caption: 'Put a bell over the query. The closer a key, the taller its bar.'},
+    {name: 'Weights', caption: 'Each bar’s share of the total is its weight.'},
+    {name: 'Average', caption: 'Average the three values with those weights: that is the prediction.'},
+    {name: 'Slide left', caption: 'Slide the query. The bell moves with it, and so do the weights.'},
+    {name: 'Slide right', caption: 'Each key takes over as the query passes it.'},
+    {name: 'Takeaway', caption: 'The nearest observations carry the prediction, and it never leaves their range.'}
+  ];
+  return {
+    steps, shown: 1,
+    modes: {
+      wide: {viewBox: [713, 404], font: 15, left: 78, right: 690, top: 34, base: 196, floor: 372, tall: 116, bar: 46, r: 8, note: 14},
+      narrow: {viewBox: [330, 404], font: 13.5, left: 40, right: 320, top: 34, base: 196, floor: 372, tall: 116, bar: 32, r: 7, note: 13}
+    },
+    lit: {'kw-near': [1], 'kw-share': [2], 'kw-mix': [3, 6]},
+    state(step, f) {
+      const s = {q: home, bell: 0, bars: 0, share: 0, rays: 0, answer: 0, from: null, to: null};
+      if (step >= 1) { s.bell = step > 1 ? 1 : span(f, 0, 0.35); s.bars = step > 1 ? 1 : span(f, 0.3, 0.7); }
+      if (step >= 2) s.share = step > 2 ? 1 : span(f, 0.05, 0.4);
+      if (step >= 3) { s.rays = step > 3 ? 1 : span(f, 0, 0.35); s.answer = step > 3 ? 1 : span(f, 0.35, 0.65); }
+      if (step === 4) s.q = home + (first - home) * span(f, 0.05, 0.85);
+      if (step === 5) s.q = first + (last - first) * ease(Math.min(1, f / 0.9));
+      if (step === 6) s.q = last + (home - last) * span(f, 0.05, 0.5);
+      // The green trail: every query visited so far, each with its own prediction.
+      if (step >= 4) { s.from = step === 4 ? s.q : first; s.to = step === 4 ? home : step === 5 ? Math.max(home, s.q) : last; }
+      return s;
+    },
+    publish: s => ({q: s.q, weights: JSON.stringify(read(s.q).weights), prediction: read(s.q).prediction, revealed: s.answer > 0}),
+    label: s => `Three observations at ${keys.join(', ')}, with a query at ${s.q.toFixed(2)}.`
+      + (s.share > 0 ? ` Weights ${read(s.q).weights.map(percent).join(', ')}.` : '')
+      + (s.answer > 0 ? ` Prediction ${read(s.q).prediction.toFixed(2)}.` : ''),
+    picture(s, m, pen, step) {
+      const x = k => m.left + (k - 0.3) / (last + 0.5 - 0.3) * (m.right - m.left);
+      const y = v => m.base - (v - 1.2) / (3 - 1.2) * (m.base - m.top);
+      const {heights, weights, prediction} = read(s.q);
+      const qx = x(s.q);
+      // Upper half: value against position.
+      pen.line(m.left, m.base, m.right, m.base, 'm-axis');
+      [1.5, 2, 2.5].forEach(v => pen.text(m.left - 10, y(v) + 5, v.toFixed(1), 'm-note', {anchor: 'end', size: m.note}));
+      pen.text(m.left - 10, m.top - 14, 'value', 'm-note', {anchor: 'start', size: m.note});
+      pen.line(qx, m.top - 8, qx, m.floor, 'kw-query');
+      if (s.from !== null) {
+        const points = [];
+        for (let q = s.from; q < s.to; q += 0.05) points.push(q);
+        points.push(s.to);
+        pen.path('M' + points.map(q => `${num(x(q))} ${num(y(read(q).prediction))}`).join('L'), 'kw-trail');
       }
-      card.querySelector('[data-bar]').style.width = `${stage >= 3 ? weights[i] * 100 : 0}%`;
-    });
-    stageNodes.forEach((node, i) => node.classList.toggle('is-current', i === stage - 1));
-    $('[data-formula]').textContent = stage < 2 ? 'First measure the distance from the query to each key.'
-      : stage < 3 ? 'Affinity = exp(−distance² / (2h²)). Nearer keys receive larger affinities.'
-      : `Weight = affinity / ${total.toFixed(5)} (the same denominator for all three).`;
-    $('[data-invariant]').textContent = stage >= 3 ? `Weights sum to ${weights.reduce((a, b) => a + b, 0).toFixed(4)}.` : 'The normalization and weighted sum come next.';
-    $('[data-prediction]').textContent = stage >= 4
-      ? `Prediction = ${prediction.toFixed(4)}, within the observed-value range [${lowest}, ${highest}].`
-      : 'Prediction: not revealed yet.';
-    // Every number in these sentences comes from the declared fixture or from the
-    // calculation above; none is retyped from the chapter.
-    const captions = [
-      `Predict first: at q = ${home}, which of these three observations should have the most influence?`,
-      'Measure distances along the input axis, not the vertical differences between observed values.',
-      `Turn each distance into a positive Gaussian affinity. The bandwidth is fixed at ${bandwidth}.`,
-      'Divide by one shared sum. These are fractions of influence, not three independent scores.',
-      'Each normalized weight multiplies its observed value. The three products add to one prediction.',
-      time >= 36 ? `Back at q = ${home}: the middle observation carries most of the influence, giving the printed prediction ${prediction.toFixed(4)}.`
-        : 'Move only the query. Rays, weights, products, and prediction all use the same current calculation.'
-    ];
-    // A polite live region must be written only when it changes; render() runs every frame.
-    if (caption.textContent !== captions[stage]) caption.textContent = captions[stage];
-    const width = plotWidth;
-    const stateKey = `${stage}/${query.toFixed(4)}/${width}`;
-    if (stateKey !== previousKey) {
-      previousKey = stateKey;
-      const left = 46, right = width - 18, top = 18, bottom = 151;
-      const x = k => left + (k - 0.5) / 5 * (right - left);
-      const y = v => bottom - (v - 1) / 2.1 * (bottom - top);
-      svg.setAttribute('viewBox', `0 0 ${width} 190`);
-      svg.setAttribute('aria-label', `Query ${query.toFixed(2)}. Fixed observed values ${values.join(', ')}.${stage >= 4 ? ` Prediction ${prediction.toFixed(4)}.` : ''}`);
-      let markup = `<line x1="${left}" y1="${bottom}" x2="${right}" y2="${bottom}" stroke="#8994a2"/>`;
-      [1.5, 2, 2.5].forEach(v => { markup += `<text x="${left - 6}" y="${y(v) + 4}" text-anchor="end" fill="#596778" font-size="11">${v}</text>`; });
-      markup += `<text x="12" y="85" transform="rotate(-90 12 85)" text-anchor="middle" fill="#596778" font-size="11">value</text>`;
-      if (stage >= 4) keys.forEach((key, i) => { markup += `<line x1="${x(key)}" y1="${y(values[i])}" x2="${x(query)}" y2="${y(prediction)}" stroke="#2f855a" stroke-width="${1 + 6 * weights[i]}" opacity="${0.18 + 0.62 * weights[i]}"/>`; });
-      markup += `<line x1="${x(query)}" y1="${top + 5}" x2="${x(query)}" y2="${bottom}" stroke="#2b6cb0" stroke-dasharray="4 4"/>`;
-      if (stage >= 1 && stage <= 3) keys.forEach((key, i) => {
-        const level = bottom - 6 - i * 8;
-        markup += `<path d="M${x(key)},${level - 3}v6m0,-3H${x(query)}m0,-3v6" fill="none" stroke="#2b6cb0" stroke-width="1"/>`;
+      if (s.rays > 0) keys.forEach((k, i) => pen.line(x(k), y(values[i]), qx, y(prediction), 'kw-ray',
+        {'stroke-width': 1 + 9 * weights[i], opacity: s.rays * (0.12 + 0.5 * weights[i])}));
+      keys.forEach((k, i) => {
+        pen.circle(x(k), y(values[i]), m.r, 'kw-dot', {'data-mark': `value-${i}`});
+        if (step === 0 || step === 3) pen.text(x(k), y(values[i]) - m.r - 8, values[i].toFixed(1), 'm-target m-strong', {size: m.font});
       });
-      keys.forEach((key, i) => {
-        markup += `<circle cx="${x(key)}" cy="${y(values[i])}" r="5" fill="#7950b8"/><text x="${x(key)}" y="${bottom + 17}" text-anchor="middle" fill="#2b6cb0" font-size="12">${key}</text>`;
+      if (s.answer > 0) {
+        const py = y(prediction), side = s.q > 4 ? -1 : 1;
+        pen.path(`M${num(qx)} ${num(py - 10)}l10 10 -10 10 -10 -10z`, 'kw-answer', {opacity: s.answer, 'data-mark': 'prediction'});
+        pen.text(qx + side * 18, py + 24, prediction.toFixed(2), 'm-pred m-strong kw-halo', {anchor: side > 0 ? 'start' : 'end', size: m.font + 3, value: 'prediction', opacity: s.answer});
+      }
+      // Lower half: the bell and what it hands each key.
+      pen.line(m.left, m.floor, m.right, m.floor, 'm-axis');
+      if (s.bell > 0) {
+        const curve = [];
+        for (let i = 0; i <= 90; i++) { const k = 0.3 + (last + 0.2) * i / 90; curve.push(`${num(x(k))} ${num(m.floor - m.tall * s.bell * bell(s.q, k))}`); }
+        pen.path(`M${curve.join('L')}`, 'kw-bell');
+      }
+      keys.forEach((k, i) => {
+        const tall = m.tall * s.bars * heights[i];
+        if (s.bars > 0) pen.rect(x(k) - m.bar / 2, m.floor - tall, m.bar, tall, 'kw-bar', {'data-mark': `bar-${i}`});
+        if (s.share > 0) pen.text(x(k), m.floor - tall - 9, percent(weights[i]), 'm-strong kw-halo', {size: m.font + 1, value: `weight-${i}`, opacity: s.share});
+        pen.text(x(k), m.floor + 21, String(k), 'm-input', {size: m.font});
       });
-      if (stage >= 4) markup += `<path d="M${x(query)},${y(prediction) - 7}l7,7 -7,7 -7,-7z" fill="#2f855a" stroke="white" stroke-width="1.5"/>`;
-      markup += `<text x="${right}" y="187" text-anchor="end" fill="#2b6cb0" font-size="12">Key / query position</text>`;
-      drawing.innerHTML = markup;
+      const tag = m.font * 0.62 * 11;
+      pen.text(Math.min(m.right - tag / 2, Math.max(m.left + tag / 2, qx)), m.base + 19, `query ${s.q.toFixed(s.q === home ? 1 : 2)}`, 'm-input m-strong kw-halo', {size: m.font});
     }
-    // Scrubber-only wording: the caption sentence is already spoken by the live region,
-    // so aria-valuetext names the stage and the witness numbers instead of repeating it.
-    return `${stage === 0 ? 'Prediction question' : stageNames[stage - 1]}. Query ${query.toFixed(2)}.${stage >= 4 ? ` Prediction ${prediction.toFixed(4)}.` : ''}`;
-  }
-  measure();
-  window.BookPlayback(root, render, () => { measure(); previousKey = ''; render(lastTime, reduced); });
-})();
+  };
+});

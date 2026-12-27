@@ -1,5 +1,24 @@
 # Reconstruction pins the codes, not the space between them: `decoder-family-excerpt`
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* A decoder is trained at three codes. Is it settled at the codes between them?
+2. *One decoder.* This one hits all three targets. At the new code 0.5 it gives 0.25.
+3. *Another.* This one hits them just as well, but at 0.5 it gives −0.05.
+4. *A third.* And this one gives 0.55. The training error is 0 for all of them.
+5. *Takeaway.* Training settles the decoder at the codes it saw, not between them.
+
+Runs 31 seconds. The reader may set one value: "Try your own decoder a". Computed here: The chapter's added term with the factors 0, 0.8 and -0.8 gives 0.25, -0.05 and 0.55 at the code 0.5 and is zero at the three training codes. The reader's factor runs from -0.8 to 0.8.
+Tests: `scripts/test_decoder_family_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 **Author-approved, September 29, 2026.** After reviewing the build and the revisions recorded below, the author asked to "commit and push".
 
 An optional, HTML-only mechanism excerpt for the autoencoder interlude

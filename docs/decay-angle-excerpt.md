@@ -1,5 +1,25 @@
 # Decay angle: source and acceptance receipt
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* A short and a long weight vector get the same push. Which turns more?
+2. *Short.* The short one swings by 31°.
+3. *Long.* The long one gets the same push and turns by only 7°.
+4. *Decay.* Weight decay shortens it from 5 to 2. Its direction stays the same.
+5. *Again.* Now the same push turns it by 17°.
+6. *Takeaway.* Weight decay keeps weights short, and a short weight can still change direction.
+
+Runs 33 seconds. The reader may set one value: "Try your own length". Computed here: Two schematic vectors of length 1 and 5 receive the same sideways push of 0.6. The angles are the exact arctangents: 31, 6.8 and, after weight decay has shortened the long vector from 5 to 2 by the factor 1 - 2 x 0.5 x 0.6, 17 degrees. Nothing is trained or measured.
+Tests: `scripts/test_decay_angle_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 **Built, not published.** A Chapter 1 scene for the angular-responsiveness footnote in
 §"Regularization, briefly". The insertion is manifest-driven
 (`filters/mechanism-excerpts.lua`, shared transport, 40 s, beats `0 5 10 15 20 25 30 35`).

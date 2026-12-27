@@ -1,5 +1,24 @@
 # Feature space: source and acceptance receipt
 
+<!-- current-version:start -->
+## Current version, December 27, 2026
+
+Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
+`docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
+describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
+question and the teaching boundary still hold.
+
+1. *Predict.* Two interleaved moons and one straight line. Can the line separate them?
+2. *Line.* Not here: 10 of the 32 points are on the wrong side.
+3. *Move.* Now the hidden layer moves the points. The line stays where it is.
+4. *Separate.* Every point has reached its own side. The line never moved or bent.
+5. *Takeaway.* The hidden layer rearranges the points until one straight line is enough.
+
+Runs 32 seconds. Computed here: The chapter prints neither its trained map nor its points, so both are declared: sixteen points per moon on the chapter's curves and a four-unit hidden layer whose activation bends from linear to ReLU. The count of points on the wrong side, 10 of 32 at first and 0 at the end, is computed from the score.
+Tests: `scripts/test_feature_space_excerpt.cjs`.
+
+<!-- current-version:end -->
+
 **Built, not yet author-approved.** The scene is registered in
 `interactives/manifest.json` and inserted immediately after `cell-fig-feature-space` in
 Chapter 3, outside Plan → Code: `03-nonlinearity-mlp.html#feature-space-excerpt`. The
