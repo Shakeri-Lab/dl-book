@@ -8,15 +8,14 @@ Redrawn as one picture with named steps on `window.BookScene` (`interactives/sha
 describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
 question and the teaching boundary still hold.
 
-1. *Predict.* Momentum remembers past gradients. Does that speed up every direction?
-2. *Plain descent.* Without memory: a zigzag across the valley, and tiny steps along it.
-3. *Memory.* Momentum steps along a running sum. Older gradients fade by 0.9 each step.
-4. *Across.* Across the valley the gradient keeps changing sign, so the sum cancels.
-5. *Along.* Along the valley the gradients agree, and the sum grows to 3.4 times the first.
-6. *Path.* So with momentum the path reaches the bottom in the same eight steps.
-7. *Takeaway.* Directions that agree build speed. Directions that keep flipping cancel.
+1. *Predict.* Two runs go down one narrow valley. Does remembering past gradients help?
+2. *Plain descent.* Plain descent bounces from wall to wall and creeps along the valley.
+3. *Memory.* Momentum follows a running sum of its gradients. The arrow is its next step.
+4. *Growing steps.* Across the valley the gradients cancel. Along it they agree, so the steps grow.
+5. *Finish.* After the same eight steps, momentum is at the bottom. Plain descent is not.
+6. *Takeaway.* Directions that agree build speed. Directions that keep flipping cancel.
 
-Runs 44 seconds. Computed here: A declared valley with curvature 40 across and 1 along, start (0.25, 10), step length 0.05, beta 0.9 and eight steps for both runs. Both components of the first gradient are 10, so size does not favor either direction. Every gradient, running sum and position is computed; after eight steps the sum along the valley is 3.4 times its first value.
+Runs 39 seconds. Computed here: A declared valley with curvature 40 across and 1 along, start (0.25, 10), learning rate 0.05, beta 0.9 and eight steps for both runs. Both components of the first gradient are 10, so size does not favor either direction. Both paths and the arrow, minus the learning rate times the running sum, are computed. After eight steps 6.6 is left without momentum and 0.7 with it.
 Tests: `scripts/test_momentum_memory_excerpt.cjs`.
 
 <!-- current-version:end -->

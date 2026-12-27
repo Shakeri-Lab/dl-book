@@ -1,88 +1,46 @@
-// The score of a two-hump density: two weighted pulls, one arrow.
+// The score is an arrow that points uphill in density, and it is zero where the ground is flat.
 //
-// One picture on one axis: the density above, a probe, and below it the pull toward each
-// hump's center and their sum. The tracked object is the probe. The last step replaces the
-// probe with the same arrow drawn at many points, which is the score field. The panel's
-// data-* attributes mirror the chapter's mixture.
-window.BookScene('score-field-excerpt', ({root, numbers, span}) => {
-  const means = numbers('means'), priors = numbers('priors'), [scale] = numbers('scale'), [low, high] = numbers('domain');
-  const read = x => {
-    const each = means.map((mu, j) => priors[j] * Math.exp(-((x - mu) ** 2) / (2 * scale * scale)) / (scale * Math.sqrt(2 * Math.PI)));
-    const density = each[0] + each[1], weights = each.map(p => p / density);
-    const pulls = means.map(mu => (mu - x) / (scale * scale)), parts = pulls.map((pull, j) => weights[j] * pull);
-    return {density, weights, pulls, parts, score: parts[0] + parts[1]};
-  };
-  const signed = v => { const text = Math.abs(v).toFixed(2); return Number(text) === 0 ? '0' : `${v < 0 ? '−' : '+'}${text}`; };
-  const share = w => `${(100 * w).toFixed(Math.min(w, 1 - w) < 0.005 ? 1 : 0)}%`;
+// One density with two humps and one point on it. The tracked object is the arrow at the
+// point. In the valley two thin arrows show the pull of each hump. The panel's data-*
+// attributes hold the chapter's mixture; every score is computed here.
+window.BookScene('score-field-excerpt', ({numbers, span}) => {
+  const means = numbers('means'), priors = numbers('priors'), [scale] = numbers('scale'), [low, high] = numbers('domain'), stops = numbers('stops');
+  const read = x => { const each = means.map((mu, j) => priors[j] * Math.exp(-((x - mu) ** 2) / (2 * scale * scale)) / (scale * Math.sqrt(2 * Math.PI))), density = each[0] + each[1], parts = means.map((mu, j) => each[j] / density * (mu - x) / (scale * scale)); return {density, parts, score: parts[0] + parts[1]}; };
+  const signed = (v, d = 1) => { const text = Math.abs(v).toFixed(d); return Number(text) === 0 ? '0' : `${v < 0 ? '−' : '+'}${text}`; }, plain = v => String(Number(v.toFixed(1))).replace('-', '−');
   const steps = [
-    {name: 'Predict', caption: 'The score points uphill in density. What is it halfway between two humps?'},
-    {name: 'Pulls', caption: 'Take x = −1. Each hump’s center pulls the point toward itself.'},
-    {name: 'Weights', caption: 'Weight each pull by how likely that hump is to have made the point.'},
-    {name: 'Sum', caption: 'Add the two. At −1 the score points left, up the nearer hump.'},
-    {name: 'Middle', caption: 'In the middle, the two pulls are equal and opposite. The score is zero.'},
-    {name: 'Right side', caption: 'Past the middle, the right hump takes over and the arrow flips.'},
-    {name: 'Takeaway', caption: 'The score points uphill everywhere. In the valley between humps it is zero.'}
+    {name: 'Predict', caption: 'The score points uphill in density. Which way does it point at this spot?'},
+    {name: 'Slope', caption: `Uphill is to the left, so the score is negative: ${signed(read(stops[0]).score)}.`},
+    {name: 'Outside', caption: `From outside it points back in. The farther out, the stronger: ${signed(read(stops[1]).score)}.`},
+    {name: 'Top', caption: 'On top of a hump the ground is flat. The score is 0.'},
+    {name: 'Valley', caption: 'In the valley both humps pull equally hard. The score is 0 here too.'},
+    {name: 'Takeaway', caption: 'The score leads uphill from everywhere, except from a flat top or valley.'}
   ];
   return {
     steps, shown: 1,
     modes: {
-      wide: {viewBox: [713, 356], font: 15, left: 20, right: 693, base: 164, tall: 480, unit: 40, rows: [218, 262, 312], label: 4, lift: 5, field: 0.5, size: 36, title: 14.5},
-      narrow: {viewBox: [330, 372], font: 13.5, left: 8, right: 322, base: 150, tall: 420, unit: 21, rows: [218, 270, 326], label: 4, lift: -17, field: 1, size: 33, title: 13}
+      wide: {viewBox: [713, 328], font: 16, left: 20, right: 693, base: 214, tall: 620, unit: 46, field: 0.5, size: 36, row: 288, r: 9, pull: 54},
+      narrow: {viewBox: [330, 310], font: 13.5, left: 6, right: 324, base: 190, tall: 560, unit: 23, field: 1, size: 32, row: 262, r: 8, pull: 66}
     },
-    lit: {'sf-weighing': [2], 'sf-adding': [3, 4, 5]},
-    state(step, f) {
-      return {
-        x: step < 4 ? -1 : step === 4 ? -1 + span(f, 0.05, 0.6) : step === 5 ? span(f, 0.05, 0.6) : 1,
-        pull: step === 0 ? 0 : step === 1 ? span(f, 0.1, 0.6) : 1,
-        weigh: step < 2 ? 0 : step === 2 ? span(f, 0.1, 0.6) : 1,
-        sum: step < 3 ? 0 : step === 3 ? span(f, 0.1, 0.5) : 1,
-        field: step === 6 ? span(f, 0.05, 0.6) : 0
-      };
-    },
-    publish: s => { const now = read(s.x); return {x: s.x, score: now.score, weights: JSON.stringify(now.weights), parts: JSON.stringify(now.parts)}; },
-    label: s => s.field === 1 ? 'Arrows along the axis point toward the nearer hump and shrink to zero at the midpoint.'
-      : `A density with humps at ${means.join(' and ').replace('-', '−')}.` + (s.pull ? ` Probe at ${s.x.toFixed(2).replace('-', '−')}.` : '') + (s.sum === 1 ? ` Score ${signed(read(s.x).score)}.` : ''),
+    lit: {'sf-sloping': [1, 2, 3], 'sf-pulling': [4]},
+    state: (step, f) => { const path = [stops[0], stops[0], ...stops.slice(1), stops[stops.length - 1]], t = step >= 2 && step <= 4 ? span(f, 0.05, 0.45) : 1, from = path[Math.max(0, step - 1)]; return {x: from + (path[step] - from) * t, arrow: step === 0 ? 0 : step === 1 ? span(f, 0.1, 0.5) : 1, pulls: step === 4 ? span(f, 0.45, 0.7) : 0, field: step === 5 ? span(f, 0.05, 0.6) : 0, rest: t === 1 ? 1 : 0}; },
+    dial: {value: s => s.x, set: (s, x) => ({x, arrow: 1, pulls: 0, field: 0, rest: 1}), text: x => `x = ${plain(x)}`},
+    publish: s => ({x: s.x, score: read(s.x).score}),
+    label: s => s.field === 1 ? 'Arrows along the axis point toward the nearer hump and shrink to zero at its top and in the valley.' : `A density with two humps and a point at ${plain(s.x)}.` + (s.arrow === 1 ? ` The score there is ${signed(read(s.x).score)}.` : ''),
     picture(s, m, pen, step) {
-      const at = x => m.left + (x - low) / (high - low) * (m.right - m.left), wide = m.viewBox[0] > 600;
-      const curve = [];
-      for (let i = 0; i <= 160; i++) { const x = low + (high - low) * i / 160; curve.push(`${at(x).toFixed(1)} ${(m.base - m.tall * read(x).density).toFixed(1)}`); }
-      pen.path(`M${m.left} ${m.base}L${curve.join('L')}L${m.right} ${m.base}Z`, 'sf-hump');
-      pen.text(m.label, 18, 'density p(x)', 'm-note', {anchor: 'start', size: m.title});
-      pen.line(m.left, m.base, m.right, m.base, 'm-axis');
-      [-4, -2, 0, 2, 4].forEach(x => pen.text(at(x), m.base + 19, String(x).replace('-', '−'), 'm-note', {size: 13.5}));
-      if (step === 0) { const y = m.base - m.tall * read(0).density; pen.circle(at(0), y, 7, 'sf-probe'); pen.text(at(0), y - 16, '?', 'm-strong', {size: 22}); return; }
-      const now = read(s.x), px = at(s.x);
-      if (s.field === 0) {
-        pen.line(px, m.base - m.tall * now.density, px, m.base, 'sf-guide');
-        pen.line(px, m.base + 26, px, m.rows[2] + 14, 'sf-guide');
-        pen.circle(px, m.base - m.tall * now.density, 7, 'sf-probe', {'data-mark': 'probe'});
-        ['left hump', 'right hump'].forEach((name, j) => {
-          const y = m.rows[j], raw = now.pulls[j], length = raw + (now.parts[j] - raw) * s.weigh;
-          pen.text(m.label, y + m.lift, s.weigh === 1 ? `${name} × ${share(now.weights[j])}` : name, 'm-note', {anchor: 'start', size: m.title, value: `weight-${j}`});
-          if (s.weigh > 0 && s.weigh < 1) pen.arrow(px, y, px + raw * m.unit, y, 'sf-raw', {head: 9});
-          pen.arrow(px, y, px + length * m.unit * s.pull, y, 'sf-pull', {head: 10, 'data-mark': `pull-${j}`});
-          if (s.pull === 1 && (s.weigh === 0 || s.weigh === 1)) {
-            const tip = px + length * m.unit, side = raw < 0 ? -1 : 1;
-            pen.text(tip + side * 8, y + 5, signed(length), 'm-strong', {anchor: side < 0 ? 'end' : 'start', value: `pull-${j}`});
-          }
-        });
-        if (s.sum > 0) {
-          const y = m.rows[2], tip = px + now.score * m.unit * s.sum, side = now.score < -1e-9 ? -1 : 1;
-          pen.text(m.label, y + m.lift, wide ? 'score: the sum' : 'score', 'm-strong m-loss', {anchor: 'start', size: m.title});
-          pen.arrow(px, y, tip, y, 'sf-score', {head: 14, 'data-mark': 'score'});
-          if (Math.abs(now.score) < 0.02) pen.circle(px, y, 6, 'sf-zero');
-          if (s.sum === 1) pen.text(tip + side * 12, y + 6, signed(now.score), 'm-strong m-loss', {anchor: side < 0 ? 'end' : 'start', size: m.font + 2, value: 'score'});
-        }
-      } else {
-        const y = m.rows[1];
-        for (let x = low + m.field; x < high - 1e-9; x += m.field) {
-          const score = read(x).score;
-          if (Math.abs(score) < 1e-9) pen.circle(at(x), y, 5, 'sf-zero', {'data-mark': 'field-zero'});
-          else pen.arrow(at(x), y, at(x) + score / (1 + Math.abs(score)) * m.size * s.field, y, 'sf-score', {head: 9, 'data-mark': `field-${x.toFixed(1)}`});
-        }
-        pen.text(m.label, y - 28, 'score at each x', 'm-strong m-loss', {anchor: 'start', size: m.title});
-        pen.text(at(0), y + 30, '0', 'm-strong m-loss', {size: m.font + 1, value: 'middle'});
+      const wide = m.viewBox[0] > 600, at = x => m.left + (x - low) / (high - low) * (m.right - m.left), top = x => m.base - m.tall * read(x).density, curve = Array.from({length: 161}, (_, i) => { const x = low + (high - low) * i / 160; return `${at(x).toFixed(1)} ${top(x).toFixed(1)}`; });
+      pen.path(`M${m.left} ${m.base}L${curve.join('L')}L${m.right} ${m.base}Z`, 'sf-hump'); pen.line(m.left, m.base, m.right, m.base, 'm-axis');
+      for (const x of [-4, -2, 0, 2, 4]) pen.text(at(x), m.base + 23, plain(x), 'm-note'); pen.text(at(0), m.base - m.tall * 0.235, '↑ more likely', 'm-note');
+      if (s.field) {
+        for (let x = low + m.field; x < high - 1e-9; x += m.field) { const v = read(x).score; if (Math.abs(v) < 0.001) pen.circle(at(x), m.row, 7, 'sf-zero', {'data-mark': `field-${plain(x)}`}); else pen.arrow(at(x), m.row, at(x) + v / (1 + Math.abs(v)) * m.size * s.field, m.row, 'sf-score', {head: 11, 'data-mark': `field-${plain(x)}`}); }
+        pen.text(m.left, m.row - 23, 'the score at every point', 'm-loss m-strong', {anchor: 'start'}); pen.text(at(0), m.row + 28, '0', 'm-loss m-strong', {value: 'middle'}); for (const mu of means) pen.text(at(mu), m.row + 28, '0', 'm-loss m-strong'); return;
       }
+      const now = read(s.x), x = at(s.x), y = top(s.x), tip = x + now.score * m.unit * s.arrow; pen.line(x, y, x, m.base, 'sf-guide');
+      if (s.pulls) now.parts.forEach((v, j) => pen.arrow(x, y - m.pull, x + v * m.unit * s.pulls, y - m.pull, 'sf-pull', {head: 11, 'data-mark': `pull-${j}`})); if (s.pulls === 1) { pen.text(x - (wide ? 12 : 5), y - m.pull - 13, 'left', 'm-strong', {anchor: 'end'}); pen.text(x + (wide ? 12 : 5), y - m.pull - 13, 'right', 'm-strong', {anchor: 'start'}); }
+      if (s.arrow && Math.abs(tip - x) > 1.5) pen.arrow(x, y, tip, y, 'sf-score is-main', {head: 17, 'data-mark': 'score'}); else if (s.arrow === 1 && s.rest) pen.circle(x, y, m.r + 7, 'sf-zero', {'data-mark': 'zero'});
+      pen.circle(x, y, m.r, 'sf-probe', {'data-mark': 'probe'}); if (!s.arrow) pen.text(x, y - 18, '?', 'm-strong', {size: 26});
+      if (s.arrow === 1 && s.rest) { // Behind the arrow where there is room for the label, otherwise above it.
+        const flat = Math.abs(now.score) < 0.05, side = now.score < 0 ? -1 : 1, room = side < 0 ? m.right - x : x - m.left, fits = room > (wide ? 118 : 46), above = flat || !fits;
+        pen.text(above ? x : x - side * (m.r + 8), above ? y - 24 : y + 7, wide || flat ? `score ${signed(now.score)}` : signed(now.score), 'm-loss m-strong sf-halo', {anchor: flat ? 'middle' : (side < 0) === fits ? 'start' : 'end', size: wide ? 20 : 16, value: 'score'}); }
     }
   };
 });

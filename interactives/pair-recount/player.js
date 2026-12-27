@@ -1,116 +1,62 @@
-// Byte pair encoding: every merge changes the counts, so every round counts again.
+// Byte pair encoding: a merge takes letters away from other pairs, so the counts change.
 //
-// One picture: the four corpus words as letter tiles, and beside them the counts of the
-// pairs that matter. Letters never move; a merge joins neighboring tiles into one piece, so
-// the eye can follow the tracked pair w+e lose its largest occurrence when newest's e joins
-// es. All counts come from the chapter's own loop, run here on the panel's data-* corpus.
+// Four words as letter tiles, and the counts of the two pairs the question asks about. The
+// tracked object is the pair w+e, which loses the e of "newest" to the first merge. All
+// counts come from the chapter's own loop, run here on the panel's data-* words.
 window.BookScene('pair-recount-excerpt', ({root, numbers, span}) => {
-  const marker = root.dataset.endMarker, budget = Number(root.dataset.merges);
-  const freq = numbers('frequencies'), words = root.dataset.words.split(' ').map(w => [...w, marker]);
-  const [tracked, rival] = [root.dataset.tracked, root.dataset.rival].map(pair => pair.split(' '));
-  const less = (a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
-  // Each round: the pieces it counts, the counts, and the pair it merges.
-  const rounds = [];
-  let pieces = words.map(letters => letters.map((text, at) => ({text, at, size: 1})));
+  const marker = root.dataset.endMarker, budget = Number(root.dataset.merges), freq = numbers('frequencies'), plain = root.dataset.words.split(' '), [tracked, rival] = [root.dataset.tracked, root.dataset.rival].map(pair => pair.split(' '));
+  const less = (a, b) => a[0] < b[0] || a[0] === b[0] && a[1] < b[1], rounds = [];
+  let pieces = plain.map(word => [...word, marker].map((text, at) => ({text, at, size: 1})));
   for (let round = 0; round < budget; round++) {
-    const counts = new Map();
-    pieces.forEach((row, w) => row.slice(1).forEach((right, i) => {
-      const key = `${row[i].text} ${right.text}`; counts.set(key, (counts.get(key) || 0) + freq[w]);
-    }));
-    const top = Math.max(...counts.values());
-    const pair = [...counts].filter(([, n]) => n === top).map(([key]) => key.split(' ')).reduce((a, b) => less(a, b) ? a : b);
-    rounds.push({pieces, counts, pair, top});
-    pieces = pieces.map(row => {
-      const next = [];
-      for (let i = 0; i < row.length; i++) {
-        const join = row[i + 1] && row[i].text === pair[0] && row[i + 1].text === pair[1];
-        next.push(join ? {text: pair.join(''), at: row[i].at, size: row[i].size + row[i + 1].size} : row[i]);
-        if (join) i++;
-      }
-      return next;
-    });
+    const counts = new Map(); pieces.forEach((row, w) => row.slice(1).forEach((right, i) => { const key = `${row[i].text} ${right.text}`; counts.set(key, (counts.get(key) || 0) + freq[w]); }));
+    const top = Math.max(...counts.values()), pair = [...counts].filter(([, n]) => n === top).map(([key]) => key.split(' ')).reduce((a, b) => less(a, b) ? a : b); rounds.push({pieces, counts, pair, top});
+    pieces = pieces.map(row => { const next = []; for (let i = 0; i < row.length; i++) { const join = row[i + 1] && row[i].text === pair[0] && row[i + 1].text === pair[1]; next.push(join ? {text: pair.join(''), at: row[i].at, size: row[i].size + row[i + 1].size} : row[i]); if (join) i++; } return next; });
   }
   rounds.push({pieces, counts: null, pair: null, top: null});
-  const count = (round, pair) => rounds[round].counts?.get(pair.join(' ')) || 0;
-  const html = text => text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const name = pair => html(pair.join('+'));
+  const count = (round, pair) => rounds[round].counts?.get(pair.join(' ')) || 0, tidy = text => text === marker ? 'end' : text.replace(marker, ''), name = pair => pair.map(tidy).join('+'), [we, lo] = [tracked, rival].map(pair => count(0, pair));
   const steps = [
-    {name: 'Predict', caption: 'The most common pair merges first. Will w+e (8) merge before l+o (7)?'},
-    {name: 'Merge 1', caption: 'e+s appears 9 times, the most of all, so it becomes one piece.'},
-    {name: 'Recount', caption: 'Count again. In “newest”, e now belongs to es: w+e drops from 8 to 2.'},
-    {name: 'Merges 2 and 3', caption: 'The next two merges, also at 9, build the ending est&lt;/w&gt;.'},
-    {name: 'Merge 4', caption: 'Count again. l+o leads with 7, so it merges. w+e is still at 2.'},
-    {name: 'Merge 5', caption: 'One more merge joins lo and w. Now “low” is a single piece.'},
-    {name: 'Takeaway', caption: 'Every merge changes the counts, so the loop counts again before each one.'}
+    {name: 'Predict', caption: `The most common pair merges first. Will w+e (${we}) merge before l+o (${lo})?`},
+    {name: 'First merge', caption: `Another pair is even more common: ${name(rounds[0].pair)} appears ${rounds[0].top} times and merges first.`},
+    {name: 'Count again', caption: `Now “newest” has lost its loose e. w+e drops from ${we} to ${count(1, tracked)}.`},
+    {name: 'Two more', caption: `Two more merges finish the ending “est”. Now l+o leads with ${count(3, rival)}.`},
+    {name: 'Takeaway', caption: 'l+o merges and w+e does not. Every merge changes the counts, so count again.'}
   ];
   return {
     steps, shown: 0,
     modes: {
-      wide: {viewBox: [713, 322], font: 15, name: 4, x: 92, w: 38, y: 42, row: 62, h: 32, board: {x: 410, y: 62, label: 84, unit: 20, row: 50}, chips: {x: 92, y: 306}},
-      narrow: {viewBox: [330, 426], font: 14, name: 2, x: 70, w: 36, y: 40, row: 56, h: 29, board: {x: 2, y: 286, label: 78, unit: 21, row: 34}, chips: {x: 58, y: 408}}
+      wide: {viewBox: [713, 316], font: 18, name: 6, x: 62, w: 44, y: 34, row: 72, h: 42, board: {x: 420, y: 40, label: 58, unit: 23}},
+      narrow: {viewBox: [330, 440], font: 16, name: 2, x: 42, w: 40, y: 30, row: 62, h: 36, board: {x: 4, y: 300, label: 52, unit: 28}}
     },
-    lit: {'pr-again': [2, 4, 6]},
+    lit: {'pr-again': [2, 4]},
+    // merged: merges done; join: progress of the one under way; seen: the round whose counts are shown.
     state(step, f) {
-      // merged: how many merges are complete; join: progress of the one under way; seen: the
-      // round whose counts the board shows; drop: progress of the board from one round to the next.
-      const s = {merged: 0, join: 0, seen: 0, drop: 1, win: false};
-      if (step === 1) { s.win = true; s.join = span(f, 0.35, 0.8); }
-      if (step === 2) { s.merged = 1; s.seen = 1; s.drop = span(f, 0.15, 0.7); }
-      if (step === 3) { s.win = true; s.merged = f < 0.5 ? 1 : 2; s.join = f < 0.5 ? span(f, 0.12, 0.45) : span(f, 0.62, 0.95); s.seen = s.merged; }
-      if (step === 4) { s.merged = 3; s.seen = 3; s.win = f > 0.25; s.join = span(f, 0.45, 0.85); }
-      if (step === 5) { s.merged = 4; s.seen = 4; s.win = true; s.join = span(f, 0.35, 0.8); }
-      if (step === 6) { s.merged = 5; s.seen = 5; s.drop = span(f, 0.05, 0.3); }
-      if (s.join === 1) { s.merged += 1; s.join = 0; s.win = false; }
+      const s = {merged: 0, join: 0, seen: 0, drop: 1, hot: false};
+      if (step === 1) { s.hot = true; s.join = span(f, 0.3, 0.7); }
+      if (step === 2) { s.merged = 1; s.seen = 1; s.drop = span(f, 0.15, 0.6); }
+      if (step === 3) { const second = f >= 0.42; s.hot = f < 0.85; s.merged = second ? 2 : 1; s.join = second ? span(f, 0.5, 0.8) : span(f, 0.08, 0.38); s.seen = 1; if (f >= 0.85) { s.merged = 3; s.join = 0; s.seen = 3; } }
+      if (step === 4) { s.merged = 3; s.seen = 3; s.hot = true; s.join = span(f, 0.1, 0.45); }
+      if (s.join === 1) { s.merged += 1; s.join = 0; s.hot = false; }
       return s;
     },
     publish: s => ({merged: s.merged, round: s.seen + 1, pieces: rounds[s.merged].pieces.map(row => row.map(p => p.text).join('|')).join(' ')}),
-    label: s => rounds[s.merged].pieces.map((row, w) => `${root.dataset.words.split(' ')[w]}, ${freq[w]} times: ${row.map(p => html(p.text)).join(', ')}`).join('; ')
-      + `. ${s.merged} of ${budget} merges made.`,
+    label: s => rounds[s.merged].pieces.map((row, w) => `${plain[w]}, ${freq[w]} times: ${row.map(p => tidy(p.text)).join(', ')}`).join('; ') + `. w+e counts ${count(s.seen, tracked)} and l+o counts ${count(s.seen, rival)}.`,
     picture(s, m, pen, step) {
-      const now = rounds[s.merged], x = at => m.x + at * m.w, gap = 4;
-      const active = now.pair && s.win ? now.pair : null;
+      const wide = m.viewBox[0] > 600, now = rounds[s.merged], X = at => m.x + at * m.w, gap = 4, active = now.pair && s.hot ? now.pair : null, shine = [[1, 1, 1, 0.3], [0.3, 0.3, 1, 1], [0.3, 1, 1, 0.3], [1, 1, 1, 1], [1, 1, 0.3, 0.3]][step];
       now.pieces.forEach((row, w) => {
-        const y = m.y + w * m.row, mid = y + m.h / 2 + 5;
-        pen.text(m.name, mid, `${freq[w]} ×`, 'm-strong m-input', {anchor: 'start'});
-        // Arcs join the letters of the two pairs we follow; each carries its word's count.
-        row.slice(1).forEach((right, i) => {
-          const left = row[i], which = [tracked, rival].findIndex(p => p[0] === left.text && p[1] === right.text);
-          if (which < 0) return;
-          const from = x(left.at + left.size / 2), to = x(right.at + right.size / 2), cls = which ? 'pr-rival' : 'pr-tracked';
-          pen.path(`M${from} ${y - 3}C${from} ${y - 15} ${to} ${y - 15} ${to} ${y - 3}`, cls, {'data-mark': `arc-${which}-${w}`});
-          pen.text((from + to) / 2, y - 17, `${freq[w]}`, `m-strong ${cls}-text`, {size: 13});
-        });
+        const y = m.y + w * m.row, opacity = shine[w]; pen.text(m.name, y + m.h / 2 + 6, `${freq[w]} ×`, 'm-strong', {anchor: 'start', opacity, size: wide ? 17 : 15});
         row.forEach((piece, i) => {
-          const joins = active && row[i + 1] && piece.text === active[0] && row[i + 1].text === active[1];
-          const joined = active && row[i - 1] && row[i - 1].text === active[0] && piece.text === active[1];
-          const hot = joins || joined, close = s.join * gap / 2 * (hot ? 1 : 0);
-          const left = x(piece.at) + gap / 2 - (joined ? close : 0), right = x(piece.at + piece.size) - gap / 2 + (joins ? close : 0);
-          pen.rect(left, y, right - left, m.h, `pr-tile${hot ? ' is-hot' : ''}${piece.size > 1 ? ' is-merged' : ''}`, {rx: 5, 'data-mark': `piece-${w}-${piece.at}`});
-          pen.text((left + right) / 2, mid, html(piece.text), `m-input${piece.size > 1 ? ' m-strong' : ''}`, {size: piece.text === marker ? 13 : m.font});
+          const joins = active && row[i + 1] && piece.text === active[0] && row[i + 1].text === active[1], joined = active && row[i - 1] && row[i - 1].text === active[0] && piece.text === active[1], close = s.join * gap / 2 * (joins || joined ? 1 : 0), left = X(piece.at) + gap / 2 - (joined ? close : 0), right = X(piece.at + piece.size) - gap / 2 + (joins ? close : 0), end = piece.text === marker;
+          pen.rect(left, y, right - left, m.h, `pr-tile${joins || joined ? ' is-hot' : ''}${piece.size > 1 ? ' is-merged' : ''}${end ? ' is-end' : ''}`, {rx: 6, opacity, 'data-mark': `piece-${w}-${piece.at}`}); pen.text((left + right) / 2, y + m.h / 2 + 6, tidy(piece.text), end ? 'm-note' : 'm-strong', {size: end ? 13 : m.font, opacity});
         });
+        // A bracket under every place where one of the two pairs still stands side by side.
+        row.slice(1).forEach((right, i) => { const left = row[i], which = [tracked, rival].findIndex(p => p[0] === left.text && p[1] === right.text); if (which < 0 || which === 1 && step === 1) return; const a = X(left.at) + 6, b = X(right.at + right.size) - 6, cls = which ? 'pr-rival' : 'pr-tracked'; pen.path(`M${a} ${y + m.h + 4}v6H${b}v-6`, cls, {opacity, 'data-mark': `pair-${which}-${w}`}); });
       });
-      // The board: the leading pair of this round, then the two pairs we follow.
-      const b = m.board, shown = rounds[Math.min(s.seen, budget - 1)];
-      const rows = [{pair: step === 0 ? null : s.seen === 2 && step === 3 ? rounds[2].pair : shown.pair, cls: 'pr-top'}, {pair: tracked, cls: 'pr-tracked'}, {pair: rival, cls: 'pr-rival'}];
-      if (step === 2) rows[0].pair = rounds[1].pair;
-      pen.text(b.x, b.y - 18, s.seen >= budget ? 'after the last merge' : `counts, round ${s.seen + 1}`, 'm-note', {anchor: 'start', size: 13.5});
-      rows.forEach(({pair, cls}, i) => {
-        const y = b.y + i * b.row;
-        if (!pair || (i === 0 && (pair.join() === rival.join() || s.seen >= budget))) return;
-        const value = s.seen >= budget ? 0 : count(s.seen, pair), before = s.seen > 0 ? count(s.seen - 1, pair) : value;
-        const length = i === 0 ? value : before + (value - before) * s.drop;
-        const wins = s.win && active && pair.join() === active.join();
-        pen.text(b.x, y + 16, name(pair), `m-strong ${cls}-text`, {anchor: 'start'});
-        if (i === 1 && s.seen > 0) pen.rect(b.x + b.label, y, count(0, pair) * b.unit, 22, 'pr-was', {rx: 4});
-        pen.rect(b.x + b.label, y, length * b.unit, 22, `${cls}-bar${wins ? ' is-next' : ''}`, {rx: 4, 'data-mark': `count-${i}`});
-        const label = value === 0 ? (i === 2 ? 'merged' : 'gone') : String(value);
-        pen.text(b.x + b.label + (i === 1 && s.seen > 0 ? count(0, pair) : Math.max(length, 0)) * b.unit + 9, y + 16, label, 'm-strong', {anchor: 'start', value: `count-${i}`});
+      const b = m.board, lead = rounds[s.seen]; pen.text(b.x, b.y, step && s.merged > s.seen ? 'just merged' : 'most common', 'm-note', {anchor: 'start', size: wide ? 16 : 14}); pen.text(b.x + (wide ? 116 : 100), b.y, step === 0 ? '?' : `${name(lead.pair)}, ${lead.top}`, 'm-strong', {anchor: 'start', size: wide ? 20 : 17, value: 'lead'});
+      [[tracked, 'pr-tracked', 'w+e'], [rival, 'pr-rival', 'l+o']].forEach(([pair, cls, title], i) => {
+        const y = b.y + (wide ? 44 : 26) + i * (wide ? 66 : 52), value = count(s.seen, pair), old = s.seen ? count(0, pair) : value, length = old + (value - old) * s.drop, gone = i === 1 && s.merged >= 4;
+        pen.text(b.x, y + 24, title, `m-strong ${cls}-text`, {anchor: 'start', size: wide ? 21 : 18}); if (value !== old || i === 0) pen.rect(b.x + b.label, y, old * b.unit, 34, 'pr-was', {rx: 4}); pen.rect(b.x + b.label, y, length * b.unit, 34, `${cls}-bar`, {rx: 4, 'data-mark': `count-${i}`});
+        pen.text(b.x + b.label + 12, y + 24, gone ? 'merged' : String(s.drop === 1 ? value : Math.round(length)), 'pr-on m-strong', {anchor: 'start', size: 19, value: `count-${i}`}); if (i === 0 && s.seen && s.drop === 1) pen.text(b.x + b.label + value * b.unit + 12, y + 23, `was ${old}`, 'm-note', {anchor: 'start', size: wide ? 16 : 14});
       });
-      // The merges made so far, in order.
-      if (s.merged > 0) {
-        pen.text(m.name, m.chips.y, 'merged', 'm-note', {anchor: 'start', size: 13.5});
-        pen.text(m.chips.x, m.chips.y, rounds.slice(0, s.merged).map(r => name(r.pair)).join(m.viewBox[0] > 600 ? '   →   ' : ' → '), 'm-strong', {anchor: 'start', size: m.viewBox[0] > 600 ? 14.5 : 12.5, value: 'merges', 'xml:space': 'preserve'});
-      }
     }
   };
 });

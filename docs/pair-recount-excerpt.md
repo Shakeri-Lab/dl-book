@@ -9,14 +9,12 @@ describe a picture, a timetable, a caption or a test, this section replaces them
 question and the teaching boundary still hold.
 
 1. *Predict.* The most common pair merges first. Will w+e (8) merge before l+o (7)?
-2. *Merge 1.* e+s appears 9 times, the most of all, so it becomes one piece.
-3. *Recount.* Count again. In “newest”, e now belongs to es: w+e drops from 8 to 2.
-4. *Merges 2 and 3.* The next two merges, also at 9, build the ending est</w>.
-5. *Merge 4.* Count again. l+o leads with 7, so it merges. w+e is still at 2.
-6. *Merge 5.* One more merge joins lo and w. Now “low” is a single piece.
-7. *Takeaway.* Every merge changes the counts, so the loop counts again before each one.
+2. *First merge.* Another pair is even more common: e+s appears 9 times and merges first.
+3. *Count again.* Now “newest” has lost its loose e. w+e drops from 8 to 2.
+4. *Two more.* Two more merges finish the ending “est”. Now l+o leads with 7.
+5. *Takeaway.* l+o merges and w+e does not. Every merge changes the counts, so count again.
 
-Runs 40 seconds. Computed here: The chapter's loop is run on its four words. The counts of w+e, 8 and then 2, of l+o, 7, and the five merges are computed, with ties resolved as in the chapter.
+Runs 34 seconds. Computed here: The chapter's loop is run on its four words. The counts of w+e, 8 and then 2, of l+o, 7, and the leading pair of each round are computed, with ties resolved as in the chapter. The picture stops after the fourth merge, l+o; the text states the fifth.
 Tests: `scripts/test_pair_recount_excerpt.cjs`.
 
 <!-- current-version:end -->

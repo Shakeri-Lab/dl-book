@@ -6,17 +6,16 @@
 Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
 `docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
 describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
-question and the teaching boundary still hold.
+teaching boundary still hold. The question is now where the score says nothing at all: on a flat top and in the valley.
 
-1. *Predict.* The score points uphill in density. What is it halfway between two humps?
-2. *Pulls.* Take x = −1. Each hump’s center pulls the point toward itself.
-3. *Weights.* Weight each pull by how likely that hump is to have made the point.
-4. *Sum.* Add the two. At −1 the score points left, up the nearer hump.
-5. *Middle.* In the middle, the two pulls are equal and opposite. The score is zero.
-6. *Right side.* Past the middle, the right hump takes over and the arrow flips.
-7. *Takeaway.* The score points uphill everywhere. In the valley between humps it is zero.
+1. *Predict.* The score points uphill in density. Which way does it point at this spot?
+2. *Slope.* Uphill is to the left, so the score is negative: −1.8.
+3. *Outside.* From outside it points back in. The farther out, the stronger: +2.7.
+4. *Top.* On top of a hump the ground is flat. The score is 0.
+5. *Valley.* In the valley both humps pull equally hard. The score is 0 here too.
+6. *Takeaway.* The score leads uphill from everywhere, except from a flat top or valley.
 
-Runs 38 seconds. Computed here: The pull of each hump, its share and the resulting score are computed from the declared two-hump density while x moves from -1 through 0 to the right.
+Runs 37 seconds. The reader may set one value: "Try your own point x". Computed here: The score is computed from the declared two-hump density at x = -1 (-1.77), -3.5 (2.67), -2 (0) and 0 (0), where the pulls are -1.78 and 1.78, and at any x between -5 and 5 that the reader chooses.
 Tests: `scripts/test_score_field_excerpt.cjs`.
 
 <!-- current-version:end -->

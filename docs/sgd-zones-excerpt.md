@@ -8,14 +8,13 @@ Redrawn as one picture with named steps on `window.BookScene` (`interactives/sha
 describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
 question and the teaching boundary still hold.
 
-1. *Predict.* Five batches of four examples each give a gradient. When will they agree?
-2. *Far.* Far from the minimum, all five arrows point about the same way.
+1. *Predict.* Five small batches each suggest a direction to walk. When do they agree?
+2. *Far.* Far from the minimum, all five arrows point almost the same way.
 3. *Walk.* Walk toward the minimum, one batch per step.
 4. *Near.* Near the minimum, the same five batches point in every direction.
-5. *Wander.* The noise never got smaller. The true gradient did, so the walk just wanders.
-6. *Takeaway.* Near the minimum the noise wins, so the learning rate has to shrink.
+5. *Takeaway.* The noise stays the same, but the true gradient fades. That is why steps must shrink.
 
-Runs 39 seconds. Computed here: Twenty declared points in five batches of four, whose residuals make (-2, 1.5) the exact optimum and give every batch the same noise wherever the weights are. The walk takes 25 steps at the declared rate 0.12, and all arrows share one scale.
+Runs 33 seconds. Computed here: Twenty declared points in five batches of four, whose residuals make (-2, 1.5) the exact optimum and give every batch the same noise wherever the weights are. The walk starts at (-0.7, 1.05) and is shown for 10 steps at the declared rate 0.12. All arrows share one scale, on which the widest is 8.8 degrees off at the start.
 Tests: `scripts/test_sgd_zones_excerpt.cjs`.
 
 <!-- current-version:end -->

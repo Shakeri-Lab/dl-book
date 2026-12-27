@@ -1,13 +1,17 @@
 # Rolling post-v1.4: animations that can be followed at first sight
 
-- **All 53 animations are redrawn.** Each is one picture in five to eight named steps. The first step asks a
+- **All 53 animations are redrawn.** Each is one picture in five to seven named steps. The first step asks a
   question, each following one changes one thing, and the last states the takeaway. A step has one sentence of at
   most sixteen words and rests until it can be read.
 - **Controls.** `Back` and `Next` move by step, the scrubber marks the steps, and playback starts at normal speed.
   Reduced motion shows each finished step.
 - **On the pictures.** Labels of at least 13 px (about 12 px on phones), two or three significant digits, plain names,
   one formula. Every scene has its own phone layout. Exact values are in the transcripts.
-- **Sliders.** Sixteen scenes let the reader set one value.
+- **Sliders.** Seventeen scenes let the reader set one value.
+- **Six scenes redrawn a second time.** XOR now has a clear gap on both sides of the cut. Momentum carries its next step
+  as an arrow on the ball. The batch-noise scene shows five arrows far from the minimum, five near it, then both. The
+  score is one arrow on the curve, with a slider for the point. LayerNorm and BatchNorm take five steps instead of
+  eight, on a colored table. Pair counting follows w+e from its first count to the merge that passes it by.
 - **One way to build a scene.** `window.BookScene` in `interactives/shared/playback.js` replaces the drawing code that
   each scene used to carry. Chapter 7's convolution scene uses the shared player too, so its
   own filter and loader (`filters/convolution-excerpt.lua`, `interactives/convolution/loader.js`) are removed. Its example
