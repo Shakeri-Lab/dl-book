@@ -9,9 +9,9 @@
   one formula. Every scene has its own phone layout. Exact values are in the transcripts.
 - **Sliders.** Sixteen scenes let the reader set one value.
 - **One way to build a scene.** `window.BookScene` in `interactives/shared/playback.js` replaces the drawing code that
-  each scene used to carry. Chapter 7's convolution scene uses the shared player too, so
-  `filters/convolution-excerpt.lua` and `interactives/convolution/loader.js` are no longer used. Its example is now a
-  five-by-six image with one vertical edge.
+  each scene used to carry. Chapter 7's convolution scene uses the shared player too, so its
+  own filter and loader (`filters/convolution-excerpt.lua`, `interactives/convolution/loader.js`) are removed. Its example
+  is now a five-by-six image with one vertical edge.
 - **Tests.** `scripts/html-tests/scene-suite.cjs` holds the checks every scene shares. Each scene's own suite recomputes
   its numbers, and its check question, in a different way from the player. Kernel weighting and BERT's ledger have their
   own test files.

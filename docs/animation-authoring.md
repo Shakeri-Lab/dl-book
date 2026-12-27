@@ -756,8 +756,6 @@ the wide one. Look at both, at the end of every step, before a scene ships.
   need not acquire a `cell-` prefix. Do not use two `after-cell` entries on the
   same target: repeated insertion reverses their order. Use distinct insertion
   points and check both players initialize in actual document order.
-  `filters/convolution-excerpt.lua` and `interactives/convolution/loader.js` belonged to the first
-  convolution player and are no longer used.
 - `interactives/_template/`: a small working scene to copy, with a README naming the four places
   a scene must be registered (manifest entry, `_quarto.yml` resources, its test file, its
   record). Nothing here is rendered: no manifest entry names it.
