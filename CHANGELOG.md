@@ -1,3 +1,15 @@
+# Rolling post-v1.4: four more animations
+
+- **Chapter 11, `own-words`.** One recorded error of the chapter's model: in use it reads its own mistake back, in
+  training it reads the true text.
+- **Chapter 14, `look-back`.** The causal mask removes the weights on later words, and each row is rescaled to 100%.
+- **Chapter 17, `thin-patch`.** LoRA's correction as a multiplication table of two thin tables, with a slider for the
+  rank.
+- **Chapter 19, `noise-walk`.** Twelve points walk through the chapter's noise schedule into noise, and twelve new ones
+  walk back into the two clusters.
+- **Counts.** The book has 59 animations, and 20 have a slider.
+- **Unchanged.** Chapter text, figures, code and recorded output.
+
 # Rolling post-v1.4: two new animations, four redrawn
 
 - **New in Chapter 13.** `key-match` compares one query with three keys: agreement in each column, a score per row,
