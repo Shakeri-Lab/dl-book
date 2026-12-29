@@ -45,13 +45,13 @@ Tests: `scripts/test_quantization_grid_excerpt.cjs`.
 ### `lstm-valves-excerpt`
 
 1. *Predict.* An LSTM carries a memory. If its output gate closes, is the memory lost?
-2. *Forget.* The forget gate is half open. It keeps half of the old memory: 0.5.
+2. *Forget.* The forget gate is half open. Half of the old memory gets through: 0.5.
 3. *Add.* The input gate opens and adds the new value 0.5. The memory is 1.0.
 4. *Show.* The output gate is half open. It shows part of the memory: 0.38.
 5. *Close.* Now the output gate closes. The output is 0, and the memory still holds 1.0.
-6. *Takeaway.* Three gates decide what the memory forgets, what it adds and what it shows.
+6. *Takeaway.* Three gates decide what the memory keeps, what it adds and what it shows.
 
-Runs 39 seconds. Computed here: The gate openings 1, 0.5 and 0, the old memory 1.0 and the new value 0.5 are round examples; the chapter prints none. The memory 1.0 and the output 0.38, half of tanh(1), are computed.
+Runs 38 seconds. The reader may set one value: "Open the output gate". Computed here: The gate openings 1, 0.5 and 0, the old memory 1.0 and the new value 0.5 are round examples; the chapter prints none. The memory 1.0 and the output, the opening times tanh(1), are computed: 0.38 when half open, 0.76 when fully open, and any opening the reader chooses.
 Tests: `scripts/test_lstm_valves_excerpt.cjs`.
 
 <!-- current-version:end -->

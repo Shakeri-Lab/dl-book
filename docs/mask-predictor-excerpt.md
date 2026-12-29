@@ -1,22 +1,21 @@
 # Completion mask / next-token predictor receipt
 
 <!-- current-version:start -->
-## Current version, December 27, 2026
+## Current version, December 29, 2026
 
 Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
 `docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
 describe a picture, a timetable, a caption or a test, this section replaces them; the source hashes, the
 question and the teaching boundary still hold.
 
-1. *Predict.* “why” ends the prompt. Is the prediction made at that slot scored?
-2. *Predictions.* At every slot, the model predicts the next word.
-3. *Shift.* So the targets are the same words, moved one slot to the left.
-4. *Mask.* A prediction is scored when its target belongs to the answer.
-5. *Boundary.* So “why” is scored: it must predict “birds”, the first word of the answer.
-6. *Audit.* Change every unscored prediction, and the total does not move.
-7. *Takeaway.* The mask follows the word being predicted, one slot ahead of the prediction.
+1. *Predict.* “why” ends the prompt. Is the guess made at that word graded?
+2. *Guess.* At every word, the model guesses the next one.
+3. *Grade.* A guess is graded when it lands on a word of the answer.
+4. *Border.* So the guess made at “why” is graded. It must say “birds”.
+5. *Test.* Change all the other guesses, and the score stays the same.
+6. *Takeaway.* A guess counts by the word it lands on, one word ahead.
 
-Runs 38 seconds. Computed here: The word-level example is drawn from the chapter's two rows of token numbers and masks. Which predictions count is computed from the mask of the next slot. No probability or loss value is invented.
+Runs 36 seconds. Computed here: The word-level example is drawn from the chapter's two rows of token numbers and masks. Which guesses are graded is computed from the mask of the next word. No probability or loss value is invented.
 Tests: `scripts/test_mask_predictor_excerpt.cjs`.
 
 <!-- current-version:end -->

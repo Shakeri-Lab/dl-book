@@ -7,7 +7,7 @@ const {entry, chapterSource, numbers, fixture} = require('./html-tests/excerpt-h
 const {registerSceneSuite} = require('./html-tests/scene-suite.cjs');
 
 const NAME = 'mask-predictor', scene = entry(NAME);
-registerSceneSuite(NAME, {witness: /one slot ahead of the prediction/, anchors: ['mask-predictor-playback-help'], wide: [713, 316], narrow: [330, 398]});
+registerSceneSuite(NAME, {witness: /lands on, one word ahead/, anchors: ['mask-predictor-playback-help'], wide: [713, 256], narrow: [330, 366]});
 
 const declared = f => {
   const names = f.root.dataset.tokenLabels.split('|'), ids = numbers(f.root.dataset.tokensA);
@@ -16,44 +16,32 @@ const declared = f => {
 // The helper's own slices: targets are tokens[1:], and mask[1:] weights them.
 const scoredSlots = ({mask}) => mask.slice(1).flatMap((bit, slot) => bit ? [slot] : []);
 const marks = (f, name) => [...f.root.querySelectorAll(`[data-drawing] [data-mark^="${name}-"]`)].map(node => Number(node.dataset.mark.replace(`${name}-`, '')));
-const end = index => (scene.beats[index + 1] ?? scene.duration) - 0.01;
+const end = index => (scene.beats[index + 1] ?? scene.duration) - 0.01, points = node => node.getAttribute('d').match(/-?[\d.]+/g).map(Number);
+const verdicts = f => [...f.root.querySelectorAll('[data-drawing] [data-value^="verdict-"]')].map(node => node.textContent);
 
 test('mask predictor: tokens and mask are the audit\'s first sequence', t => {
   const d = declared(fixture(t, NAME)), source = chapterSource(NAME);
-  assert(source.includes(`[${d.ids.join(', ')}],`));
-  assert(source.includes(`[${d.mask.map(bit => bit ? 'True' : 'False').join(', ')}],`));
-  assert(source.includes('return (next_token_logps * response_mask[:, 1:]).sum(dim=1)'));
-  assert.deepEqual(scoredSlots(d), [2, 3, 4]);
+  assert(source.includes(`[${d.ids.join(', ')}],`)); assert(source.includes(`[${d.mask.map(bit => bit ? 'True' : 'False').join(', ')}],`));
+  assert(source.includes('return (next_token_logps * response_mask[:, 1:]).sum(dim=1)')); assert.deepEqual(scoredSlots(d), [2, 3, 4]);
 });
-test('mask predictor: the targets are the words moved one slot left, colors included', t => {
-  const f = fixture(t, NAME, {width: 713}), d = declared(f); f.load(); f.open();
-  f.seek(end(1)); assert.deepEqual(marks(f, 'target'), []);
-  f.seek(end(2));
-  const x = name => Number(f.$(`[data-drawing] [data-mark="${name}"]`).getAttribute('x'));
-  for (let slot = 0; slot < d.words.length - 1; slot++) {
-    assert.equal(x(`target-${slot}`), x(`read-${slot}`), 'a target stands under the slot that predicts it');
-    assert.equal(f.$(`[data-mark="target-${slot}"]`).classList.contains('is-answer'), Boolean(d.mask[slot + 1]));
-  }
-  assert.equal(marks(f, 'target').includes(-1), false, 'the first word falls off the left end');
+test('mask predictor: every hop starts at its word and lands on the next one', t => {
+  const f = fixture(t, NAME, {width: 713}), d = declared(f); f.load(); f.open(); f.seek(end(0)); assert.deepEqual(marks(f, 'hop'), []); f.seek(end(1)); assert.deepEqual(marks(f, 'hop'), d.words.slice(1).map((_, i) => i));
+  const box = i => { const n = f.$(`[data-mark="word-${i}"]`), x = Number(n.getAttribute('x')); return [x, x + Number(n.getAttribute('width')), Number(n.getAttribute('y'))]; };
+  for (const i of marks(f, 'hop')) { const from = points(f.$(`[data-mark="hop-${i}"]`)), tip = points(f.$(`[data-mark="tip-${i}"]`)), [a, b, top] = box(i), [c, e] = box(i + 1); assert(from[0] > a && from[0] < b, `hop ${i} leaves its word`); assert(tip[4] > c && tip[4] < e, `hop ${i} lands on the next word`); assert(tip[5] < top && top - tip[5] < 12); }
 });
-test('mask predictor: a slot is scored exactly when its target is in the answer', t => {
-  const f = fixture(t, NAME), d = declared(f), slots = scoredSlots(d); f.load(); f.open();
-  f.seek(end(2)); assert.deepEqual(marks(f, 'score'), []); assert.equal(f.root.dataset.scored, '');
-  for (const step of [3, 4, 5, 6]) {
-    f.seek(end(step));
-    assert.deepEqual(marks(f, 'score'), slots); assert.equal(f.root.dataset.scored, slots.join(' '));
-    assert.equal(f.root.querySelectorAll('[data-value^="gate-"]').length, d.words.length - 1 - slots.length);
-  }
+test('mask predictor: a hop is graded exactly when its landing word is in the answer', t => {
+  const f = fixture(t, NAME), d = declared(f), slots = scoredSlots(d); f.load(); f.open(); f.seek(end(1)); assert.deepEqual(marks(f, 'graded'), []); assert.equal(f.root.dataset.scored, '');
+  for (const step of [2, 3, 4, 5]) { f.seek(end(step)); assert.deepEqual(marks(f, 'graded'), slots); assert.equal(f.root.dataset.scored, slots.join(' ')); assert.deepEqual(verdicts(f), d.words.slice(1).map((_, i) => slots.includes(i) ? 'graded' : step === 4 ? 'changed' : 'not graded')); }
 });
-test('mask predictor: the boundary slot holds a prompt word and is scored for an answer word', t => {
-  const f = fixture(t, NAME), d = declared(f), slot = d.mask.indexOf(1) - 1; f.load(); f.open();
-  assert.equal(d.mask[slot], 0); assert(scoredSlots(d).includes(slot));
-  f.seek(end(4)); const said = f.$('[data-caption]').textContent;
-  assert(said.includes(d.words[slot]) && said.includes(d.words[slot + 1])); assert(f.$('.mp-focus'));
+test('mask predictor: the hop over the border leaves a prompt word and is graded for an answer word', t => {
+  const f = fixture(t, NAME), d = declared(f), slot = d.mask.indexOf(1) - 1; f.load(); f.open(); assert.equal(d.mask[slot], 0); assert(scoredSlots(d).includes(slot));
+  f.seek(end(0)); assert.equal(f.$('.is-asked').dataset.mark, `word-${slot}`); f.seek(end(3)); const said = f.$('[data-caption]').textContent; assert(said.includes(`“${d.words[slot]}”`) && said.includes(`“${d.words[slot + 1]}”`)); assert.equal(f.$('.is-star').dataset.mark, `hop-${slot}`);
 });
-test('mask predictor: only unscored predictions change in the audit step', t => {
-  const f = fixture(t, NAME), d = declared(f); f.load(); f.open();
-  f.seek(end(5));
-  assert.equal(f.root.querySelectorAll('.mp-changed').length, d.words.length - 1 - scoredSlots(d).length);
-  assert.doesNotMatch(f.$('[data-drawing]').textContent, /\d\.\d/, 'no probability is invented');
+test('mask predictor: only ungraded guesses change in the test step, and no probability is invented', t => {
+  const f = fixture(t, NAME), d = declared(f); f.load(); f.open(); const shapes = () => marks(f, 'hop').map(i => f.$(`[data-mark="hop-${i}"]`).getAttribute('d')); f.seek(end(3)); const before = shapes(); f.seek(end(4)); const after = shapes();
+  assert.deepEqual(after.flatMap((d2, i) => d2 === before[i] ? [i] : []), scoredSlots(d)); assert.equal(f.$('[data-value="score"]').textContent, 'score: unchanged'); assert.doesNotMatch(f.$('[data-drawing]').textContent, /\d\.\d/);
+  assert(chapterSource(NAME).includes('inactive_predictors = ~response_mask[:, 1:]'));
+});
+test('mask predictor: the second sequence of the audit has four graded guesses, as the notes say', t => {
+  const f = fixture(t, NAME); assert(chapterSource(NAME).includes('[False, False, True, True, True, True, False],')); assert.equal(scoredSlots({mask: [0, 0, 1, 1, 1, 1, 0]}).length, 4); assert.match(f.$('.mechanism-scope').textContent, /four guesses are graded/);
 });
