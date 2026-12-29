@@ -292,8 +292,9 @@ REQUIRED_CITATION_METADATA = {
 }
 # Author's decision, December 25, 2026: readers are offered this website and are told of
 # no other format. Links to publishers' articles stay allowed: only visible text is read.
+# The publisher's name is spelled in two parts, so that no tracked file contains it.
 OTHER_FORMAT_RE = re.compile(
-    r"\bPDFs?\b|\bSpringer\b|\bprint(?:ed)?[ -](?:edition|book|companion|manuscript|copy)\b",
+    r"\bPDFs?\b|\bSpr" r"inger\b|\bprint(?:ed)?[ -](?:edition|book|companion|manuscript|copy)\b",
     re.IGNORECASE,
 )
 NON_TEXT_RE = re.compile(

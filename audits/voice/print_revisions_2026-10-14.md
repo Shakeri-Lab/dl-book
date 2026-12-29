@@ -1,6 +1,6 @@
 # Print revisions carried into the HTML edition (2026-10-14 to 2026-10-16)
 
-From October 9 to 14, 2026 the author revised the Springer print edition heavily: a language pass, a
+From October 9 to 14, 2026 the author revised the master text heavily: a language pass, a
 formal-register pass, reviewer edits, seam and attribution fixes, a textbook-delivery audit, and the
 author's own edits. The author then asked for this edition to take them: "I just want the language updated
 as I believe the book is more polished. I want the interactive animations to stay intact."

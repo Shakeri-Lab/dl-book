@@ -85,8 +85,7 @@
 
 # Rolling post-v1.4: the print edition's corrections of October 19 and the beta-reader edits of October 17 and 18
 
-- **What carried over.** The two sets of review corrections the author had written to the Springer print
-  master on October 19, 2026, and the print changes that fell between the October 14 and October 18
+- **What carried over.** The two sets of review corrections the author had written to the master text on October 19, 2026, and the print changes that fell between the October 14 and October 18
   carries: the beta readers' edits of October 17 (Chapters 1 to 7, with the matching rename in Chapter 12)
   and of October 18 morning (Chapters 8 to 13), and the author's unrecorded edits of October 18 to Chapter
   14 and the Part I page. They make up 698 entries: 394 applied, 35 applied in part, 70 already here, 185
@@ -126,7 +125,7 @@
 
 # Rolling post-v1.4: the print edition's notation, rules and density passes (October 18, 2026)
 
-- **What carried over.** Three passes the author approved for the Springer print edition on October 18,
+- **What carried over.** Three passes the author approved for the master text on October 18,
   2026: a notation pass (print rules R2 and R3), the rules pass for Chapters 4, 6 and 9, and a density
   pass that reduced what print carries while keeping every idea. The per-row record is
   `audits/voice/print_revisions_2026-10-18.md`.
@@ -147,7 +146,7 @@
 
 # Rolling post-v1.4: the print edition's language pass (October 9 to 14, 2026)
 
-- **What carried over.** The Springer print edition's revisions of October 9 to 14, 2026: a language
+- **What carried over.** The master text's revisions of October 9 to 14, 2026: a language
   pass, a formal-register pass, reviewer edits, seam and attribution fixes, a textbook-delivery audit,
   and the author's own edits. They make up 653 ledger entries, one per changed paragraph group. 482
   were applied and 79 applied in part. 48 were print-specific (companion lists, listings, the grey
@@ -187,7 +186,7 @@
 
 # Rolling post-v1.4: the print edition's additions of October 9, 2026
 
-- **What carried over.** The new material the author approved for the Springer print edition on
+- **What carried over.** The new material the author approved for the master text on
   October 9, 2026 (items 1 to 8 of the Frontiers list and three pieces the author asked for), in
   Chapters 2, 13, 16, 17, 21 and 22 and Appendix E. The wording is print's.
 - **Chapter 16.** The score written as one learned matrix $W_QW_K^\top$, with the row-softmax caveat
@@ -220,7 +219,7 @@
 
 # Rolling post-v1.4: the print edition's later revisions (October 8, 2026)
 
-- **What carried over.** The Springer print edition's revisions of October 6 to 8, 2026: the 397
+- **What carried over.** The master text's revisions of October 6 to 8, 2026: the 397
   entries of its HTML ledger that the October 5 pass did not decide. 186 were applied, some in part.
   Another 2 were superseded by a later entry, and 11 were declined under the author's rulings. 152
   were print-specific (prose versions of experiments that this edition shows as code, listings,
@@ -261,7 +260,7 @@
 
 # Rolling post-v1.4: the print edition's language revisions (October 5, 2026)
 
-- **What carried over.** The Springer print edition's revisions through October 5, 2026, read
+- **What carried over.** The master text's revisions through October 5, 2026, read
   from its HTML ledger (1,161 text entries). 538 were applied. Another 19 were superseded by a later
   entry, and 43 were declined under the author's rulings. 581 were print-specific (companion
   pointers, listings, layout, figure citations); one was already on main. Three wait for the
@@ -379,14 +378,14 @@
 # Rolling post-v1.4: the book PDFs are retired (September 30, 2026)
 
 - **No more book PDFs.** The print, continuous and press editions are no longer built.
-  The print edition moves to a separate Springer SNmono manuscript. Removed: the screen
+  The master text moves to a separate repository. Removed: the screen
   and press profiles (`_quarto-screen.yml`, `_quarto-press.yml`), the outline-fixpoint
   renderer (`scripts/render_pdf_profiles.py`), the PDF audit (`scripts/audit_pdf.py`) and
   the frozen-figure helper (`scripts/materialize_frozen_pdf_assets.py`). The contract audit
   fails if any of them returns, and it no longer requires the PDF cover hook or the PDF
   title-page date. The website was already HTML-only; nothing a reader sees changes.
 - **What stays.** Each chapter's TeX freeze (`tex.json` and `figure-pdf/`) stays, because
-  the Springer manuscript is converted from it. The `pdf` format in `_quarto.yml` stays
+  the master text is converted from it. The `pdf` format in `_quarto.yml` stays
   only so that rendering a chapter keeps that freeze current, and the frozen-stdout audit
   still compares the HTML and TeX freezes. It now also fails when the two come from
   different source (their hashes differ), which an `--to html` chapter render after a

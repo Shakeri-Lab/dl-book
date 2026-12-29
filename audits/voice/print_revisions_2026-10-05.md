@@ -1,6 +1,6 @@
 # Print revisions carried into the HTML edition (ledger of 2026-10-05)
 
-The Springer print edition's language revisions, read from the print workspace's
+The master text's language revisions, read from the print workspace's
 `reports/html-ledger.json` and carried into this edition on branch `print-revisions-2026-10`.
 Part 1 lists every changed passage between `9e35241` and `7aeab7d`, original beside new, from the
 real diff. **Source** names the commit that wrote the new text (a chapter's unit, the notation
@@ -27,7 +27,7 @@ decision and reason. The house rules the pass applied are VOICE.md D12.
 | How to read this book | **Claim.** What does the output actually support, and which tempting conclusion does it leave unproven? An assistant that writes code you cannot audit has cost you the competence you came here for. The standard throughout is that you own every line you run. | **Claim.** What does the experiment actually establish, and which tempting conclusions remain unproven? Apply these questions whether you wrote the code by hand, borrowed it from a repository, or generated it with an AI assistant. Assistants now write plausible PyTorch in seconds, so syntax is no longer the bottleneck → **auditing is**. An assistant that writes code you cannot audit costs you the very competence you came here to build. | preface |
 | How to read this book | [If you are taking the course, the [lecture videos](https://www.youtube.com/playlist?list=PLwZv_wzaKu3vzW88m6ASKemCTb70ukycH) and [course-site self-checks](https://shakeri-lab.github.io/dl-course-site/) complement this loop.]{.content-hidden when-profile="press"} | [If you are taking the course, the [lecture videos](https://www.youtube.com/playlist?list=PLwZv_wzaKu3vzW88m6ASKemCTb70ukycH) and [course-site self-checks](https://shakeri-lab.github.io/dl-course-site/) complement this loop.]{.content-hidden when-profile="press"} For a first pass, read the opening problem, study the figures, run the single cell that tests the central claim, and answer the *Check yourself* prompts without looking back. Then return for the derivations, code, and exercises. The *Trap* and tip boxes help diagnose common bugs. When you encounter an unfamiliar architecture in a newly published paper, you should be able to identify what it changes, trace its computation, and design a decisive test of its claims. That is the fluency this book asks you to build. | preface |
 | The route at a glance | Learning the Filters](chapters/parts/p2-vision.qmd) \| hand-designed local filters \| detector weights \| a one-shot fixed-width code cannot process an arbitrary-length stream \| \| [III · Sequences: | Learning the Filters](chapters/parts/p2-vision.qmd) \| hand-designed local filters \| detector weights \| a one-shot fixed-width code supplies no rule for updating it as a sequence arrives \| \| [III · Sequences: | cross-chapter consistency |
-| Rolling build · October 5, 2026 · The print edition's revisions | *(deleted)* | ### Rolling build · October 5, 2026 · The print edition's revisions {.unnumbered .unlisted} The author's revisions to the Springer print edition now appear here too, chapter by chapter: plainer setups, claims scoped to the runs that support them, and the corrections to claims, equations and headings that the print review found. Chapter 7 is now titled "Interlude: Learning by Experiment" and Chapter 21 "Instruction Tuning and Preference Learning"; retitled sections keep their old web addresses. Figures 7.1, 8.1, 12.3, 17.1 and 17.2 were redrawn from their unchanged data. No printed result changed. | cross-chapter consistency |
+| Rolling build · October 5, 2026 · The print edition's revisions | *(deleted)* | ### Rolling build · October 5, 2026 · The print edition's revisions {.unnumbered .unlisted} The author's revisions to the master text now appear here too, chapter by chapter: plainer setups, claims scoped to the runs that support them, and the corrections to claims, equations and headings that the print review found. Chapter 7 is now titled "Interlude: Learning by Experiment" and Chapter 21 "Instruction Tuning and Preference Learning"; retitled sections keep their old web addresses. Figures 7.1, 8.1, 12.3, 17.1 and 17.2 were redrawn from their unchanged data. No printed result changed. | cross-chapter consistency |
 
 ### Chapter 1: Linear Regression, the Mother Model (30)
 
@@ -844,16 +844,16 @@ decision and reason. The house rules the pass applied are VOICE.md D12.
 | ch01-bias-variance-right | n/a | Print stacked-layout panel letter; the HTML caption keeps 'Right:' (Q14). |
 | ch01-bias-variance-slice | n/a | Print stacking moves the sliced panel to the top; in the HTML it is the left panel, so 'left one' stays. |
 | ch01-bias-variance-alt | n/a | Alt text for the print's stacked layout; the HTML figure is not stacked. |
-| ch01-colour-data-matrix | n/a | Print has no role colours, and the figure citation is a Springer requirement. The HTML keeps 'blue'/'purple' and its colour-role convention. |
+| ch01-colour-data-matrix | n/a | Print has no role colours, and the figure citation is a house requirement. The HTML keeps 'blue'/'purple' and its colour-role convention. |
 | ch01-colour-fig-data-matrix | n/a | Print-only colour adaptation; the HTML caption keeps 'Color will keep these roles visible'. |
 | ch01-colour-residual | n/a | Print-only colour adaptation; the HTML keeps 'dark red residual' (ch01-author-08 was applied around it). |
 | ch01-ex3-companion | n/a | Companion-experiment pointer for print; the HTML exercise has the helper on the page. |
 | ch01-ex4-companion | n/a | Companion and listing pointer for print; the HTML shows LinearRegressionScratch on the page. |
 | ch01-ex5-companion | n/a | Companion-experiment pointer for print only. |
-| ch01-cite-linear-response | n/a | Springer figure-citation rule. The author's own ch01-author-06 text brings @fig-linear-response into this sentence anyway. |
-| ch01-cite-circuit | n/a | Springer figure-citation rule; the HTML figure sits directly after 'circuit:'. |
-| ch01-cite-likelihood | n/a | Springer figure-citation rule; it would add print-only prose. |
-| ch01-cite-bias-variance | n/a | Springer citation plus print colour removal; the HTML keeps 'green' and 'black' and places the figure inline. |
+| ch01-cite-linear-response | n/a | House figure-citation rule. The author's own ch01-author-06 text brings @fig-linear-response into this sentence anyway. |
+| ch01-cite-circuit | n/a | House figure-citation rule; the HTML figure sits directly after 'circuit:'. |
+| ch01-cite-likelihood | n/a | House figure-citation rule; it would add print-only prose. |
+| ch01-cite-bias-variance | n/a | House citation plus print colour removal; the HTML keeps 'green' and 'black' and places the figure inline. |
 | ch01-bias-variance-middle | n/a | Print panel letter **b**; the HTML caption keeps 'Middle:' (Q14). |
 | ch01-bias-variance-setup | n/a | Offline-reading setup prose for print; it would add print-only prose. |
 | ch01-ex5-stream | n/a | 'Print has no cells'; the HTML keeps 'whose cell inherits the random stream'. |
@@ -899,7 +899,7 @@ decision and reason. The house rules the pass applied are VOICE.md D12.
 | ch02-softmax-lower | n/a | Confirmed. fig-softmax is plt.subplots(1, 2), side by side, so 'right panel' is still true in the HTML. |
 | ch02-soft-vs-hard-rows | n/a | Confirmed. fig-soft-vs-hard is plt.subplots(1, 5), one row, so 'in one row' and '(left)' are still true. |
 | ch02-softmax-alt | n/a | Confirmed. The alt text describes the side-by-side drawing the HTML actually has. |
-| ch02-cite-ce-decomposition | n/a | Confirmed. It enforces Springer's figure-citation rule, and fig-ce-decomposition sits directly after the paragraph. Adding it would be print-only prose. |
+| ch02-cite-ce-decomposition | n/a | Confirmed. It enforces the house figure-citation rule, and fig-ce-decomposition sits directly after the paragraph. Adding it would be print-only prose. |
 | ch02-ex3-companion | n/a | Confirmed. 'Companion Experiment' and 'redraw' are absent from the qmd. |
 | ch02-ex4-companion | n/a | Confirmed. Neither 'Companion Experiment' nor 'lst-' appears in the qmd; the HTML has no listing labels. |
 | ch02-ex5-companion | n/a | Confirmed. The companion pointer is print-only. |
@@ -1024,7 +1024,7 @@ decision and reason. The house rules the pass applied are VOICE.md D12.
 |---|---|---|
 | ch05-colour-chain-graph-forward | n/a | Print-only colour adaptation. The HTML figure is drawn in colour, so the caption keeps '(top, blue)'. |
 | ch05-colour-chain-graph-backward | n/a | Print-only colour adaptation. The HTML caption keeps '(bottom, dark red)', which matches the colour drawing. |
-| ch05-cite-chain-graph | n/a | Springer's rule that every figure be cited in the text. In the HTML the figure sits directly above the sentence. |
+| ch05-cite-chain-graph | n/a | The house rule that every figure be cited in the text. In the HTML the figure sits directly above the sentence. |
 | ch05-colour-delta-pullback | n/a | Grayscale-print caption adaptation. The HTML renders the blue and dark-red scale, so the caption stays. |
 | ch05-colour-outer-product | n/a | Grayscale-print caption adaptation. The HTML keeps its colour caption. |
 | ch05-ex1-listing | n/a | Print listing pointer (lst-backprop-by-hand). The HTML says 'our verification cell'. |
@@ -1080,7 +1080,7 @@ decision and reason. The house rules the pass applied are VOICE.md D12.
 | Ledger id | Decision | Reason |
 |---|---|---|
 | ch06-run-the-cell | n/a | The print wording replaces an HTML interface phrase. The HTML runs the cell, so it keeps 'Before you run the cell' (also kept inside ch06-author-05's new prompt). |
-| ch06-cite-three-questions | n/a | Springer table-citation rule. In the HTML, the table directly follows the sentence. |
+| ch06-cite-three-questions | n/a | House table-citation rule. In the HTML, the table directly follows the sentence. |
 | ch06-cite-templates-pivot | n/a | The sentence was rewritten by ch06-author-15. That entry's own text cites @fig-templates, so the HTML gets the figure reference there. |
 | ch06-ex1-print | n/a | The HTML prints the run's output, so 'print' is correct. Exercise 1(b) was rewritten by ch06-author-20 in any case. |
 | ch06-ex2-companion | n/a | Companion Experiment label and figure pointer are print-only. The HTML runs the code in place. |
@@ -1211,7 +1211,7 @@ decision and reason. The house rules the pass applied are VOICE.md D12.
 
 | Ledger id | Decision | Reason |
 |---|---|---|
-| ch09-cite-receptive-field | n/a | Print-only: Springer requires an in-text figure citation; the HTML places the figure right after the paragraph. No print-only prose was added. |
+| ch09-cite-receptive-field | n/a | Print-only: the master text requires an in-text figure citation; the HTML places the figure right after the paragraph. No print-only prose was added. |
 | ch09-param-counts | n/a | The HTML keeps its printed parameter table, so 'Two readings of this table' stays. |
 | ch09-learned-kernel-caption | declined | Q14: the caption describes the print-only Fig 9.1 redraw. |
 | ch09-learned-filters-caption | applied | Partly applied. The HTML shows no sandal (59d2397 swapped it for the coat in fig-receptive-field), so the caption now ends 'whose sleeves and torso make spatial responses easy to compare.' The colour key is kept because the HTML figure uses the RdBu_r colour map. |
@@ -1325,7 +1325,7 @@ decision and reason. The house rules the pass applied are VOICE.md D12.
 
 | Ledger id | Decision | Reason |
 |---|---|---|
-| ch10-cite-building-blocks | n/a | Check entry: Springer figure-citation requirement; the HTML figure sits directly above the sentence. HTML keeps its text. |
+| ch10-cite-building-blocks | n/a | Check entry: house figure-citation requirement; the HTML figure sits directly above the sentence. HTML keeps its text. |
 | ch10-bn-table | n/a | Print-specific: print shows a table, and the HTML keeps the bn-drift printout and 'In the printout above'. |
 | ch10-bn-switch | n/a | Print-specific: print hides the trainer code, but the HTML shows it, so 'look for it' stays. |
 | ch10-rivanna-gloss | n/a | Print-specific gloss. HTML readers see the experiments/rivanna loader path. |
@@ -1415,7 +1415,7 @@ decision and reason. The house rules the pass applied are VOICE.md D12.
 | ch11-cite-fixed-code-bridge | superseded | Confirmed. ch11-note-001's opener carries (@fig-fixed-code-bridge), and the figure follows it directly. |
 | ch11-ex2-companion | n/a | Confirmed. No HTML chapter uses 'Companion Experiment' pointers, and the exercise runs in the HTML. |
 | ch11-ex3-companion | n/a | Confirmed. Same as ex2. |
-| ch11-shape-table | n/a | Accepted as print-specific: the Springer numbering requirement. The HTML table stays uncaptioned with its colon lead-in. |
+| ch11-shape-table | n/a | Accepted as print-specific: the house numbering requirement. The HTML table stays uncaptioned with its colon lead-in. |
 | ch11-shape-table-caption | n/a | Follows ch11-shape-table. |
 | ch11-print-262 | n/a | Confirmed. This is a print rewrite span, and the HTML keeps its panel, Plan and output. |
 | ch11-print-471 | n/a | Confirmed. This is a print rewrite span. |
@@ -1448,8 +1448,8 @@ decision and reason. The house rules the pass applied are VOICE.md D12.
 
 | Ledger id | Decision | Reason |
 |---|---|---|
-| ch12-cite-unrolled-rnn | n/a | Springer rule that every figure be cited in the text; print-specific. The HTML figure follows its paragraph directly |
-| ch12-cite-lstm-conveyor | n/a | Springer figure-citation rule; print-specific |
+| ch12-cite-unrolled-rnn | n/a | House rule that every figure be cited in the text; print-specific. The HTML figure follows its paragraph directly |
+| ch12-cite-lstm-conveyor | n/a | House figure-citation rule; print-specific |
 | ch12-clip-break | n/a | Print typography (\allowbreak in \texttt); the HTML keeps its code span |
 | ch12-final-experiment | applied | 'The final experiment below' becomes 'The character model [later in this chapter](#the-book-reads-itself)'. The \secref is translated as an anchor link, and the WikiText-2 study still follows in the HTML |
 | ch12-ex2-companion | n/a | Print Companion Experiment pointer; the HTML is the companion |
@@ -1590,12 +1590,12 @@ decision and reason. The house rules the pass applied are VOICE.md D12.
 
 | Ledger id | Decision | Reason |
 |---|---|---|
-| ch14-tbl-three-pairs | n/a | Confirmed: the Springer table-caption rule. The colon lead-in stays and the HTML has no numbered tables |
+| ch14-tbl-three-pairs | n/a | Confirmed: the house table-caption rule. The colon lead-in stays and the HTML has no numbered tables |
 | ch14-tbl-three-pairs-caption | n/a | Confirmed: print-only caption |
 | ch14-interlude-ref | superseded | The find text was in the qmd at 98e85f5, but ch14-note-003/-004 deleted that sentence and replaced it with the author's closing sentence using @sec-interlude-test-time-regression |
 | ch14-listing-ref | n/a | Confirmed: the words are in the qmd (line 331), but the replacement cites @lst-gaussian-attention, which does not exist in the HTML and would leave a dangling reference |
 | ch14-tip-colour | n/a | Confirmed: the HTML plots the truth curve in black (qmd:436, color="black"), so 'black truth curve' is accurate |
-| ch14-tbl-qkv-roles | n/a | Confirmed: Springer table rule; also needs a \tblref target that the HTML lacks |
+| ch14-tbl-qkv-roles | n/a | Confirmed: house table rule; also needs a \tblref target that the HTML lacks |
 | ch14-tbl-qkv-roles-caption | n/a | Confirmed: print-only caption |
 | ch14-ex3-companion | n/a | Confirmed: print companion pointer |
 | ch14-ex4-companion | n/a | Confirmed: print companion pointer |
@@ -1740,7 +1740,7 @@ decision and reason. The house rules the pass applied are VOICE.md D12.
 | ch18-tbl-bert-sizes-caption | applied | Confirmed |
 | ch18-pilot-removed | needs-author | Agreed. The ledger classes it as a check entry. The author's 2026-10-02 removal answered a print check-3 evidence finding ('Supply it, or soften the claim'), and no HTML ruling covers it. The pilot is kept, and the note-003 wording around it reads correctly |
 | ch18-conclusion-seed-scope | applied | Q12. Combined with note-007, the final text equals print ch18.tex:811-814 byte for byte, apart from the markup. Seed 6050 is the HTML's own geometry diagnostic (qmd 1525) |
-| ch18-cite-bert-adaptation | n/a | Agreed. This is Springer's figure-citation rule, and the figure follows the sentence directly |
+| ch18-cite-bert-adaptation | n/a | Agreed. This is the house figure-citation rule, and the figure follows the sentence directly |
 | ch18-cite-tbl-families | n/a | Agreed. The HTML already cites @tbl-pretraining-families in prose (qmd ~1667) |
 | ch18-ex3-companion | n/a | Companion pointer, print-specific |
 | ch18-ex4-companion | n/a | Companion pointer, print-specific |
@@ -1820,11 +1820,11 @@ decision and reason. The house rules the pass applied are VOICE.md D12.
 
 | Ledger id | Decision | Reason |
 |---|---|---|
-| ch20-cite-adaptation-map | n/a | Confirmed: Springer figure-citation sentence; print-only prose, not added |
-| ch20-cite-lora-path | n/a | Confirmed: Springer citation requirement only. Other units differ on judge citations (ch11 took one), but n/a is defensible and nothing is defective |
+| ch20-cite-adaptation-map | n/a | Confirmed: house figure-citation sentence; print-only prose, not added |
+| ch20-cite-lora-path | n/a | Confirmed: house citation requirement only. Other units differ on judge citations (ch11 took one), but n/a is defensible and nothing is defective |
 | ch20-sigma-list | n/a | Confirmed: a print overfull-line fix; the HTML math group wraps |
-| ch20-cite-qlora-composition | n/a | Confirmed: Springer figure citation |
-| ch20-choose-table | n/a | Confirmed: Springer table float and caption; HTML table unchanged |
+| ch20-cite-qlora-composition | n/a | Confirmed: house figure citation |
+| ch20-choose-table | n/a | Confirmed: house table float and caption; HTML table unchanged |
 | ch20-choose-table-caption | n/a | Confirmed: goes with ch20-choose-table |
 | ch20-ex2-companion | n/a | Confirmed: print companion pointer |
 | ch20-ex3-companion | n/a | Confirmed: print companion pointer |
@@ -1860,12 +1860,12 @@ decision and reason. The house rules the pass applied are VOICE.md D12.
 | Ledger id | Decision | Reason |
 |---|---|---|
 | ch21-estimator-case-ref | superseded | The HTML had the Case 1 link sentence. ch21-note-003 (applied) replaced that whole span with the spec's six lines, so the link fix has nothing left to land on. |
-| ch21-cite-objective-write-map | n/a | Springer float-citation rule. The HTML keeps its colon lead-in to the figure. |
-| ch21-cite-rlhf-pipeline | n/a | Springer float-citation rule, print only. fig-rlhf-pipeline stays in the HTML (Q8). |
+| ch21-cite-objective-write-map | n/a | House float-citation rule. The HTML keeps its colon lead-in to the figure. |
+| ch21-cite-rlhf-pipeline | n/a | House float-citation rule, print only. fig-rlhf-pipeline stays in the HTML (Q8). |
 | ch21-gibbs-policy-layout | n/a | Print text-block width layout. Does not apply to HTML. |
-| ch21-cite-preference-routes | n/a | Springer float-citation rule, print only. |
+| ch21-cite-preference-routes | n/a | House float-citation rule, print only. |
 | ch21-route-table-lead-in | n/a | Print floating-table lead-in. The HTML table does not float. |
-| ch21-cite-alignment-contract | n/a | Springer float-citation rule, print only. The HTML keeps its colon lead-in. |
+| ch21-cite-alignment-contract | n/a | House float-citation rule, print only. The HTML keeps its colon lead-in. |
 | ch21-autoencoder-interlude-ref | n/a | Print replaced a link with a chapter number. The HTML keeps the link. |
 | ch21-ex2-companion | n/a | Print companion pointer. The HTML holds the helper inline. |
 | ch21-ex3-companion | n/a | Print companion pointer. The HTML holds the sweep and the identity test inline. |
@@ -1922,7 +1922,7 @@ decision and reason. The house rules the pass applied are VOICE.md D12.
 
 | Ledger id | Decision | Reason |
 |---|---|---|
-| ch22-cite-judge-generator | n/a | Confirmed. Springer figure-citation adaptation. No figure in this chapter is cited with @fig- in the HTML, and the caption explains itself. The missing lead-in to the figure is an open issue for the author. |
+| ch22-cite-judge-generator | n/a | Confirmed. House figure-citation adaptation. No figure in this chapter is cited with @fig- in the HTML, and the caption explains itself. The missing lead-in to the figure is an open issue for the author. |
 | ch22-js-display | n/a | Confirmed. A print overfull-line fix only. The HTML keeps its inline formula unchanged, and the math and sentence are identical. |
 | ch22-tbl-families | n/a | Confirmed. The HTML table is unnumbered; the table number and the sentence citing it are print-only. |
 | ch22-tbl-families-caption | n/a | Confirmed. This is the caption of the print-only numbered table. |
@@ -1962,11 +1962,11 @@ decision and reason. The house rules the pass applied are VOICE.md D12.
 
 | Ledger id | Decision | Reason |
 |---|---|---|
-| ch23-cite-two-tower | n/a | Confirmed: a Springer in-text citation requirement. The HTML sentence stays as written. The figure is numbered and captioned in the HTML. |
+| ch23-cite-two-tower | n/a | Confirmed: a house in-text citation requirement. The HTML sentence stays as written. The figure is numbered and captioned in the HTML. |
 | ch23-colour-two-tower | n/a | Confirmed: the HTML figure code fills the diagonal with `green` (qmd line 131), so 'green diagonal' is true in this edition. |
 | ch23-estimator-case | n/a | Confirmed: print-only fix for a reference rendered with its title. The HTML @sec link reads correctly. |
 | ch23-interlude-ref | n/a | Confirmed: the HTML keeps its working link to the interlude. |
-| ch23-tbl-tasks | n/a | Confirmed: Springer numbered-table requirement. The HTML table stays unnumbered. |
+| ch23-tbl-tasks | n/a | Confirmed: house numbered-table requirement. The HTML table stays unnumbered. |
 | ch23-tbl-tasks-caption | n/a | Confirmed: depends on ch23-tbl-tasks and is print-only. |
 | ch23-tbl-tasks-widths | n/a | Confirmed: a print column-width change only. |
 | ch23-ex2-companion | n/a | Confirmed: a print companion pointer. |
@@ -2013,7 +2013,7 @@ decision and reason. The house rules the pass applied are VOICE.md D12.
 
 | Ledger id | Decision | Reason |
 |---|---|---|
-| appA-cite-projection | n/a | Confirmed. The qmd cites none of fig-a1-projection, fig-a1-svd or fig-a1-centering (grep '@fig-' finds nothing), and the projection figure sits directly after the paragraph at line 193. Springer's cite-every-figure rule is print-only. |
+| appA-cite-projection | n/a | Confirmed. The qmd cites none of fig-a1-projection, fig-a1-svd or fig-a1-centering (grep '@fig-' finds nothing), and the projection figure sits directly after the paragraph at line 193. The master text's cite-every-figure rule is print-only. |
 | appA-ex2-companion | n/a | Confirmed. Exercise 2(b) keeps **(Code.)**, and Companion Experiment numbering does not exist in the HTML. |
 | appA-ex4-companion | n/a | Confirmed. Exercise 4 keeps **(Code.)**. |
 | appA-ex5-companion | n/a | Confirmed. Exercise 5 keeps **(Code.)**. |
@@ -2064,7 +2064,7 @@ decision and reason. The house rules the pass applied are VOICE.md D12.
 
 | Ledger id | Decision | Reason |
 |---|---|---|
-| appC-tbl-precision-roles | n/a | Confirmed: this is a Springer table caption and number. The HTML numbers no table here. |
+| appC-tbl-precision-roles | n/a | Confirmed: this is a house table caption and number. The HTML numbers no table here. |
 | appC-tbl-precision-roles-caption | n/a | Confirmed: a print-only caption. |
 | appC-tbl-float-formats | n/a | Confirmed: print table numbering and the citation sentence. |
 | appC-tbl-float-formats-caption | n/a | Confirmed: a print-only caption. |

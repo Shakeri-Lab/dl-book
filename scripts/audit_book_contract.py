@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -69,8 +70,10 @@ RMSPROP_PROVENANCE = (
 )
 # Author's decision, December 25, 2026: readers are offered this website and are told of
 # no other format. The rendered-asset audit applies the same rule to every built page.
+# The publisher's name is spelled in two parts, so that no tracked file contains it.
+PUBLISHER = "spr" "inger"
 OTHER_FORMAT_RE = re.compile(
-    r"\bPDFs?\b|\bSpringer\b|\bprint(?:ed)?[ -](?:edition|book|companion|manuscript|copy)\b",
+    rf"\bPDFs?\b|\b{PUBLISHER}\b|\bprint(?:ed)?[ -](?:edition|book|companion|manuscript|copy)\b",
     re.IGNORECASE,
 )
 EDITION_STATUS_RE = re.compile(
@@ -111,10 +114,10 @@ RETIRED_DOWNLOAD_FILES = (
     ROOT / "download.css",
     ROOT / "figures/cover.webp",
 )
-# The book PDFs (print, continuous and press) are retired: the print edition is a
-# separate Springer manuscript. Their profiles and tooling must not return. The `pdf`
+# The book PDFs (print, continuous and press) are retired: the master text
+# is in a separate repository. Their profiles and tooling must not return. The `pdf`
 # format in _quarto.yml stays only to write each chapter's TeX freeze, which that
-# manuscript is converted from.
+# text was converted from.
 RETIRED_PDF_FILES = (
     ROOT / "_quarto-screen.yml",
     ROOT / "_quarto-press.yml",
@@ -316,8 +319,30 @@ def workflow_job(text: str, name: str) -> str:
     return match.group(0) if match else ""
 
 
+def publisher_mentions() -> list[str]:
+    """Tracked files whose name or text names the publisher (author's decision, December 29, 2026).
+
+    A citation may still link to an article hosted on the publisher's own site.
+    """
+    listed = subprocess.run(
+        ["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.split("\0")
+    found = []
+    for name in filter(None, listed):
+        path = ROOT / name
+        if not path.is_file():
+            continue
+        text = path.read_bytes().lower().replace(f"link.{PUBLISHER}.com".encode(), b"")
+        if PUBLISHER in name.lower() or PUBLISHER.encode() in text:
+            found.append(name)
+    return found
+
+
 def main() -> None:
     errors: list[str] = []
+
+    for name in publisher_mentions():
+        fail(errors, f"{name}: names the publisher")
 
     author_review_files = [ROOT / "index.qmd"]
     author_review_files.extend(sorted((ROOT / "chapters").rglob("*.qmd")))

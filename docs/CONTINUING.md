@@ -1,7 +1,7 @@
 # Continuing the Book — Handoff & Roadmap
 
-> **Current override, October 31, 2026.** Shared language follows the current Springer
-> manuscript. Keep that manuscript read-only while updating this HTML companion, and
+> **Current override, October 31, 2026.** Shared language follows the current master text.
+> Keep it read-only while updating this HTML companion, and
 > preserve interactive plots, executable evidence and HTML-only explanations. The
 > [Format Authority](style-guide.md#format-authority) rule supersedes earlier
 > HTML-first statements, dated checkpoints and blanket prose/fixture holds in this
@@ -1029,12 +1029,12 @@ from `main` via GitHub Actions → `gh-pages`; the book PDFs are retired).
 forward pointers and mutual colophon links complete the D23 reciprocity contract; any
 future move of a declared anchor requires a coordinated update in both repositories.
 
-**Format authority (updated October 31, 2026):** the current Springer manuscript
+**Format authority (updated October 31, 2026):** the current master text
 governs shared language; HTML retains its interactive/responsive presentation,
 executable evidence and additional teaching material. Update HTML from the reviewed
-manuscript snapshot without editing Springer. The older two-format conversion policy
+manuscript snapshot without editing the master text. The older two-format conversion policy
 is superseded by [Format Authority](style-guide.md#format-authority). The two execution
-freezes in this repository are not the Springer master.
+freezes in this repository are not the master text.
 
 | Part | Chapters | Status |
 |---|---|---|
@@ -1324,8 +1324,8 @@ For an authorized language-only synchronization, follow the current
 [Format Authority](style-guide.md#format-authority) before the execution workflow below.
 Preserve recorded numerical evidence through a reviewed prose-cache refresh; rerunning
 training is not a prerequisite to changing words. Code or experimental changes require
-the corresponding execution and numerical checks. Neither workflow edits the Springer
-manuscript as a side effect.
+the corresponding execution and numerical checks. Neither workflow edits the master
+text as a side effect.
 
 The single most important lesson of this project: **pre-test every experiment
 regime before writing a word of prose.** Roughly half of all planned experiments
@@ -1350,18 +1350,18 @@ failed their first design (see §5 case law). The loop that works:
    (`docs/arc-seeds.md`) — both harvesting due seeds and planting contracted ones.
 5. **Render the chapter — BOTH formats**: `quarto render chapters/…/XX.qmd`
    (NO `--to html` flag! An HTML-only render leaves the TeX freeze (`tex.json`)
-   stale; the frozen-stdout audit fails on the mismatched source hash). Springer was
+   stale; the frozen-stdout audit fails on the mismatched source hash). The master text was
    initially converted from this freeze and is now edited independently; refreshing
    the freeze does not synchronize that manuscript. Because `pdf` is a single-file book format,
    this re-executes only the chapter but also compiles a whole-book PDF into `_book`;
    delete it, or render `--to html` again, before auditing. Review the HTML presentation
-   against the current Springer language and the recorded executable evidence.
+   against the current master-text language and the recorded executable evidence.
 6. **Verify**: extract every printed output from
    `_freeze/…/execute-results/html.json` and check each against the prose; `Read`
    every generated figure PNG and check it against its caption (mis-captioned
    figures happened twice before this habit).
 7. **Resolve prose/output conflicts against evidence** (never change outputs merely
-   to fit prose). Record any conflict with the Springer wording for author review.
+   to fit prose). Record any conflict with the master-text wording for author review.
    Batch execution changes before re-rendering. For an authorized prose-only carry,
    use the evidence-preserving refresh described by the current Format Authority
    rather than treating an invalidated source hash as a reason to rerun training.
@@ -1465,7 +1465,7 @@ These are precedents; when a new experiment misbehaves, check here first.
   `ignore_index=PAD` the loss. Symptom: seq2seq stuck at 40–60% for no visible
   reason. Two whole task designs were nearly abandoned before this diagnosis.
 - **Freeze staleness (ch. 8):** `--to html` single-file renders leave `tex.json`
-  stale, and the TeX freeze the Springer manuscript is converted from goes stale. Render single files with no `--to` flag.
+  stale, and the TeX freeze the master text is converted from goes stale. Render single files with no `--to` flag.
 - **A benchmark cannot depend on live prose (chs. 10/14):** both character-LM cells
   once globbed the current Chapter 1–9 sources. Copyedits then changed the corpus only
   when those chapters happened to re-execute, leaving frozen output and pinned prose
@@ -2047,7 +2047,7 @@ colour alone. Selective use is preferred over colouring every variable.
   RNG-identical to the chapter's own cell.
 - **Renders are slow** (heavy chapter 20–40 min, full book ~40 min). Run in the
   background; never use `--to html` alone for a chapter you intend to ship, or
-  the TeX freeze the Springer manuscript is converted from goes stale.
+  the TeX freeze the master text is converted from goes stale.
 
 ### Open decisions — waiting on the author
 
