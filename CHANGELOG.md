@@ -1,12 +1,14 @@
-# Rolling post-v1.4: two new animations, two redrawn
+# Rolling post-v1.4: two new animations, four redrawn
 
 - **New in Chapter 13.** `key-match` compares one query with three keys: agreement in each column, a score per row,
   a share per key, and an output cut in the same shares.
 - **New in Chapter 20.** `pair-pull` moves three pictures and three captions on a circle by gradient steps on the
   chapter's symmetric loss, first with the right pairs and then with mixed-up ones.
 - **Redrawn.** Kernel weighting is one picture instead of two stacked charts, with a slider for the query. BERT's masked
-  words show the eight words of the sentence and one guess under each.
-- **Counts.** The book has 55 animations, and 18 have a slider.
+  words show the eight words of the sentence and one guess under each. In Chapter 18 every guess is a hop to the next
+  word and is graded by the word it lands on. In Chapter 10 the LSTM's memory stands in the middle of its three gates,
+  with a slider for the output gate.
+- **Counts.** The book has 55 animations, and 19 have a slider.
 - **Phones.** A formula moves to the next line whole instead of breaking after its first term.
 - **Records.** Notes and records use one name, the master text, for the author's own copy. The contract audit checks
   every tracked file.

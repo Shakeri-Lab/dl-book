@@ -163,7 +163,11 @@ const expected = {
     assert.deepEqual(survive, [0.005], 'only the smallest rate survives ten times the curvature');
     return [fixed(2 / steep, 1), minus(String(factor(0.12, steep)))];
   },
-  'mask-predictor': () => ['slot 0', 'one slot before'],
+  'mask-predictor': () => {
+    // One prompt word, then the answer: which slots does mask[1:] keep?
+    const mask = [0, 1, 1, 1], graded = mask.slice(1).flatMap((bit, slot) => bit ? [slot] : []); assert.equal(graded[0], 0); graded.forEach(slot => assert.equal(mask[slot + 1], 1));
+    return ['Yes.', 'one word before the word it lands on', 'the very first guess counts'];
+  },
   'layernorm-axis': () => {
     const x = [10, 30, 50, 70], mean = x.reduce((a, b) => a + b) / 4, v = x.reduce((a, b) => a + (b - mean) ** 2, 0) / 4;
     return [`(${x.map(value => fixed((value - mean) / Math.sqrt(v + 1e-5), 3)).join(', ')})`];
