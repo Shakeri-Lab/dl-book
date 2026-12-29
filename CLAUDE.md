@@ -1,12 +1,12 @@
 # CLAUDE.md — Pipeline Runbook
 
-> **Current authority, October 31, 2026.** The Springer manuscript governs shared
+> **Current authority, October 31, 2026.** The master text governs shared
 > language; this repository supplies the HTML companion and its executable evidence.
-> Keep Springer read-only during HTML synchronization. Preserve HTML-only material,
+> Keep the master text read-only during HTML synchronization. Preserve HTML-only material,
 > interactions and stable anchors, and reconcile coupled labels and fixtures within
 > the author's authorized scope. Follow [Format Authority](docs/style-guide.md#format-authority),
 > which supersedes older HTML-first wording and blanket prose-edit holds below.
-> A matched HTML/TeX freeze is not a comparison with the Springer master. Current
+> A matched HTML/TeX freeze is not a comparison with the master text. Current
 > verification and publication require their own receipts; this rule is not a pass claim.
 
 > **Fresh session?** Paste `docs/NEW-CHAT-PROMPT.md` to bootstrap, then read
@@ -94,16 +94,18 @@ export GH_TOKEN=$(printf "protocol=https\nhost=github.com\n" | git credential fi
 Remote: `https://github.com/Shakeri-Lab/dl-book` (push to `main` → CI renders and
 publishes the HTML edition to `gh-pages` → https://shakeri-lab.github.io/dl-book/).
 Reader-facing text names no other format of the book (author's decision, December 25,
-2026): the site, `README.md`, and revision notes never mention a print edition, Springer,
-or a book PDF, and both audits fail if they do.
+2026): the site, `README.md`, and revision notes never mention another edition, a publisher
+or a book PDF, and both audits fail if they do. No tracked file names the publisher either
+(author's decision, December 29, 2026); records and notes say "the master text", and the
+contract audit checks every tracked file.
 The website serves HTML only (author's decision, September 26, 2026): CI builds no
 PDF, and the contract and asset audits fail if a PDF, a PDF link, or the retired
 `download.html` page returns. The book PDFs (print, continuous and press) are retired
-(September 30, 2026): the print edition moves to a separate Springer SNmono manuscript,
+(September 30, 2026): the master text moves to a separate repository,
 so there are no local print proofs, and the contract audit fails if their profiles or
 scripts return. The chapter TeX freeze (`tex.json`, `figure-pdf/`) stays as a conversion
-input. The Springer manuscript was initially converted from it and is now edited
-independently; refreshing this repository's freeze does not synchronize Springer.
+input. The master text was initially converted from it and is now edited
+independently; refreshing this repository's freeze does not synchronize the master text.
 Never commit to `gh-pages` manually.
 
 **This repo lives in Box** (author's decision, July 25 2026):

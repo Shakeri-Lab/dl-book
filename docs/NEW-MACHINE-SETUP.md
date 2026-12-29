@@ -211,7 +211,7 @@ environment** (which is what the refactor acceptance tests rely on), and
 platforms. So:
 
 - Editing a chapter? Re-render *that chapter* (no `--to` flag — both formats, or
-  the TeX freeze the Springer manuscript is converted from goes stale), then the project, then diff its outputs.
+  the TeX freeze the master text is converted from goes stale), then the project, then diff its outputs.
 - If a number moves, decide deliberately: either update the prose to the new
   measured value, or pin the environment. Never hand-edit a printed output.
 - The weekly **Execution Audit** workflow does a from-scratch re-execution of

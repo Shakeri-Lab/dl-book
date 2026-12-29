@@ -35,7 +35,7 @@ const expected = {
     assert(selected.includes(4) && !selected.includes(3), 'position 4 is selected and position 3 is not');
     assert.deepEqual(nums(root.dataset.randomSites), [4]); assert.equal(root.dataset.randomReplacement, 'bank');
     assert.equal(tokens[3], 'bank'); assert.equal(tokens[4], 'rose');
-    return ['position 4', '“rose”', 'Position 3'];
+    return ['Only the one in the place of “rose”', 'graded against the kept answer, “rose”', 'never chosen'];
   },
   // The check counts lower 4 times instead of 2: w+e (6 + 4) outruns every 9 and merges
   // first, taking newest's e, so the next round finds e+s only in widest.

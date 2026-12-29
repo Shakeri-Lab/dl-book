@@ -131,7 +131,7 @@ real changes.
 - **Frozen PDF figures:** Quarto records each chapter's executed PDF figures under
   `_freeze/**/figure-pdf/`, beside its `tex.json`. The book PDFs are retired (September 30, 2026),
   and with them the PDF profiles and the helper that copied these figures into a book
-  build; the Springer manuscript reads them from `_freeze` directly. CI builds no PDF.
+  build; the master text reads them from `_freeze` directly. CI builds no PDF.
 - **Audited publication bundle:** the Pages publish step uses `render: false`. Rendering
   after the audits can silently replace the artifacts that were checked, so deployment
   must publish the existing `_book` directory unchanged.

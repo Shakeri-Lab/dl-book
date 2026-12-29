@@ -3,6 +3,10 @@
 Author-approved September 9, 2026. These are optional HTML explanations of existing
 book examples, not videos, new experiments, or a replacement for the static book.
 
+**Two new scenes, December 29, 2026:** fifty-five scenes are registered. [One query, three keys, three
+shares](key-match-excerpt.md) sits in `13-attention.qmd` before the code that runs the same numbers, and [given
+pairs meet, all others move apart](pair-pull-excerpt.md) sits in `20-multimodal.qmd` after the symmetric loss.
+
 **Redraw, December 27, 2026:** the author asked for a review of all 53 scenes because some were
 "hard to comprehend quickly". Watched as a student would, most asked for too much at once: moving
 parts in several places, four to six decimals, 11 px labels, two or three formulas, and captions
@@ -738,7 +742,7 @@ the wide one. Look at both, at the end of every step, before a scene ships.
   scrubber's `max`, and the pane's `data-beats`. The transport writes the duration
   into the scrubber range, the printed clock, and `data-duration` on the panel root,
   so the length is stated once; the manifest mirrors both and the audit keeps them
-  equal. All 53 scenes, convolution included, use the shared transport. While a reader's own
+  equal. All scenes, convolution included, use the shared transport. While a reader's own
   value is on the picture, the sentence says so instead of describing the step.
 - `filters/mechanism-excerpts.lua`: manifest-driven. It decodes
   `interactives/manifest.json` with `pandoc.json.decode`, the same way

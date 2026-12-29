@@ -1,6 +1,6 @@
 # Print additions carried into the HTML edition (2026-10-09)
 
-On October 9, 2026 the author approved new material for the Springer print edition: items 1 to 8 of the
+On October 9, 2026 the author approved new material for the master text: items 1 to 8 of the
 ranked "Frontiers" list (`~/Documents/dl-book-additions-2026-10-09/frontiers/frontiers-enrichment-ranked.md`)
 and pieces A, B2 and C of `recommendation.md` in the same folder, with a new Chapter 16 figure. Print carries
 them in the Overleaf master (`book/part1/ch02.tex`, `book/part3/ch13.tex`, `book/part4/ch16.tex`,

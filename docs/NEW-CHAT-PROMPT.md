@@ -1,6 +1,6 @@
 # Bootstrap prompt for a fresh chat session
 
-**Current override, October 31, 2026:** the Springer manuscript governs shared
+**Current override, October 31, 2026:** the master text governs shared
 language, and remains read-only during HTML synchronization. Preserve HTML-only
 teaching material, interactive behavior and executable evidence. Follow
 [Format Authority](style-guide.md#format-authority). Older checkpoints and workspace
@@ -209,7 +209,7 @@ rendering to HTML, the course text for DS 6050.
 **Repo:** `~/Library/CloudStorage/Box-Box/Teaching/6050/dl-book` (in Box with the
 rest of my 6050 material; the virtualenv is deliberately outside it). Remote `https://github.com/Shakeri-Lab/dl-book`, live at
 `https://shakeri-lab.github.io/dl-book/`. The site serves HTML only, and the book PDFs
-are retired (September 30, 2026): the print edition is a separate Springer manuscript.
+are retired (September 30, 2026): the master text is in a separate repository.
 Current stable release **v1.4** (September 28, 2026) numbers the interludes as chapters
 and makes the book read on its own; the website serves the HTML edition only, and the
 chapter numbers from 7 on differ from v1.3's (`docs/chapter-numbering.md`). The previous
@@ -339,14 +339,14 @@ answer.**
 - **Book voice is self-contained.** Arguments, omissions, analogies, and evidence do
   not defer to an off-page narrator. Keep exact source paths in hidden provenance,
   not learner-facing Sources entries.
-- **Shared language follows Springer (author instruction, October 31, 2026).**
+- **Shared language follows the master text (author instruction, October 31, 2026).**
   Use the current manuscript source snapshot when the saved PDF is older, and keep
-  Springer read-only during HTML synchronization. Preserve HTML-only explanations,
+  the master text read-only during HTML synchronization. Preserve HTML-only explanations,
   code, interactive plots and stable IDs. Recorded executable outputs govern numerical
   evidence; report conflicts instead of changing results or silently copying a disputed
   claim. Earlier panel/fixture holds yield to the current authorized language scope.
   The HTML and TeX freezes are this repository's execution artifacts, not the
-  independently edited Springer master. Follow `docs/style-guide.md` Format Authority.
+  independently edited master text. Follow `docs/style-guide.md` Format Authority.
 - **Unnumbered-section figures are independent.** Experiment, autoencoder, and
   test-time-regression figures use `EX.`, `AE.`, and `TTR.` namespaces; epilogue
   figures use `E.` in both formats. Experiment-interlude tables use `EX.` too.
@@ -366,13 +366,13 @@ answer.**
   ordinary language, but do not reveal the later construction's name or finished
   interpretation before the reader has built enough behavior to earn it. Keep the
   destination in `docs/arc-seeds.md`, not in premature learner-facing slogans.
-- **Box caution.** GitHub records this repository's committed state; it does not override Springer's shared-language authority. If git objects ever look corrupt, re-clone rather than repair in place, and never let a render run while Box is mid-sync of the same folder.
+- **Box caution.** GitHub records this repository's committed state; it does not override the master text's shared-language authority. If git objects ever look corrupt, re-clone rather than repair in place, and never let a render run while Box is mid-sync of the same folder.
 - **Freeze discipline.** A language-only carry must preserve recorded execution and
   output payloads while refreshing reviewed prose consistently in both freeze formats.
   Record the source snapshot and exact edits; a new source hash does not mean new
   numerical evidence. Refresh changed display assets and verify the rendered result.
   Execution changes follow the ordinary two-freeze workflow. Freeze parity does not
-  establish Springer parity, and a successful render does not establish deployment.
+  establish parity with the master text, and a successful render does not establish deployment.
 - **Refactors must be content-bit-identical** on the frozen stdout. Snapshot the
   `cell-output-stdout` blocks from
   `_freeze/<chapter>/execute-results/html.json`, re-render, and diff.

@@ -9,7 +9,7 @@ part. `docs/style-guide.md` remains the teaching guide; where the two disagree o
 register, this sheet governs. Amended for Stage B and again for Stage B2 (2026-09-26):
 where earlier text and this sheet differ, this sheet wins.
 
-**Current authority, October 31, 2026.** The author's current Springer manuscript
+**Current authority, October 31, 2026.** The author's current master text
 is the source of truth for shared language, under
 [Format Authority](docs/style-guide.md#format-authority). Treat it as read-only during
 HTML synchronization. HTML keeps its interactive and executable material, and recorded
@@ -24,7 +24,7 @@ changes still need their own task authorization. Older dated decisions remain hi
 and the current rule does not mean their implementations or this branch have passed
 verification. The register rules below continue to govern new prose.
 
-**Register.** Clear, precise, and formal enough for a Springer series. Warmth comes
+**Register.** Clear, precise, and formal enough for an academic book series. Warmth comes
 from orientation (why this step, where it leads, what to expect, what to skip) and from
 the chapter's own concrete objects. Never from exclamation, jokes, pop culture, or
 evaluative adjectives. No em dashes anywhere, in the book or in this project's files;
@@ -194,7 +194,7 @@ section we will", no emoji.
   paragraph-level reading for meaning. The author-approved rewrites and the book-wide pass
   are in `audits/voice/stage_p25_report.md`. D11 overrides R9's old note on announcements.
 - **D12 The print edition's house rules (author's rulings, October 4 and 5, 2026).** The
-  Springer edition's revisions were carried into this edition on October 5, 2026, and its
+  master text's revisions were carried into this edition on October 5, 2026, and its
   house rules now govern both. They are later than D11 and the images kept on October 1
   and 2; where the two conflict, D12 wins.
   - No wording taken from lectures or slides: catchy headings, punchlines, exclamations,
@@ -220,7 +220,7 @@ section we will", no emoji.
   The ledger and the per-entry decisions are in
   `audits/voice/print_revisions_2026-10-05.md`.
 - **D13 The print edition's later house rules (author's rulings, October 6 and 7, 2026).**
-  The Springer edition's rulings of October 6 and 7, 2026 were adopted for this edition on
+  The master text's rulings of October 6 and 7, 2026 were adopted for this edition on
   October 8, 2026. They are later than D12; where the two conflict, D13 wins. They also
   hold in passages that only this edition carries. Code, printed outputs, numbers and
   anchors do not change to meet them, and a string pinned by CI or by a replay fixture
@@ -371,7 +371,7 @@ counts, CI, voice lint, cross-volume references, em dashes), plus:
   or more digits, in running prose that no printed cell output or caption on the same
   page shows at the prose's own precision, listed per page for the author
   (`audit_voice_ledger.py --numbers`). The cell's recorded output is the numerical
-  evidence; this use of “printout” does not mean the Springer manuscript or a saved PDF.
+  evidence; this use of “printout” does not mean the master text or a saved PDF.
 
 ## Enforcement
 

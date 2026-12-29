@@ -6,10 +6,10 @@
 
 ## Format Authority
 
-**Author's instruction, October 31, 2026: the current Springer manuscript is the
+**Author's instruction, October 31, 2026: the current master text is the
 source of truth for shared book language.** Carry its wording and qualifications into
 the HTML companion. Use the current manuscript source snapshot when a saved PDF is
-older. Treat the Springer tree as read-only during HTML synchronization; report a
+older. Treat the master tree as read-only during HTML synchronization; report a
 print-side discrepancy rather than repairing the manuscript as a side effect.
 
 HTML retains its interactive plots, executable cells, diagnostics, accessible
@@ -25,7 +25,7 @@ Recorded executable outputs and their producing code remain the evidence for num
 claims. Do not change results to fit a sentence or copy a disputed numerical or causal
 claim merely to make the editions agree. Record the conflict for author review while
 preserving the evidence. The HTML and TeX execution freezes belong to this repository;
-they are not the independently edited Springer master. Matching freeze hashes or
+they are not the independently edited master text. Matching freeze hashes or
 stdout does not certify agreement with that manuscript.
 
 For an authorized language-only carry, preserve numerical execution and output
@@ -42,7 +42,7 @@ These rules do not certify that the current branch's checks have passed.
 > order, wording, equations, code surfaces, figures, cross-references, and responsive
 > behavior in HTML first. The two Quarto PDF editions were derived conversions (the
 > two-sided print edition and the one-sided, open-any continuous edition); they were retired
-> on September 30, 2026, and the print edition is now a separate Springer manuscript converted from
+> on September 30, 2026, and the master text is now separate, converted from
 > each chapter's TeX freeze. Both had to preserve the HTML edition's content, semantics, and order,
 > while allowing only format-required differences such as pagination, line breaking,
 > float placement, and print-safe sizing. Never solve a PDF layout problem by changing, omitting, or

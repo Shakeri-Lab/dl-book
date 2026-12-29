@@ -1,6 +1,6 @@
 # Print revisions carried into the HTML edition (ledger of 2026-10-08)
 
-The Springer print edition's language revisions of October 6 to 8, 2026, read from the print
+The master text's language revisions of October 6 to 8, 2026, read from the print
 workspace's `reports/html-ledger.json`: the 397 entries that the 2026-10-05 pass (PR #26, recorded in
 `audits/voice/print_revisions_2026-10-05.md`) did not decide. They are carried on branch
 `print-revisions-2026-10-08`, one commit per page, after the house-rules commit `fd86ce1` (VOICE.md D13, on
