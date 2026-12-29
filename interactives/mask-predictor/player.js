@@ -1,97 +1,51 @@
-// Response masking: a slot is scored by the word it must predict, one slot ahead.
+// Which guesses are graded: each guess is a hop to the next word, and it counts by where it lands.
 //
-// One picture: the words the model reads, the prediction made at each slot, and the word each
-// prediction must match. The targets are the same words, carried down and moved one slot to
-// the left with their colors, so the first word of the answer lands under the last word of
-// the prompt. The panel's data-* attributes mirror the audit's first sequence and its mask.
-window.BookScene('mask-predictor-excerpt', ({root, numbers, span, num}) => {
-  const names = root.dataset.tokenLabels.split('|');
-  const tokens = numbers('tokensA').map(id => names[id]), answer = numbers('maskA').map(Boolean);
-  const first = answer.indexOf(true), last = tokens.length - 1;
-  const scored = i => i < last && answer[i + 1];
+// One row of words (one column on a phone) and one hop from every word to the next. The tracked
+// object is the hop from the last word of the prompt to the first word of the answer. The panel's
+// data-* attributes mirror the audit's first sequence and its mask.
+window.BookScene('mask-predictor-excerpt', ({root, numbers, span, clamp01, num}) => {
+  const names = root.dataset.tokenLabels.split('|'), words = numbers('tokensA').map(id => names[id]), answer = numbers('maskA').map(Boolean), hops = words.slice(1).map((_, i) => i), graded = i => answer[i + 1], first = answer.indexOf(true), edge = first - 1, last = answer.lastIndexOf(true);
+  const quote = i => `“${words[i]}”`;
   const steps = [
-    {name: 'Predict', caption: '“why” ends the prompt. Is the prediction made at that slot scored?'},
-    {name: 'Predictions', caption: 'At every slot, the model predicts the next word.'},
-    {name: 'Shift', caption: 'So the targets are the same words, moved one slot to the left.'},
-    {name: 'Mask', caption: 'A prediction is scored when its target belongs to the answer.'},
-    {name: 'Boundary', caption: 'So “why” is scored: it must predict “birds”, the first word of the answer.'},
-    {name: 'Audit', caption: 'Change every unscored prediction, and the total does not move.'},
-    {name: 'Takeaway', caption: 'The mask follows the word being predicted, one slot ahead of the prediction.'}
+    {name: 'Predict', caption: `${quote(edge)} ends the prompt. Is the guess made at that word graded?`},
+    {name: 'Guess', caption: 'At every word, the model guesses the next one.'},
+    {name: 'Grade', caption: 'A guess is graded when it lands on a word of the answer.'},
+    {name: 'Border', caption: `So the guess made at ${quote(edge)} is graded. It must say ${quote(first)}.`},
+    {name: 'Test', caption: 'Change all the other guesses, and the score stays the same.'},
+    {name: 'Takeaway', caption: 'A guess counts by the word it lands on, one word ahead.'}
   ];
   return {
-    steps, shown: 3,
+    steps, shown: 2,
     modes: {
-      wide: {viewBox: [713, 316], font: 15, at: i => 108 + 86 * i + 40, w: 78, h: 36, read: 66, guess: 134, target: 204, total: 284, head: 14},
-      narrow: {viewBox: [330, 398], font: 13.5, at: i => 74 + 44 * i + 18, w: 76, h: 30, read: 46, guess: 126, target: 200, total: 284, head: 12.5}
+      wide: {viewBox: [713, 256], font: 17, start: 57, pitch: 100, w: 88, h: 46, base: 158, bulge: 62, inset: 12, r: 14, shake: 7},
+      narrow: {viewBox: [330, 366], font: 15, start: 24, pitch: 48, w: 92, h: 34, base: 146, bulge: 38, inset: 5, r: 11, shake: 3.5}
     },
-    lit: {'mp-on': [3, 4, 6]},
-    state(step, f) {
-      return {
-        out: step === 0 ? 0 : step === 1 ? span(f, 0.05, 0.6) : 1,
-        drop: step < 2 ? 0 : step === 2 ? span(f, 0.05, 0.35) : 1,
-        slide: step < 2 ? 0 : step === 2 ? span(f, 0.45, 0.85) : 1,
-        gate: step < 3 ? 0 : step === 3 ? span(f, 0.1, 0.6) : 1,
-        changed: step === 5 ? span(f, 0.1, 0.4) : 0,
-        focus: step === 0 || step === 4
-      };
-    },
-    publish: s => ({scored: s.gate === 1 ? tokens.map((_, i) => scored(i) ? i : '').filter(String).join(' ') : ''}),
-    label: s => `The model reads ${tokens.join(' ')}.`
-      + (s.slide === 1 ? ` Targets, one slot to the left: ${tokens.slice(1).join(' ')}.` : '')
-      + (s.gate === 1 ? ` Scored predictions: slots ${tokens.map((_, i) => scored(i) ? i : '').filter(String).join(', ')}.` : ''),
+    lit: {'mp-on': [2, 3, 5]},
+    state: (step, f) => ({hop: step === 0 ? 0 : step === 1 ? clamp01((f - 0.05) / 0.75) * hops.length : hops.length, grade: step < 2 ? 0 : step === 2 ? span(f, 0.1, 0.5) : 1, changed: step === 4 ? span(f, 0.1, 0.4) : 0, focus: step === 3 ? span(f, 0.05, 0.4) : 0}),
+    publish: s => ({scored: s.grade === 1 ? hops.filter(graded).join(' ') : ''}),
+    label: s => `The words ${words.join(' ')}.` + (s.hop === hops.length ? ' A hop leads from every word to the next.' : '') + (s.grade === 1 ? ` Graded are the hops that land on ${words.filter((_, i) => answer[i]).join(', ')}.` : ''),
     picture(s, m, pen, step) {
-      const flat = m.viewBox[0] > 600, place = (i, level) => flat ? [m.at(i), level] : [level, m.at(i)];
-      const head = (name, level) => flat ? pen.text(4, level + 5, name, 'm-note', {anchor: 'start', size: m.head}) : pen.text(level, 40, name, 'm-note', {size: m.head});
-      const role = i => answer[i] ? 'is-answer' : tokens[i] === '[PAD]' ? 'is-pad' : 'is-prompt';
-      const tile = (i, x, y, name, opacity = 1) => {
-        pen.rect(x - m.w / 2, y - m.h / 2, m.w, m.h, `mp-tile ${role(i)}`, {rx: 5, opacity, 'data-mark': name});
-        pen.text(x, y + 5, tokens[i], answer[i] ? 'm-target m-strong' : 'm-input', {opacity});
-      };
-      // The question's slot, and later the answer to it: one outlined slot.
-      if (s.focus) {
-        const far = step === 0 ? m.read + (flat ? m.h : m.w) / 2 + 5 : m.total + 16, near = m.read - (flat ? m.h : m.w) / 2 - 5;
-        const [x, y] = place(first - 1, 0);
-        if (flat) pen.rect(x - 42, near, 84, far - near, 'mp-focus', {rx: 7}); else pen.rect(near, y - 21, far - near, 42, 'mp-focus', {rx: 7});
-      }
-      // Who wrote what.
-      const groups = [['prompt', 0, first - 1, 'm-input'], ['answer', first, answer.lastIndexOf(true), 'm-target']];
-      if (flat) groups.forEach(([name, a, b, cls]) => {
-        pen.line(m.at(a) - 38, 34, m.at(b) + 38, 34, `mp-brace ${cls}`);
-        pen.text((m.at(a) + m.at(b)) / 2, 24, name, `m-strong ${cls}`);
+      // `along` runs over the words, `out` away from them: up on a wide page, right on a phone.
+      const wide = m.viewBox[0] > 600, at = i => m.start + i * m.pitch, side = wide ? m.base - m.h / 2 : m.base + m.w / 2, spot = (along, out) => wide ? [along, side - 5 - out] : [side + 5 + out, along];
+      [['prompt', 0, edge, 'm-input'], ['answer', first, last, 'm-target']].forEach(([name, a, b, cls]) => {
+        if (wide) { pen.line(at(a) - 42, m.base + 38, at(b) + 42, m.base + 38, `mp-brace ${cls}`); pen.text((at(a) + at(b)) / 2, m.base + 60, name, `m-strong ${cls}`, {size: m.font}); }
+        else { pen.line(88, at(a) - 15, 88, at(b) + 15, `mp-brace ${cls}`); pen.text(78, (at(a) + at(b)) / 2 + 5, name, `m-strong ${cls}`, {anchor: 'end', size: m.font}); }
       });
-      else groups.forEach(([name, , , cls], k) => { pen.rect(8 + k * 96, 5, 14, 14, `mp-tile ${k ? 'is-answer' : 'is-prompt'}`, {rx: 3}); pen.text(28 + k * 96, 17, name, `m-strong ${cls}`, {anchor: 'start'}); });
-      head('reads', m.read);
-      if (s.out > 0) head('predicts', m.guess);
-      if (s.slide > 0) head('must match', m.target);
-      if (s.gate > 0) head('scored', m.total);
-      tokens.forEach((_, i) => tile(i, ...place(i, m.read), `read-${i}`));
-      const r = 10, step1 = (a, b, t) => a + (b - a) * t;
-      const join = (i, from, to, t, cls, opacity) => {
-        const [x1, y1] = place(i, from), [x2, y2] = place(i, to);
-        pen.arrow(x1, y1, step1(x1, x2, t), step1(y1, y2, t), cls, {opacity, head: 7});
-      };
-      tokens.forEach((_, i) => {
-        if (i === last) return;
-        const [gx, gy] = place(i, m.guess), off = s.gate > 0 && !scored(i);
-        if (s.out > 0) join(i, m.read + (flat ? m.h : m.w) / 2 + 2, m.guess - r - 3, s.out, 'mp-pass', off ? 0.5 : 1);
-        if (s.out === 1) {
-          pen.circle(gx, gy, r, `mp-guess${off ? ' is-off' : ''}`, {'data-mark': `guess-${i}`});
-          if (off && s.changed > 0) pen.path(`M${num(gx - 6)} ${num(gy)}q3 ${num(-7 * s.changed)} 6 0t6 0`, 'mp-changed');
-        }
-        if (s.gate > 0) {
-          const [lx, ly] = place(i, m.total);
-          if (scored(i)) {
-            join(i, m.target + (flat ? m.h : m.w) / 2 + 3, m.total - 14, s.gate, 'mp-score', 1);
-            if (s.gate === 1) { pen.circle(lx, ly, 12, 'mp-loss', {'data-mark': `score-${i}`}); pen.path(`M${num(lx - 5)} ${num(ly)}l4 4 7 -8`, 'mp-check'); }
-          } else if (s.gate === 1) pen.text(lx, ly + 5, '×0', 'm-note', {size: 14, value: `gate-${i}`});
-        }
+      words.forEach((word, i) => {
+        const x = wide ? at(i) : m.base, y = wide ? m.base : at(i), asked = step === 0 && i === edge || s.focus > 0 && (i === edge || i === first);
+        pen.rect(x - m.w / 2, y - m.h / 2, m.w, m.h, `mp-tile ${answer[i] ? 'is-answer' : word === '[PAD]' ? 'is-pad' : 'is-prompt'}${asked ? ' is-asked' : ''}`, {rx: 6, 'data-mark': `word-${i}`}); pen.text(x, y + 6, word, word === '[PAD]' ? 'm-note' : `m-strong ${answer[i] ? 'm-target' : 'm-input'}`, {size: word === '[PAD]' ? m.font - 2 : m.font});
       });
-      // The copy of the words: down to the target row, then one slot to the left.
-      if (s.drop > 0) tokens.forEach((_, i) => {
-        if (i === 0 && s.slide === 1) return;
-        const [x0, y0] = place(i, step1(m.read, m.target, s.drop)), [x1, y1] = flat ? [x0 - 86 * s.slide, y0] : [x0, y0 - 44 * s.slide];
-        tile(i, x1, y1, `target-${i - 1}`, i === 0 ? 1 - s.slide : 1);
+      hops.forEach(i => {
+        const grown = clamp01(s.hop - i); if (!grown) return;
+        const yes = graded(i) && s.grade > 0.5, no = !graded(i) && s.grade > 0.5, star = s.focus > 0 && i === edge, from = at(i) + m.inset, to = at(i + 1) - m.inset, middle = (from + to) / 2, reach = (to - from) / 2;
+        const point = t => { const shake = !graded(i) && s.changed ? m.shake * s.changed * Math.sin(6 * Math.PI * t) : 0; return spot(middle - reach * Math.cos(Math.PI * t), m.bulge * Math.sin(Math.PI * t) + shake); };
+        const n = 24, points = Array.from({length: n + 1}, (_, k) => point(0.86 * grown * k / n)), tip = point(grown), cls = yes ? 'is-graded' : no ? 'is-off' : '';
+        pen.path('M' + points.map(p => p.map(num).join(' ')).join('L'), `mp-hop ${cls}${star ? ' is-star' : ''}`, {'data-mark': `hop-${i}`}); pen.arrow(points[n][0], points[n][1], tip[0], tip[1], `mp-tip ${cls}`, {head: star ? 15 : 12, 'data-mark': `tip-${i}`});
+        if (s.grade < 1) return;
+        const [x, y] = spot(middle, m.bulge); if (yes) { pen.circle(x, y, m.r, 'mp-mark', {'data-mark': `graded-${i}`}); pen.path(`M${num(x - 0.42 * m.r)} ${num(y)}l${num(0.32 * m.r)} ${num(0.36 * m.r)} ${num(0.56 * m.r)} -${num(0.7 * m.r)}`, 'mp-check'); }
+        pen.text(wide ? x : x + (yes ? m.r + 7 : 9), wide ? y - (yes ? m.r + 9 : 12) : y + 5, yes ? 'graded' : s.changed === 1 ? 'changed' : 'not graded', yes ? 'm-loss m-strong' : 'm-note', {anchor: wide ? 'middle' : 'start', size: wide ? 15 : 13.5, value: `verdict-${i}`});
       });
+      if (step === 4 && s.changed === 1) pen.text(wide ? (at(edge) + at(last)) / 2 : 165, wide ? 18 : 356, 'score: unchanged', 'm-pred m-strong', {size: m.font, value: 'score'});
     }
   };
 });
