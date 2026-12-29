@@ -10,12 +10,12 @@ question and the teaching boundary still hold.
 
 1. *Predict.* XOR: squares are 1, rings are 0. Can one straight line separate them?
 2. *Best line.* No. The best line still leaves one corner on the wrong side.
-3. *Line up.* A neuron reads one number, x₁ + 0.65x₂. Line the corners up by it.
-4. *Fold.* ReLU is zero up to a hinge, then climbs. The corners rise with it.
-5. *Cut.* Now one straight cut has both rings above it and both squares below.
+3. *Line up.* Line the corners up by the number a neuron reads, x₁ + 0.65x₂.
+4. *Fold.* ReLU bends this line at a hinge. The squares sink below the rings.
+5. *Cut.* Now one straight cut separates them: rings above, squares below.
 6. *Takeaway.* The cut stays straight. The hidden unit folds the space until a straight cut works.
 
-Runs 35 seconds. Computed here: The best single line, w = (1, 1) with threshold 0.5, is one of many that reach three of four corners. The numbers on the neuron's axis (0, 0.65, 1, 1.65), the lifted heights max(0, u - 0.25) and the straight cut below the squares are computed from the declared weights and bias.
+Runs 35 seconds. Computed here: The best single line, w = (1, 1) with threshold 0.5, is one of many that reach three of four corners. The numbers the neuron reads (0, 0.65, 1, 1.65) and its outputs max(0, u - 0.25) are computed from the declared weights and bias. The height drawn is the output minus 0.85 u, which levels the two rings so that a level cut separates them.
 Tests: `scripts/test_hinge_lift_excerpt.cjs`.
 
 <!-- current-version:end -->

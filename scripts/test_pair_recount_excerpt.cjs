@@ -8,7 +8,7 @@ const {entry, chapterSource, numbers, fixture} = require('./html-tests/excerpt-h
 const {registerSceneSuite} = require('./html-tests/scene-suite.cjs');
 
 const NAME = 'pair-recount', scene = entry(NAME);
-registerSceneSuite(NAME, {witness: /the loop counts again before each one/, anchors: ['pair-recount-playback-help'], wide: [713, 322], narrow: [330, 426]});
+registerSceneSuite(NAME, {witness: /the loop counts again before each one/, anchors: ['pair-recount-playback-help'], wide: [713, 316], narrow: [330, 440]});
 
 const declared = f => ({words: f.root.dataset.words.split(' '), freq: numbers(f.root.dataset.frequencies),
   marker: f.root.dataset.endMarker, budget: Number(f.root.dataset.merges)});
@@ -49,30 +49,39 @@ test('pair recount: the merges are the ones the chapter\'s cell prints', t => {
   assert.deepEqual(log.map(round => round.counts['l+o']), [7, 7, 7, 7, undefined]);
   assert.deepEqual(table.map(row => row.join('|')), ['low|</w>', 'low|e|r|</w>', 'n|e|w|est</w>', 'w|i|d|est</w>']);
 });
-test('pair recount: the tiles and the merge list follow that loop, step by step', t => {
+test('pair recount: the tiles follow that loop, step by step', t => {
   const f = fixture(t, NAME), {log, table} = train(declared(f)); f.load(); f.open();
   const states = [...log.map(round => round.table), table].map(rows => rows.map(row => row.join('|')).join(' '));
-  [0, 1, 1, 3, 4, 5, 5].forEach((merged, step) => {
+  [0, 1, 1, 3, 4].forEach((merged, step) => {
     f.seek(end(step));
     assert.equal(f.root.dataset.merged, String(merged), `step ${step + 1}`);
     assert.equal(f.root.dataset.pieces, states[merged]);
-    assert.equal(value(f, 'merges')?.replace(/\s*→\s*/g, ' '), merged ? log.slice(0, merged).map(r => r.best).join(' ') : undefined);
     assert.equal(f.root.querySelectorAll('[data-drawing] .pr-tile').length, states[merged].split(/[| ]/).length);
   });
 });
+test('pair recount: the leading pair is named with its count, and called merged once it has merged', t => {
+  const f = fixture(t, NAME), {log} = train(declared(f)); f.load(); f.open(); const lead = i => `${log[i].best}, ${log[i].maximum}`;
+  const read = step => { f.seek(end(step)); return [/just merged/.test(f.$('[data-drawing]').textContent), value(f, 'lead')]; };
+  assert.deepEqual([0, 1, 2, 3, 4].map(read), [[false, '?'], [true, lead(0)], [false, lead(1)], [false, lead(3)], [true, lead(3)]]);
+});
 test('pair recount: w+e falls from 8 to 2 only at the recount, and never merges', t => {
   const f = fixture(t, NAME); f.load(); f.open();
-  const read = step => { f.seek(end(step)); return [value(f, 'count-1'), value(f, 'count-2')]; };
-  assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map(read),
-    [['8', '7'], ['8', '7'], ['2', '7'], ['2', '7'], ['2', '7'], ['2', 'merged'], ['gone', 'merged']]);
+  const read = step => { f.seek(end(step)); return [value(f, 'count-0'), value(f, 'count-1')]; };
+  assert.deepEqual([0, 1, 2, 3, 4].map(read), [['8', '7'], ['8', '7'], ['2', '7'], ['2', '7'], ['2', 'merged']]);
   f.seek(end(2)); assert.match(f.$('[data-caption]').textContent, /from 8 to 2/);
-  assert(f.$('.pr-was'), 'the first count stays as an outline');
+  const width = mark => Number(f.$(mark).getAttribute('width')); assert(Math.abs(width('.pr-was') / width('[data-mark="count-0"]') - 4) < 1e-6, 'the first count stays as a pale bar');
 });
-test('pair recount: each arc carries its word\'s count, and they add up to the board', t => {
+test('pair recount: the brackets mark each word where the pair stands, and their counts add up', t => {
   const f = fixture(t, NAME), d = declared(f); f.load(); f.open();
-  for (const [step, total] of [[0, 8], [2, 2], [4, 2], [6, 0]]) {
-    f.seek(end(step));
-    const arcs = [...f.root.querySelectorAll('[data-drawing] [data-mark^="arc-0-"]')].map(node => d.freq[Number(node.dataset.mark.split('-')[2])]);
-    assert.equal(arcs.reduce((a, b) => a + b, 0), total);
+  const total = which => [...f.root.querySelectorAll(`[data-drawing] [data-mark^="pair-${which}-"]`)].reduce((sum, node) => sum + d.freq[Number(node.dataset.mark.split('-')[2])], 0);
+  for (const [step, we, lo] of [[0, 8, 7], [2, 2, 7], [3, 2, 7], [4, 2, 0]]) { f.seek(end(step)); assert.deepEqual([total(0), total(1)], [we, lo], `step ${step + 1}`); }
+});
+test('pair recount: the opposite tie order never merges w+e either', t => {
+  const {words, freq, marker, budget} = declared(fixture(t, NAME)); let table = words.map(word => [...word, marker]); const made = [];
+  for (let round = 0; round < budget; round++) {
+    const counts = new Map(); table.forEach((row, w) => row.slice(1).forEach((s, i) => counts.set(`${row[i]} ${s}`, (counts.get(`${row[i]} ${s}`) ?? 0) + freq[w])));
+    const top = Math.max(...counts.values()), best = [...counts].filter(([, n]) => n === top).map(([key]) => key).sort().at(-1); made.push(best);
+    const joined = best.replace(' ', ''); table = table.map(row => row.join(' ').split(best).join(joined).split(' '));
   }
+  assert(!made.includes('w e'), made.join(', '));
 });

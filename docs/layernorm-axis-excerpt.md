@@ -9,15 +9,12 @@ describe a picture, a timetable, a caption or a test, this section replaces them
 question and the teaching boundary still hold.
 
 1. *Predict.* Double the token below this one. Will this token’s output change?
-2. *Column.* BatchNorm averages down a column: one feature, over every token.
-3. *Row.* LayerNorm averages along a row: one token, over its own features.
-4. *Center.* Subtract the row’s mean, 4, so the four values sit around zero.
-5. *Scale.* Divide by the row’s spread, 2.24. This is the token’s output.
-6. *Column moves.* Now double the token below. The column’s mean jumps from 10 to 20.
-7. *Row holds.* The row’s mean is still 4, so this token’s output has not moved.
-8. *Takeaway.* LayerNorm depends on the token alone. BatchNorm depends on the other tokens too.
+2. *Column.* BatchNorm averages down a column, so it mixes different tokens.
+3. *Row.* LayerNorm averages along a row, so it uses this token alone.
+4. *Double.* The token below doubles: the column average jumps to 20, the row average stays 4.
+5. *Takeaway.* LayerNorm depends on the token alone. BatchNorm depends on the other tokens too.
 
-Runs 41 seconds. Computed here: The mean 4, the spread 2.24 and the four outputs are computed from the chapter's tensor. Doubling the token below is a declared test: it moves the BatchNorm mean from 10 to 20 and leaves LayerNorm alone.
+Runs 33 seconds. Computed here: The two averages 10 and 4, the spread 2.24 and the four outputs are computed from the chapter's tensor. Doubling the token below is a declared test: it moves the BatchNorm average from 10 to 20 and leaves LayerNorm alone.
 Tests: `scripts/test_layernorm_axis_excerpt.cjs`.
 
 <!-- current-version:end -->

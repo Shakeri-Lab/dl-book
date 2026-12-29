@@ -7,7 +7,7 @@ const {entry, chapterSource, close, fixture} = require('./html-tests/excerpt-har
 const {registerSceneSuite} = require('./html-tests/scene-suite.cjs');
 
 const NAME = 'hinge-lift', scene = entry(NAME);
-registerSceneSuite(NAME, {witness: /folds the space until a straight cut works/, anchors: ['hinge-lift-playback-help'], wide: [713, 392], narrow: [330, 372]});
+registerSceneSuite(NAME, {witness: /folds the space until a straight cut works/, anchors: ['hinge-lift-playback-help'], wide: [713, 372], narrow: [330, 350]});
 
 const end = index => (scene.beats[index + 1] ?? scene.duration) - 0.01;
 const declared = f => { const d = f.root.dataset; return {xor: JSON.parse(d.xor), w: JSON.parse(d.weights), b: Number(d.bias), line: JSON.parse(d.bestLine)}; };
@@ -32,23 +32,31 @@ test('xor: lined up by the neuron\'s number, the corners alternate so that no cu
   assert.equal(new Set(row.map(p => p.at[1].toFixed(3))).size, 1, 'all four stand on one line');
   assert.deepEqual(row.map(p => p.y), [0, 1, 1, 0]);
 });
-test('xor: each corner rises by the neuron\'s output', t => {
+test('xor: each corner moves by the neuron\'s output, after one tilt that levels the two rings', t => {
   const f = fixture(t, NAME, {width: 713}), {xor, w, b} = declared(f); f.load(); f.open();
-  f.seek(end(2)); const floor = corners(f).map(p => p.at[1]);
-  f.seek(end(3)); const rise = corners(f).map((p, i) => floor[i] - p.at[1]);
-  xor.forEach(([x1, x2], i) => close(rise[i] / 232, Math.max(0, w[0] * x1 + w[1] * x2 + b), 1e-3));
-  for (const [key, height] of [['01', '0.4'], ['10', '0.75'], ['11', '1.4']]) assert.equal(f.$(`[data-value="h-${key}"]`).textContent, height);
+  f.seek(end(2)); const flat = corners(f).map(p => p.at);
+  f.seek(end(3)); const drop = corners(f).map((p, i) => p.at[1] - flat[i][1]);
+  close(drop[0], 0, 1e-6); close(drop[3], 0, 1e-6);
+  // Undo the tilt: what is left of the height is the rectified number, on one common scale.
+  const read = xor.map(([x1, x2]) => w[0] * x1 + w[1] * x2), out = read.map(v => v + b > 0 ? v + b : 0), tilt = out[3] / read[3];
+  const unit = drop[1] / (tilt * read[1] - out[1]);
+  assert(unit > 0); close(drop[2] / unit, tilt * read[2] - out[2], 1e-4); assert.equal(tilt.toFixed(2), '0.85');
+  assert.match(f.root.textContent, /minus 0\.85 times the number/);
 });
-for (const width of [713, 330]) test(`xor: the straight cut clears every mark on its proper side at ${width}px`, t => {
+for (const width of [713, 330]) test(`xor: the straight cut leaves a clear gap on both sides at ${width}px`, t => {
   const f = fixture(t, NAME, {width}); f.load(); f.open(); f.seek(scene.duration);
-  const cut = f.$('[data-mark="cut"]'), [x1, y1, x2, y2] = ['x1', 'y1', 'x2', 'y2'].map(key => Number(cut.getAttribute(key)));
-  const length = Math.hypot(x2 - x1, y2 - y1), radius = width > 600 ? 6 : 5;
+  const cut = f.$('[data-mark="cut"]'), level = Number(cut.getAttribute('y1')), radius = Number(f.$('[data-mark="p-00"]').getAttribute('r'));
+  assert.equal(cut.getAttribute('y2'), cut.getAttribute('y1'));
   for (const p of corners(f)) {
-    // Positive when the mark is above the cut.
-    const above = ((x2 - x1) * (y1 - p.at[1]) - (p.at[0] - x1) * (y1 - y2)) / length;
-    assert.equal(above > 0, p.y === 0); assert(Math.abs(above) > radius, `(${p.x1}, ${p.x2}) sits ${above.toFixed(1)}px from the cut`);
+    const above = level - p.at[1]; assert.equal(above > 0, p.y === 0);
+    assert(Math.abs(above) > 3 * radius, `(${p.x1}, ${p.x2}) sits ${above.toFixed(1)}px from the cut`);
   }
   assert.equal(f.$('[data-value="verdict"]').textContent, '4 of 4 correct');
+});
+test('xor: the cut drawn is a plane over the two inputs and the hidden output', t => {
+  const {xor, w, b} = declared(fixture(t, NAME)), out = xor.map(([x1, x2]) => Math.max(0, w[0] * x1 + w[1] * x2 + b)), tilt = out[3] / (w[0] + w[1]);
+  const side = xor.map(([x1, x2], i) => out[i] - tilt * w[0] * x1 - tilt * w[1] * x2), c = Math.max(side[1], side[2]) / 2;
+  assert.deepEqual(side.map(v => v > c), [true, false, false, true]);
 });
 test('xor: without the fold the same construction has nothing to separate', t => {
   const {xor, w} = declared(fixture(t, NAME)), at = xor.map(([x1, x2]) => w[0] * x1 + w[1] * x2);
