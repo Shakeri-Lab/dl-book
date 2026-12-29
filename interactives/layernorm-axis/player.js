@@ -1,94 +1,44 @@
-// Layer normalization: which numbers share a mean.
+// BatchNorm averages down a column of tokens, LayerNorm along the row of one token.
 //
-// One table of tokens by features, with two groups drawn on it: a column (BatchNorm's
-// group) and a row (LayerNorm's group). The tracked object is this token's output, drawn
-// as four bars. Doubling the token below moves the column's mean and leaves the bars alone.
-// The panel's data-fixture and data-variant mirror the chapter's audit tensor.
-window.BookScene('layernorm-axis-excerpt', ({root, span, clamp01}) => {
-  const {input, selected, eps} = JSON.parse(root.dataset.fixture);
-  const {neighbor, factor, feature} = JSON.parse(root.dataset.variant);
-  const rows = input.flatMap((example, b) => example.map((values, t) => ({name: `ex ${b + 1}, token ${t + 1}`, b, t, values})));
-  const mine = rows.findIndex(row => row.b === selected[0] && row.t === selected[1]);
-  const other = rows.findIndex(row => row.b === neighbor[0] && row.t === neighbor[1]);
-  const mean = list => list.reduce((a, b) => a + b, 0) / list.length;
-  // The tensor with the neighbor scaled: grow runs from 0 (as given) to 1 (doubled).
-  const tensor = grow => rows.map((row, r) => r === other ? row.values.map(v => v * (1 + (factor - 1) * grow)) : row.values);
-  const read = grow => {
-    const values = tensor(grow), own = values[mine], mu = mean(own);
-    const spread = Math.sqrt(mean(own.map(v => (v - mu) ** 2)) + eps);
-    return {values, mu, spread, column: mean(values.map(v => v[feature])), output: own.map(v => (v - mu) / spread)};
-  };
-  const show = v => String(v).replace('-', '−');
-  const fixed = (v, d) => v.toFixed(d).replace('-', '−');
+// One table, colored by size. The tracked objects are the two averages on the right: doubling
+// the token below changes the first and leaves the second alone. The panel's data-fixture and
+// data-variant hold the chapter's tensor and the token that is doubled.
+window.BookScene('layernorm-axis-excerpt', ({root, span}) => {
+  const {input, selected, eps} = JSON.parse(root.dataset.fixture), {neighbor, factor, feature} = JSON.parse(root.dataset.variant);
+  const rows = input.flatMap((text, b) => text.map((values, t) => ({b, t, values}))), at = ([b, t]) => rows.findIndex(row => row.b === b && row.t === t), mine = at(selected), other = at(neighbor), mean = list => list.reduce((a, b) => a + b, 0) / list.length;
+  const read = grow => { const values = rows.map((row, r) => r === other ? row.values.map(v => v * (1 + (factor - 1) * grow)) : row.values), own = values[mine], mu = mean(own), spread = Math.sqrt(mean(own.map(v => (v - mu) ** 2)) + eps); return {values, row: mu, column: mean(values.map(v => v[feature])), output: own.map(v => (v - mu) / spread)}; };
+  const show = v => String(Number(v.toFixed(1))).replace('-', '−'), fine = v => v.toFixed(2).replace('-', '−'), before = read(0), after = read(1);
+  const names = rows.map((row, r) => r === mine ? 'this token' : r === other ? 'token below' : 'other text');
   const steps = [
     {name: 'Predict', caption: 'Double the token below this one. Will this token’s output change?'},
-    {name: 'Column', caption: 'BatchNorm averages down a column: one feature, over every token.'},
-    {name: 'Row', caption: 'LayerNorm averages along a row: one token, over its own features.'},
-    {name: 'Center', caption: 'Subtract the row’s mean, 4, so the four values sit around zero.'},
-    {name: 'Scale', caption: 'Divide by the row’s spread, 2.24. This is the token’s output.'},
-    {name: 'Column moves', caption: 'Now double the token below. The column’s mean jumps from 10 to 20.'},
-    {name: 'Row holds', caption: 'The row’s mean is still 4, so this token’s output has not moved.'},
+    {name: 'Column', caption: 'BatchNorm averages down a column, so it mixes different tokens.'},
+    {name: 'Row', caption: 'LayerNorm averages along a row, so it uses this token alone.'},
+    {name: 'Double', caption: `The token below doubles: the column average jumps to ${show(after.column)}, the row average stays ${show(after.row)}.`},
     {name: 'Takeaway', caption: 'LayerNorm depends on the token alone. BatchNorm depends on the other tokens too.'}
   ];
   return {
     steps, shown: 2,
     modes: {
-      wide: {viewBox: [713, 300], font: 15, name: 4, x: 104, y: 40, w: 66, h: 44, mean: 378, plot: {x: 484, w: 224, zero: 196, unit: 17, top: 24}},
-      narrow: {viewBox: [330, 470], font: 14, name: 2, x: 84, y: 40, w: 44, h: 40, mean: 264, plot: {x: 84, w: 176, zero: 388, unit: 15, top: 262}}
+      wide: {viewBox: [713, 306], font: 16, x: 104, y: 36, w: 72, h: 54, cards: [[438, 36, 268, 92], [438, 144, 268, 144]], big: 26},
+      narrow: {viewBox: [330, 470], font: 13.5, x: 87, y: 30, w: 53, h: 44, cards: [[4, 226, 320, 78], [4, 316, 320, 142]], big: 22}
     },
-    lit: {'la-mean': [2, 3, 6], 'la-spread': [4]},
-    state(step, f) {
-      const s = {column: 0, row: 0, center: 0, scale: 0, bars: 0, grow: 0, focus: ''};
-      if (step >= 1) s.column = step === 1 ? span(f, 0.05, 0.4) : 1;
-      if (step >= 2) s.row = step === 2 ? span(f, 0.05, 0.4) : 1;
-      if (step >= 2) s.bars = step === 2 ? span(f, 0.45, 0.8) : 1;
-      if (step >= 3) s.center = step === 3 ? span(f, 0.1, 0.65) : 1;
-      if (step >= 4) s.scale = step === 4 ? span(f, 0.1, 0.65) : 1;
-      if (step >= 5) s.grow = step === 5 ? span(f, 0.1, 0.7) : 1;
-      s.focus = [1, 5].includes(step) ? 'column' : [2, 3, 4, 6].includes(step) ? 'row' : '';
-      return s;
-    },
-    publish: s => { const now = read(s.grow); return {rowMean: now.mu, columnMean: now.column, output: JSON.stringify(now.output)}; },
-    label(s) {
-      const now = read(s.grow);
-      return `Four tokens with four features each. This token: ${now.values[mine].map(show).join(', ')}.`
-        + (s.column ? ` Column mean ${fixed(now.column, 0)}.` : '') + (s.row ? ` Row mean ${fixed(now.mu, 0)}.` : '')
-        + (s.scale === 1 ? ` Output ${now.output.map(v => fixed(v, 2)).join(', ')}.` : '');
-    },
+    lit: {'la-mean': [2, 3]},
+    state: (step, f) => ({column: step === 0 ? 0 : step === 1 ? span(f, 0.05, 0.45) : 1, row: step < 2 ? 0 : step === 2 ? span(f, 0.05, 0.45) : 1, grow: step < 3 ? 0 : step === 3 ? span(f, 0.1, 0.6) : 1, focus: step === 1 ? 'column' : step === 2 ? 'row' : ''}),
+    publish: s => { const now = read(s.grow); return {rowMean: now.row, columnMean: now.column, output: JSON.stringify(now.output)}; },
+    label: s => { const now = read(s.grow); return `Four tokens with four numbers each. This token: ${now.values[mine].map(show).join(', ')}.` + (s.column === 1 ? ` Column average ${show(now.column)}.` : '') + (s.row === 1 ? ` Row average ${show(now.row)}.` : ''); },
     picture(s, m, pen, step) {
-      const now = read(s.grow), cell = (r, k) => [m.x + k * m.w, m.y + r * m.h];
-      const bottom = m.y + rows.length * m.h, faint = name => s.focus && s.focus !== name ? 0.35 : 1;
-      rows[0].values.forEach((_, k) => pen.text(m.x + (k + 0.5) * m.w, m.y - 12, m.viewBox[0] > 600 ? `feature ${k + 1}` : `f${k + 1}`, 'm-note', {size: 13}));
-      // The two groups go under the numbers.
-      if (s.row > 0) { const [x, y] = cell(mine, 0); pen.rect(x, y, m.w * 4 * s.row, m.h, 'la-row', {rx: 6, opacity: faint('row')}); }
-      if (s.column > 0) { const [x, y] = cell(0, feature); pen.rect(x, y, m.w, rows.length * m.h * s.column, 'la-column', {rx: 6, opacity: faint('column')}); }
-      if (step === 0) { const [x, y] = cell(mine, 0); pen.rect(x, y, m.w * 4, m.h, 'la-mine', {rx: 6}); }
-      rows.forEach((row, r) => {
-        const y = m.y + (r + 0.5) * m.h + 5, me = r === mine;
-        pen.text(m.name, y, me ? 'this token' : r === other && (step === 0 || step >= 5) ? 'token below' : row.name.replace('ex ', 'ex').replace(', token ', ' t'), me ? 'm-strong m-input' : 'm-note', {anchor: 'start', size: 13});
-        now.values[r].forEach((v, k) => {
-          const hot = r === other && s.grow > 0;
-          pen.text(m.x + (k + 0.5) * m.w, y, show(Number.isInteger(v) || !hot ? v : Math.round(v)), `${me || hot ? 'm-strong ' : ''}${hot ? 'la-changed' : 'm-input'}`, {'data-cell': `${r}-${k}`});
-        });
+      const wide = m.viewBox[0] > 600, now = read(s.grow), tall = rows.length * m.h, quiet = name => s.focus && s.focus !== name ? 0.35 : 1, steady = s.grow === 0 || s.grow === 1;
+      now.values.forEach((values, r) => {
+        const y = m.y + r * m.h, me = r === mine; pen.text(m.x - 12, y + m.h / 2 + 5, names[r], me ? 'm-strong la-row-text' : r === other ? 'm-strong' : 'm-note', {anchor: 'end', size: wide ? 15 : 12.5});
+        // Each cell is tinted by the size of its number, on one scale for the whole table.
+        values.forEach((v, k) => { const x = m.x + k * m.w, tint = Math.min(1, Math.abs(v) / 150) ** 0.7; pen.rect(x + 1.5, y + 1.5, m.w - 3, m.h - 3, 'la-cell'); pen.rect(x + 1.5, y + 1.5, m.w - 3, m.h - 3, r === other && s.grow ? 'la-tint is-changed' : 'la-tint', {opacity: 0.06 + 0.52 * tint, 'data-mark': `cell-${r}-${k}`}); pen.text(x + m.w / 2, y + m.h / 2 + 6, show(steady || r !== other ? v : Math.round(v)), 'm-strong', {size: wide ? 18 : 15.5, value: `cell-${r}-${k}`}); });
       });
-      if (s.row === 1) {
-        const y = m.y + (mine + 0.5) * m.h + 5;
-        pen.text(m.mean, y, `mean ${fixed(now.mu, 0)}`, 'm-strong la-row-text', {anchor: 'start', value: 'row-mean', opacity: faint('row')});
-      }
-      if (s.column === 1) pen.text(m.x + (feature + 0.5) * m.w, bottom + 21, `mean ${fixed(now.column, 0)}`, 'm-strong la-column-text', {value: 'column-mean', opacity: faint('column')});
-      // This token's four values, from raw to normalized, on one fixed scale.
-      if (s.bars > 0) {
-        const p = m.plot, gap = p.w / 4;
-        const title = s.scale > 0.5 ? 'this token’s output' : s.center > 0.5 ? 'minus the mean' : 'this token’s values';
-        pen.text(p.x + p.w / 2, p.top, title, 'm-note', {size: 14, opacity: s.bars});
-        pen.line(p.x, p.zero, p.x + p.w, p.zero, 'm-axis', {opacity: s.bars});
-        now.values[mine].forEach((raw, k) => {
-          const v = (raw - now.mu * s.center) / (1 + (now.spread - 1) * s.scale), tall = v * p.unit * s.bars;
-          pen.rect(p.x + (k + 0.2) * gap, tall >= 0 ? p.zero - tall : p.zero, gap * 0.6, Math.abs(tall), 'la-bar', {'data-mark': `bar-${k}`});
-          const text = s.scale === 1 ? fixed(v, 2) : Number.isInteger(v) ? show(v) : fixed(v, 1);
-          if (s.bars === 1) pen.text(p.x + (k + 0.5) * gap, tall >= 0 ? p.zero - tall - 8 : p.zero - tall + 19, text, `m-strong ${s.scale === 1 ? 'm-pred' : ''}`, {value: `out-${k}`});
-        });
-      }
+      if (s.column) pen.rect(m.x + feature * m.w, m.y, m.w, tall * s.column, 'la-column', {rx: 5, opacity: quiet('column'), 'data-mark': 'column'}); if (s.row) pen.rect(m.x, m.y + mine * m.h, 4 * m.w * s.row, m.h, 'la-row', {rx: 5, opacity: quiet('row'), 'data-mark': 'row'});
+      if (step === 0) { pen.rect(m.x, m.y + mine * m.h, 4 * m.w, m.h, 'la-row', {rx: 5}); }
+      if (step === 0 || s.grow === 1) pen.text(m.x + 4 * m.w + (wide ? 23 : 15), m.y + (other + 0.5) * m.h + 6, '× 2', 'la-changed-text m-strong', {size: wide ? 17 : 14});
+      const card = (i, title, cls, value, old, name) => { const [x, y, w, h] = m.cards[i]; pen.rect(x, y, w, h, `la-card ${cls}`, {rx: 7}); pen.text(x + 16, y + 29, title, `m-strong ${cls}-text`, {anchor: 'start'}); pen.text(x + 16, y + (wide ? 68 : 62), show(steady ? value : Math.round(value)), 'm-strong', {anchor: 'start', size: m.big, value: name}); if (s.grow === 1) pen.text(x + 76, y + (wide ? 67 : 61), value === old ? 'the same' : `was ${show(old)}`, value === old ? 'm-pred m-strong' : 'la-changed-text m-strong', {anchor: 'start', size: wide ? 18 : 15.5, value: `${name}-verdict`}); return [x, y, w]; };
+      if (s.column === 1) card(0, 'BatchNorm: column average', 'la-column', now.column, before.column, 'column-mean');
+      if (s.row === 1) { const [x, y, w] = card(1, 'LayerNorm: row average', 'la-row', now.row, before.row, 'row-mean'), top = y + (wide ? 100 : 94); pen.text(x + 16, top, 'output of this token', 'm-note', {anchor: 'start', size: 14.5}); if (s.grow === 1) pen.text(x + w - 16, top, 'the same', 'm-pred m-strong', {anchor: 'end', size: 14.5}); now.output.forEach((v, k) => pen.text(x + 16 + (k + 0.5) * (w - 32) / 4, top + 28, fine(v), 'm-pred m-strong', {size: wide ? 16.5 : 16, value: `out-${k}`})); }
     }
   };
 });
