@@ -3,7 +3,12 @@
 Author-approved September 9, 2026. These are optional HTML explanations of existing
 book examples, not videos, new experiments, or a replacement for the static book.
 
-**Two new scenes, December 29, 2026:** fifty-five scenes are registered. [One query, three keys, three
+**Four new scenes, December 30, 2026:** fifty-nine scenes are registered. [Teacher forcing](own-words-excerpt.md) sits
+in `11-encoder-decoder.qmd`, [the causal mask](look-back-excerpt.md) in `14-self-attention-transformer.qmd`,
+[LoRA](thin-patch-excerpt.md) in `17-peft-quantization.qmd` and [diffusion](noise-walk-excerpt.md) in
+`19-generative.qmd`.
+
+**Two new scenes, December 29, 2026:** fifty-five scenes were registered. [One query, three keys, three
 shares](key-match-excerpt.md) sits in `13-attention.qmd` before the code that runs the same numbers, and [given
 pairs meet, all others move apart](pair-pull-excerpt.md) sits in `20-multimodal.qmd` after the symmetric loss.
 
