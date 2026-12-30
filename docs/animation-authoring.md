@@ -3,7 +3,11 @@
 Author-approved September 9, 2026. These are optional HTML explanations of existing
 book examples, not videos, new experiments, or a replacement for the static book.
 
-**Four further scenes, December 30, 2026:** sixty-three scenes are registered. [Bandwidth](how-smooth-excerpt.md) sits
+**Sixty-seven scenes, December 30, 2026:** sixty-seven scenes are registered. [Patches](patch-row-excerpt.md) sit in
+`16-vit-scaling.qmd`, [proxy pressure](proxy-pull-excerpt.md) in `18-alignment.qmd`, [rounding](lost-step-excerpt.md)
+in `a3-precision-performance.qmd` and [repeated runs](runs-and-mean-excerpt.md) in `a5-statistical-learning.qmd`.
+
+**Four further scenes, December 30, 2026:** sixty-three scenes were registered. [Bandwidth](how-smooth-excerpt.md) sits
 in `12-kernel-regression.qmd`, [the position clocks](clock-hands-excerpt.md) in `14-self-attention-transformer.qmd`,
 [reparameterization](outside-noise-excerpt.md) in `19-generative.qmd` and [broadcasting](silent-stretch-excerpt.md) in
 `a2-tensors.qmd`. A dragged slider must now give the same picture from every step, or the scene's test says why in

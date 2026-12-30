@@ -1,3 +1,16 @@
+# Rolling post-v1.4: patches, proxies, rounding and repeated runs
+
+- **Chapter 16, `patch-row`.** A picture is cut into patches, laid in a row and turned into tokens with places, with a
+  slider for the size of the patches.
+- **Chapter 18, `proxy-pull`.** The chapter's exact policy moves toward a high learned score and leaves the region where
+  people compared answers, with a slider for the pressure.
+- **Appendix C, `lost-step`.** Three small steps are rounded away in 16 bits and add up in 32 bits, with a slider for the
+  step.
+- **Appendix E, `runs-and-mean`.** More training runs leave their spread as it is and pin down their mean, with a slider
+  for the number of runs.
+- **Counts.** The book has 67 animations, and 27 have a slider.
+- **Unchanged.** Chapter text, figures, code and recorded output.
+
 # Rolling post-v1.4: smoothing, clocks, shapes and noise
 
 - **Chapter 12, `how-smooth`.** The chapter's sixty points under a narrow, a wide and a middle bandwidth, with five
