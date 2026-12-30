@@ -3,7 +3,12 @@
 Author-approved September 9, 2026. These are optional HTML explanations of existing
 book examples, not videos, new experiments, or a replacement for the static book.
 
-**Sixty-seven scenes, December 30, 2026:** sixty-seven scenes are registered. [Patches](patch-row-excerpt.md) sit in
+**Seventy-one scenes, December 30, 2026:** seventy-one scenes are registered. [Scaled scores](long-dot-excerpt.md) sit
+in `13-attention.qmd`, [two heads](two-heads-excerpt.md) in `14-self-attention-transformer.qmd`,
+[temperature](word-dice-excerpt.md) in `11-encoder-decoder.qmd` and [the cache](kept-past-excerpt.md) in
+`a3-precision-performance.qmd`.
+
+**Sixty-seven scenes, December 30, 2026:** sixty-seven scenes were registered. [Patches](patch-row-excerpt.md) sit in
 `16-vit-scaling.qmd`, [proxy pressure](proxy-pull-excerpt.md) in `18-alignment.qmd`, [rounding](lost-step-excerpt.md)
 in `a3-precision-performance.qmd` and [repeated runs](runs-and-mean-excerpt.md) in `a5-statistical-learning.qmd`.
 

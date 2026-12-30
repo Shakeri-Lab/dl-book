@@ -1,3 +1,14 @@
+# Rolling post-v1.4: long scores, several heads, temperature and the cache
+
+- **Chapter 11, `word-dice`.** Five next words, their chances and twenty picks, with a slider for the temperature.
+- **Chapter 13, `long-dot`.** One query meets sixteen random keys. The scores spread as the vectors grow longer, one key
+  takes all the weight, and dividing by the root of the width undoes it, with a slider for the width.
+- **Chapter 14, `two-heads`.** One head reads the same mixture from two different sentences, and two heads tell them
+  apart.
+- **Appendix C, `kept-past`.** The words that are computed with and without a cache, with a slider for the length.
+- **Counts.** The book has 71 animations, and 30 have a slider.
+- **Unchanged.** Chapter text, figures, code and recorded output.
+
 # Rolling post-v1.4: patches, proxies, rounding and repeated runs
 
 - **Chapter 16, `patch-row`.** A picture is cut into patches, laid in a row and turned into tokens with places, with a
