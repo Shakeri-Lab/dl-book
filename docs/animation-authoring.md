@@ -3,7 +3,12 @@
 Author-approved September 9, 2026. These are optional HTML explanations of existing
 book examples, not videos, new experiments, or a replacement for the static book.
 
-**Seventy-one scenes, December 30, 2026:** seventy-one scenes are registered. [Scaled scores](long-dot-excerpt.md) sit
+**Seventy-five scenes, December 30, 2026:** seventy-five scenes are registered. [First weights](even-signal-excerpt.md)
+sit in `05-backpropagation.qmd`, [one budget](one-budget-excerpt.md) in `16-vit-scaling.qmd`,
+[naming with sentences](name-it-excerpt.md) in `20-multimodal.qmd` and [the full table](full-table-excerpt.md) in
+`attention-as-test-time-regression.qmd`.
+
+**Seventy-one scenes, December 30, 2026:** seventy-one scenes were registered. [Scaled scores](long-dot-excerpt.md) sit
 in `13-attention.qmd`, [two heads](two-heads-excerpt.md) in `14-self-attention-transformer.qmd`,
 [temperature](word-dice-excerpt.md) in `11-encoder-decoder.qmd` and [the cache](kept-past-excerpt.md) in
 `a3-precision-performance.qmd`.

@@ -1,3 +1,16 @@
+# Rolling post-v1.4: first weights, budgets, names and memory
+
+- **Chapter 5, `even-signal`.** A signal passes forty layers of random weights and fades, bursts or stays level, with a
+  slider for the size of the weights.
+- **Chapter 16, `one-budget`.** The two errors of the published fit along one training budget, with a slider for the
+  size of the model.
+- **Chapter 20, `name-it`.** A picture gets its name from the nearest description, and one more sentence adds a class,
+  with a slider that turns the picture.
+- **Attention as test-time regression, `full-table`.** Pairs written into a table of fixed size push out earlier ones,
+  while attention keeps all of them, with a slider for the number of pairs.
+- **Counts.** The book has 75 animations, and 34 have a slider.
+- **Unchanged.** Chapter text, figures, code and recorded output.
+
 # Rolling post-v1.4: long scores, several heads, temperature and the cache
 
 - **Chapter 11, `word-dice`.** Five next words, their chances and twenty picks, with a slider for the temperature.
