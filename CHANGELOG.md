@@ -1,3 +1,16 @@
+# Rolling post-v1.4: own rates, shared weights, forgers and patterns
+
+- **Chapter 4, `own-pace`.** One learning rate cannot suit a steep and a gentle slope, and Adam gives both weights the
+  same steps, with a slider for the single rate.
+- **Chapter 7, `one-band`.** A sliding window fills a table of weights that is mostly zero and repeats three numbers,
+  with a slider for the number of inputs.
+- **Chapter 19, `two-players`.** A forger follows the verdict of a judge until the judge can only say one half, with a
+  slider for the place of the forger.
+- **Appendix A, `few-patterns`.** A picture of a handbag from its strongest patterns, with a slider for their number.
+- **Narrow phones.** Long formulas shrink a little on screens under 375 pixels and stay inside their panel.
+- **Counts.** The book has 79 animations, and 38 have a slider.
+- **Unchanged.** Chapter text, figures, code and recorded output.
+
 # Rolling post-v1.4: first weights, budgets, names and memory
 
 - **Chapter 5, `even-signal`.** A signal passes forty layers of random weights and fades, bursts or stays level, with a
