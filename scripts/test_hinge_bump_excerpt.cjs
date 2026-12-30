@@ -8,7 +8,7 @@ const {registerSceneSuite, registerDialTests} = require('./html-tests/scene-suit
 
 const NAME = 'hinge-bump', scene = entry(NAME);
 registerSceneSuite(NAME, {witness: /At a factor of −2 the slopes are 1, −1 and 0/, anchors: ['hinge-bump-playback-help'], wide: [713, 330], narrow: [330, 300]});
-registerDialTests(NAME, {probe: -1.5, read: f => f.root.dataset.factor});
+registerDialTests(NAME, {probe: -1.5, read: f => f.root.dataset.factor, keeps: 'the current step keeps its own label and highlight'});
 
 const end = index => (scene.beats[index + 1] ?? scene.duration) - 0.01;
 const relu = v => (v + Math.abs(v)) / 2, g = (x, c) => relu(x + 1.5) + c * relu(x - 0.5) + relu(x - 2.5), slope = (x, c) => (g(x + 1e-4, c) - g(x - 1e-4, c)) / 2e-4;

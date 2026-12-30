@@ -38,8 +38,9 @@ function registerSceneSuite(name, {witness, anchors, wide, narrow}) {
   });
 }
 
-// The one value a reader may drag. `probe` is a value the timeline never holds at rest.
-function registerDialTests(name, {probe, read}) {
+// The one value a reader may drag. `probe` is a value the timeline never holds at rest. A scene
+// whose picture for that value depends on the current step says why in `keeps`.
+function registerDialTests(name, {probe, read, keeps = ''}) {
   const scene = entry(name), label = scene.scene;
   test(`${label}: the dial is hidden until it works, then follows the timeline`, t => {
     const f = fixture(t, name), dial = f.$('[data-dial]'), knob = dial.querySelector('input');
@@ -63,6 +64,15 @@ function registerDialTests(name, {probe, read}) {
     drag(probe); f.seek(scene.duration); assert.notEqual(Number(read(f)), probe);
     drag(probe); f.key('Home'); assert.notEqual(Number(read(f)), probe);
     f.key('End', knob); assert.equal(f.time, 0, 'the dial keeps its own keys');
+  });
+  test(`${label}: a dragged value ${keeps ? 'leaves no open question behind' : 'gives one picture, whichever step the reader was on'}`, t => {
+    const f = fixture(t, name); f.load(); f.open(); const knob = f.$('[data-dial] input'), seen = new Map();
+    for (const beat of scene.beats) for (const later of [0.3, 0.9]) {
+      const next = scene.beats[scene.beats.indexOf(beat) + 1] ?? scene.duration; f.seek(beat + later * (next - beat));
+      knob.value = String(probe); knob.dispatchEvent(new f.w.Event('input', {bubbles: true})); seen.set(f.$('[data-drawing]').innerHTML, beat);
+      assert([...f.root.querySelectorAll('[data-drawing] text')].every(node => node.textContent.trim() !== '?'), `the question mark of the step at ${beat}s stays beside the answer`);
+    }
+    if (!keeps) assert.equal(seen.size, 1, `${seen.size} different pictures, from the steps at ${[...seen.values()].join(', ')}s`);
   });
 }
 

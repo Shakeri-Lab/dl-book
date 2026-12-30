@@ -70,6 +70,7 @@ the filesystem.
    steps, the grammar, the label sizes, both layouts, the static frames and the chapter's
    literals. `witness` is a pattern the transcript must print, `anchors` the ids of nested
    disclosures. A scene with a dial also calls `registerDialTests('<scene>', {probe, read})`.
+   A dragged value must give the same picture from every step; if it should not, say why in `keeps`.
    Then test what is particular to the scene: its arithmetic, computed in a different way from
    the player, the marks that carry it, and the answer of its check question.
 

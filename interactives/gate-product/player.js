@@ -66,7 +66,7 @@ window.BookScene('gate-product-excerpt', ({root, numbers, span, clamp01}) => {
         pen.text(m.right, m.top - 14, `yours: ${percent(s.mine ** horizon)} left`, 'm-strong', {anchor: 'end', value: 'mine'});
       }
       pen.circle(X(0), Y(1), 6.5, 'gp-word');
-      if (step === 0) { pen.text(X(0) + 14, Y(1) + 5, 'the word, all of it', 'm-input m-strong', {anchor: 'start'}); pen.text(X(horizon) - 6, Y(0.4), '?', 'm-strong', {anchor: 'end', size: 26}); }
+      if (step === 0 && s.mine === null) { pen.text(X(0) + 14, Y(1) + 5, 'the word, all of it', 'm-input m-strong', {anchor: 'start'}); pen.text(X(horizon) - 6, Y(0.4), '?', 'm-strong', {anchor: 'end', size: 26}); }
     }
   };
 });

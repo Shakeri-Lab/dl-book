@@ -8,7 +8,7 @@ const {registerSceneSuite, registerDialTests} = require('./html-tests/scene-suit
 
 const NAME = 'derivative-gates', scene = entry(NAME);
 registerSceneSuite(NAME, {witness: /less than one millionth/, anchors: ['derivative-gates-playback-help'], wide: [713, 300], narrow: [330, 392]});
-registerDialTests(NAME, {probe: -2.5, read: f => f.root.dataset.z});
+registerDialTests(NAME, {probe: -2.5, read: f => f.root.dataset.z, keeps: 'the value moves the point in the view of the current step'});
 
 const end = index => (scene.beats[index + 1] ?? scene.duration) - 0.01;
 const sigmoid = z => (1 + Math.tanh(z / 2)) / 2;

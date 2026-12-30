@@ -52,7 +52,7 @@ window.BookScene('derivative-gates-excerpt', ({root, span, clamp01}) => {
           for (let k = 0; k <= done; k++) {
             const left = slope ** k, x = c.x + (k + 0.5) * slot;
             pen.rect(x - slot * 0.32, base - Math.max(left * c.h, 0), slot * 0.64, left * c.h, cls, {'data-mark': `left-${r}-${k}`, 'data-amount': left});
-            if (r === 0 ? k <= (wide ? 3 : 2) || k === count : k === count) pen.text(k === count && r === 0 ? c.x + c.w : x, base - left * c.h - 8, k === count && r === 0 ? show(left) : left === 1 ? '1' : show(Number(left.toPrecision(2))), 'm-strong', {anchor: k === count && r === 0 ? 'end' : 'middle', size: wide ? 14 : 12.5, value: `left-${r}-${k}`});
+            if (r === 0 ? k <= 2 || k === count || wide && k === 3 && show(Number(left.toPrecision(2))).length <= 5 : k === count) pen.text(k === count && r === 0 ? c.x + c.w : x, base - left * c.h - 8, k === count && r === 0 ? show(left) : left === 1 ? '1' : show(Number(left.toPrecision(2))), 'm-strong', {anchor: k === count && r === 0 ? 'end' : 'middle', size: wide ? 14 : 12.5, value: `left-${r}-${k}`});
           }
         });
         const base = c.tops[1] + c.h;

@@ -8,7 +8,7 @@ const {registerSceneSuite, registerDialTests} = require('./html-tests/scene-suit
 
 const NAME = 'decay-angle', scene = entry(NAME);
 registerSceneSuite(NAME, {witness: /turns it by 16\.7°/, anchors: ['decay-angle-playback-help'], wide: [713, 290], narrow: [330, 250]});
-registerDialTests(NAME, {probe: 3.3, read: f => f.root.dataset.length});
+registerDialTests(NAME, {probe: 3.3, read: f => f.root.dataset.length, keeps: 'the current step keeps its own label and outline'});
 
 const end = index => (scene.beats[index + 1] ?? scene.duration) - 0.01;
 const declared = f => { const d = f.root.dataset, [short, long] = numbers(d.lengths); return {short, long, push: Number(d.nudge), factor: 1 - 2 * Number(d.eta) * Number(d.lambda)}; };

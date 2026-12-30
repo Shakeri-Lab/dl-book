@@ -7,7 +7,7 @@ workspace's `reports/html-ledger.json`: the 397 entries that the 2026-10-05 pass
 top of `4eaab9a`). The scope is language only: wording, claim scoping and corrections, terminology, notation,
 sentence-level cuts and footnotes, caption and heading wording. Structural changes, CI-pinned and
 replay-pinned text, NOVEL-marked passages and print-only entries were not carried; Part 3 lists what waits
-for the author. The print edition's additions of October 9, carried on the same branch, have their own
+for the author. The master text's additions of October 9, carried on the same branch, have their own
 record: `audits/voice/print_additions_2026-10-09.md`.
 
 Part 1 lists every changed passage in each page's commit (the commit against its parent), original beside

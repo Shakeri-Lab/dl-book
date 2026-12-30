@@ -8,7 +8,7 @@ const {registerSceneSuite, registerDialTests} = require('./html-tests/scene-suit
 
 const NAME = 'batch-vote', scene = entry(NAME);
 registerSceneSuite(NAME, {witness: /With 4 examples per batch, the dots move closer\. The noise is 5\.5/, anchors: ['batch-vote-playback-help'], wide: [713, 338], narrow: [330, 500]});
-registerDialTests(NAME, {probe: 10, read: f => f.root.dataset.size});
+registerDialTests(NAME, {probe: 10, read: f => f.root.dataset.size, keeps: 'the bars of the earlier batch sizes stay for comparison'});
 
 const end = index => (scene.beats[index + 1] ?? scene.duration) - 0.01;
 const gradients = f => { const d = f.root.dataset, v = numbers(d.features), c = numbers(d.coefficients), w = numbers(d.parameters), h = 1e-5; const loss = (a, b, p, q) => (p * a + q * b - (c[0] * a + c[1] * b + Number(d.offset))) ** 2; return v.flatMap(a => v.map(b => [(loss(a, b, w[0] + h, w[1]) - loss(a, b, w[0] - h, w[1])) / (2 * h), (loss(a, b, w[0], w[1] + h) - loss(a, b, w[0], w[1] - h)) / (2 * h)])); };

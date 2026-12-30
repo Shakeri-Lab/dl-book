@@ -3,7 +3,13 @@
 Author-approved September 9, 2026. These are optional HTML explanations of existing
 book examples, not videos, new experiments, or a replacement for the static book.
 
-**Four new scenes, December 30, 2026:** fifty-nine scenes are registered. [Teacher forcing](own-words-excerpt.md) sits
+**Four further scenes, December 30, 2026:** sixty-three scenes are registered. [Bandwidth](how-smooth-excerpt.md) sits
+in `12-kernel-regression.qmd`, [the position clocks](clock-hands-excerpt.md) in `14-self-attention-transformer.qmd`,
+[reparameterization](outside-noise-excerpt.md) in `19-generative.qmd` and [broadcasting](silent-stretch-excerpt.md) in
+`a2-tensors.qmd`. A dragged slider must now give the same picture from every step, or the scene's test says why in
+`keeps`.
+
+**Four new scenes, December 30, 2026:** fifty-nine scenes were registered. [Teacher forcing](own-words-excerpt.md) sits
 in `11-encoder-decoder.qmd`, [the causal mask](look-back-excerpt.md) in `14-self-attention-transformer.qmd`,
 [LoRA](thin-patch-excerpt.md) in `17-peft-quantization.qmd` and [diffusion](noise-walk-excerpt.md) in
 `19-generative.qmd`.
@@ -770,7 +776,7 @@ the wide one. Look at both, at the end of every step, before a scene ships.
   record). Nothing here is rendered: no manifest entry names it.
 - `scripts/html-tests/scene-suite.cjs`: the checks every scene shares, `registerSceneSuite(name,
   {witness, anchors, wide, narrow})` and, for a scene with a dial, `registerDialTests(name, {probe,
-  read})`. A scene's own suite adds its arithmetic, computed in a different way from the player,
+  read, keeps})`. A scene's own suite adds its arithmetic, computed in a different way from the player,
   and the marks that carry it.
 - `scripts/html-tests/excerpt-harness.cjs`: test-only. The JSDOM fixture, the markup
   canonicalisers, the per-scene rectangle stub, and `registerTransportTests(sceneId)` —

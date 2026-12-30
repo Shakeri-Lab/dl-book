@@ -40,8 +40,8 @@ These rules do not certify that the current branch's checks have passed.
 
 > The **HTML edition is the book's source of truth**. Author and review the reading
 > order, wording, equations, code surfaces, figures, cross-references, and responsive
-> behavior in HTML first. The two Quarto PDF editions were derived conversions (the
-> two-sided print edition and the one-sided, open-any continuous edition); they were retired
+> behavior in HTML first. The two Quarto PDF editions were derived conversions (one
+> two-sided, one single-sided); they were retired
 > on September 30, 2026, and the master text is now separate, converted from
 > each chapter's TeX freeze. Both had to preserve the HTML edition's content, semantics, and order,
 > while allowing only format-required differences such as pagination, line breaking,

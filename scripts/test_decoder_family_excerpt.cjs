@@ -8,7 +8,7 @@ const {registerSceneSuite, registerDialTests} = require('./html-tests/scene-suit
 
 const NAME = 'decoder-family', scene = entry(NAME);
 registerSceneSuite(NAME, {witness: /hits them just as well, but at 0\.5 it gives −0\.05/, anchors: ['decoder-family-playback-help'], wide: [713, 340], narrow: [330, 340]});
-registerDialTests(NAME, {probe: 0.4, read: f => f.root.dataset.a});
+registerDialTests(NAME, {probe: 0.4, read: f => f.root.dataset.a, keeps: 'the earlier decoders stay for comparison'});
 
 const end = index => (scene.beats[index + 1] ?? scene.duration) - 0.01;
 const g = (z, a) => a * z ** 3 + z ** 2 - a * z;

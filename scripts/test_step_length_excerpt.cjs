@@ -8,7 +8,7 @@ const {registerSceneSuite, registerDialTests} = require('./html-tests/scene-suit
 
 const NAME = 'step-length', scene = entry(NAME);
 registerSceneSuite(NAME, {witness: /After eight steps the loss is 166/, anchors: ['step-length-playback-help'], wide: [713, 330], narrow: [330, 440]});
-registerDialTests(NAME, {probe: 0.5, read: f => f.root.dataset.rate});
+registerDialTests(NAME, {probe: 0.5, read: f => f.root.dataset.rate, keeps: 'the rows of the earlier rates stay for comparison'});
 
 const end = index => (scene.beats[index + 1] ?? scene.duration) - 0.01;
 const at = (f, rate, k) => { const d = f.root.dataset; return Number(d.minimum) + (1 - rate * Number(d.curvature)) ** k * (Number(d.start) - Number(d.minimum)); };

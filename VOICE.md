@@ -193,7 +193,7 @@ section we will", no emoji.
   numerical output cannot certify unchanged claims in prose, so every prose edit gets a
   paragraph-level reading for meaning. The author-approved rewrites and the book-wide pass
   are in `audits/voice/stage_p25_report.md`. D11 overrides R9's old note on announcements.
-- **D12 The print edition's house rules (author's rulings, October 4 and 5, 2026).** The
+- **D12 The master text's house rules (author's rulings, October 4 and 5, 2026).** The
   master text's revisions were carried into this edition on October 5, 2026, and its
   house rules now govern both. They are later than D11 and the images kept on October 1
   and 2; where the two conflict, D12 wins.
@@ -219,7 +219,7 @@ section we will", no emoji.
     "What if the template were learnable?".
   The ledger and the per-entry decisions are in
   `audits/voice/print_revisions_2026-10-05.md`.
-- **D13 The print edition's later house rules (author's rulings, October 6 and 7, 2026).**
+- **D13 The master text's later house rules (author's rulings, October 6 and 7, 2026).**
   The master text's rulings of October 6 and 7, 2026 were adopted for this edition on
   October 8, 2026. They are later than D12; where the two conflict, D13 wins. They also
   hold in passages that only this edition carries. Code, printed outputs, numbers and
