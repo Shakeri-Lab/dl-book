@@ -10,7 +10,7 @@ const {registerSceneSuite, registerDialTests} = require('./html-tests/scene-suit
 
 const NAME = 'gate-product', scene = entry(NAME);
 registerSceneSuite(NAME, {witness: /0\.5⁸⁰ is about 8 × 10⁻²⁵/, anchors: ['gate-product-playback-help'], wide: [713, 330], narrow: [330, 330]});
-registerDialTests(NAME, {probe: 2.5, read: f => f.root.dataset.bias});
+registerDialTests(NAME, {probe: 2.5, read: f => f.root.dataset.bias, keeps: 'the notes on the earlier gates stay for comparison'});
 
 const end = index => (scene.beats[index + 1] ?? scene.duration) - 0.01;
 const sigmoid = b => (1 + Math.tanh(b / 2)) / 2;

@@ -3,7 +3,7 @@
 ---
 --- Lecture links are data, not prose: keep them in data/lectures.yml so the
 --- mapping can be audited without editing thirty source pages. The filter is
---- deliberately inert outside HTML; the print editions remain unchanged.
+--- deliberately inert outside HTML; other formats remain unchanged.
 
 if not FORMAT:match("^html") then
   return {}

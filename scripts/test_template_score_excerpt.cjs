@@ -8,7 +8,7 @@ const {registerSceneSuite, registerDialTests} = require('./html-tests/scene-suit
 
 const NAME = 'template-score', scene = entry(NAME);
 registerSceneSuite(NAME, {witness: /An x of length 4 at 60 degrees scores 3\.0/, anchors: ['template-score-playback-help'], wide: [713, 320], narrow: [330, 414]});
-registerDialTests(NAME, {probe: 45, read: f => f.root.dataset.angle});
+registerDialTests(NAME, {probe: 45, read: f => f.root.dataset.angle, keeps: 'the rows of the earlier angles stay for comparison'});
 
 const end = index => (scene.beats[index + 1] ?? scene.duration) - 0.01;
 const turned = 0.7; // Both vectors are turned by the same amount: the score must not notice.

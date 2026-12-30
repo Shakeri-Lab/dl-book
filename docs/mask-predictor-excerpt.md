@@ -21,8 +21,8 @@ Tests: `scripts/test_mask_predictor_excerpt.cjs`.
 <!-- current-version:end -->
 
 Optional HTML-only Chapter 18 excerpt; author-approved for publication on
-September 11, 2026 after the shifted-target revision. The shared manuscript,
-frozen outputs and print edition are unchanged. Placement: immediately before
+September 11, 2026 after the shifted-target revision. The chapter text
+and its frozen outputs are unchanged. Placement: immediately before
 “A preference is a measurement, not a value,” after the completion-only audit.
 
 ## Source and boundary

@@ -1,3 +1,19 @@
+# Rolling post-v1.4: smoothing, clocks, shapes and noise
+
+- **Chapter 12, `how-smooth`.** The chapter's sixty points under a narrow, a wide and a middle bandwidth, with five
+  further draws of the noise, both errors as bars, and a slider for the width.
+- **Chapter 14, `clock-hands`.** The four clocks of the width-8 position code, turning from place 0 to place 47, with a
+  slider for the place.
+- **Chapter 19, `outside-noise`.** The noise is drawn first, and z follows the mean and the width by arithmetic, with a
+  slider for the width.
+- **Appendix B, `silent-stretch`.** The same three means spread over the channels or, as a bare list, across the
+  columns.
+- **Sliders.** A value dragged on the first step no longer leaves the question mark of that step on the picture
+  (Chapter 10's gate product), and the LSTM and derivative pictures look the same or cleaner from every step. A shared
+  test now checks all sliders.
+- **Counts.** The book has 63 animations, and 23 have a slider.
+- **Unchanged.** Chapter text, figures, code and recorded output.
+
 # Rolling post-v1.4: four more animations
 
 - **Chapter 11, `own-words`.** One recorded error of the chapter's model: in use it reads its own mistake back, in
@@ -111,7 +127,7 @@
   links, and search entries.
 - **Unchanged.** No freeze, figure, or printed result changed. One sentence of Appendix D's source did.
 
-# Rolling post-v1.4: the print edition's corrections of October 19 and the beta-reader edits of October 17 and 18
+# Rolling post-v1.4: the master text's corrections of October 19 and the beta-reader edits of October 17 and 18
 
 - **What carried over.** The two sets of review corrections the author had written to the master text on October 19, 2026, and the print changes that fell between the October 14 and October 18
   carries: the beta readers' edits of October 17 (Chapters 1 to 7, with the matching rename in Chapter 12)
@@ -151,7 +167,7 @@
   not. No printed number changed. All 21 changed chapters with a freeze were re-rendered on the reference
   machine, and every frozen stdout block is byte-identical to the branch base.
 
-# Rolling post-v1.4: the print edition's notation, rules and density passes (October 18, 2026)
+# Rolling post-v1.4: the master text's notation, rules and density passes (October 18, 2026)
 
 - **What carried over.** Three passes the author approved for the master text on October 18,
   2026: a notation pass (print rules R2 and R3), the rules pass for Chapters 4, 6 and 9, and a density
@@ -172,7 +188,7 @@
 - **Replays.** Eight scenes' fixture literals follow the chapters' current text, and the receipts record
   the new chapter digests.
 
-# Rolling post-v1.4: the print edition's language pass (October 9 to 14, 2026)
+# Rolling post-v1.4: the master text's language pass (October 9 to 14, 2026)
 
 - **What carried over.** The master text's revisions of October 9 to 14, 2026: a language
   pass, a formal-register pass, reviewer edits, seam and attribution fixes, a textbook-delivery audit,
@@ -212,7 +228,7 @@
   files that changed bytes but not pixels were discarded. Each entry, with its outcome, is in
   `audits/voice/print_revisions_2026-10-14.md`.
 
-# Rolling post-v1.4: the print edition's additions of October 9, 2026
+# Rolling post-v1.4: the master text's additions of October 9, 2026
 
 - **What carried over.** The new material the author approved for the master text on
   October 9, 2026 (items 1 to 8 of the Frontiers list and three pieces the author asked for), in
@@ -245,7 +261,7 @@
   Each addition, with its location, print source, adaptations and the
   author's open questions, is in `audits/voice/print_additions_2026-10-09.md`.
 
-# Rolling post-v1.4: the print edition's later revisions (October 8, 2026)
+# Rolling post-v1.4: the master text's later revisions (October 8, 2026)
 
 - **What carried over.** The master text's revisions of October 6 to 8, 2026: the 397
   entries of its HTML ledger that the October 5 pass did not decide. 186 were applied, some in part.
@@ -286,7 +302,7 @@
   changed passage beside its original, every ledger entry's decision and the items waiting for the
   author are in `audits/voice/print_revisions_2026-10-08.md`.
 
-# Rolling post-v1.4: the print edition's language revisions (October 5, 2026)
+# Rolling post-v1.4: the master text's language revisions (October 5, 2026)
 
 - **What carried over.** The master text's revisions through October 5, 2026, read
   from its HTML ledger (1,161 text entries). 538 were applied. Another 19 were superseded by a later

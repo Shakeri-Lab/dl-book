@@ -2,7 +2,7 @@
 
 On October 18, 2026 the author approved three passes on the master text and had them written
 to the print master: a notation pass (print rules R2 and R3), the rules pass for Chapters 4, 6 and 9
-(rules R1 to R16), and a density pass that reduced what the print edition carries while keeping every
+(rules R1 to R16), and a density pass that reduced what the master text carries while keeping every
 idea. The author then asked for the changes to be carried into this edition.
 
 **Source.** The print master of October 18, compared with its snapshot of the same morning. The print
