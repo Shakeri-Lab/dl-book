@@ -3,7 +3,12 @@
 Author-approved September 9, 2026. These are optional HTML explanations of existing
 book examples, not videos, new experiments, or a replacement for the static book.
 
-**Seventy-five scenes, December 30, 2026:** seventy-five scenes are registered. [First weights](even-signal-excerpt.md)
+**Seventy-nine scenes, December 30, 2026:** seventy-nine scenes are registered. [Adam](own-pace-excerpt.md) sits in
+`04-training-loss-sgd.qmd`, [the band of weights](one-band-excerpt.md) in `07-filters-convolution.qmd`,
+[the judge and the forger](two-players-excerpt.md) in `19-generative.qmd` and [a few patterns](few-patterns-excerpt.md)
+in `a1-linear-algebra.qmd`.
+
+**Seventy-five scenes, December 30, 2026:** seventy-five scenes were registered. [First weights](even-signal-excerpt.md)
 sit in `05-backpropagation.qmd`, [one budget](one-budget-excerpt.md) in `16-vit-scaling.qmd`,
 [naming with sentences](name-it-excerpt.md) in `20-multimodal.qmd` and [the full table](full-table-excerpt.md) in
 `attention-as-test-time-regression.qmd`.
