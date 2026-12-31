@@ -1,7 +1,7 @@
 # One query, three keys: from agreement to shares
 
 <!-- current-version:start -->
-## Current version, December 29, 2026
+## Current version, December 31, 2026
 
 One picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
 `docs/animation-authoring.md`, "Visual grammar").
@@ -12,6 +12,8 @@ One picture with named steps on `window.BookScene` (`interactives/shared/playbac
 4. *Share.* Divide by 2 and apply softmax. Every key gets a share of the whole.
 5. *Read.* The output blends the three stored values in these shares.
 6. *Takeaway.* Attention picks no single winner. The best match only gets the largest share.
+
+*Redrawn December 31, 2026* after a review of all animations: fewer labels, the same calculation.
 
 Runs 39 seconds. Computed here: The twelve products, the scores 1.10, -0.60 and 0.15 and the shares 49%, 21% and 30% are computed from the chapter's query and keys. The chapter gives this walk no values, so the three values appear only as colored blocks whose widths are the shares.
 Tests: `scripts/test_key_match_excerpt.cjs`.
@@ -42,8 +44,8 @@ No lecture file was consulted. The query, the three keys, the scores (1.10, −0
 ## What the picture carries
 
 The query stands above the keys so that the four columns line up. A cell turns green with a plus where the two
-signs agree and red with a minus where they differ, and its strength follows the size of the product. The row sum
-is the score, softmax gives the share, and the output bar is cut in the same shares.
+signs agree and red with a minus where they differ, and its strength follows the size of the product. Once the scores
+are read, the comparison fades. Each key gets one share bar, and the three bars drop down and join into the output.
 
 ## Teaching boundary
 

@@ -11,7 +11,9 @@ const {
   registerGrammarTests, registerLegibilityTest
 } = require('./excerpt-harness.cjs');
 
-function registerSceneSuite(name, {witness, anchors, wide, narrow}) {
+// `labels` is the most text a picture may hold at once; a scene that needs more says why where it
+// raises the number.
+function registerSceneSuite(name, {witness, anchors, wide, narrow, labels = 40}) {
   registerTransportTests(name, {witness, anchors});
   registerBeatHoldTest(name);
   registerGrammarTests(name);
@@ -27,6 +29,14 @@ function registerSceneSuite(name, {witness, anchors, wide, narrow}) {
     assert.equal(box(), `0 0 ${wide.join(' ')}`);
     f.resize(330); assert.equal(box(), `0 0 ${narrow.join(' ')}`);
     f.resize(713); assert.equal(box(), `0 0 ${wide.join(' ')}`);
+  });
+  test(`${name}: no step asks for more than ${labels} labels at once`, t => {
+    const f = fixture(t, name, {width: 713}); f.load(); f.open();
+    scene.beats.forEach((beat, index) => {
+      f.seek((scene.beats[index + 1] ?? scene.duration) - 0.01);
+      const shown = [...f.root.querySelectorAll('[data-drawing] text')].filter(node => node.textContent.trim() && Number(node.getAttribute('opacity') ?? 1) > 0.2).length;
+      assert(shown <= labels, `step ${index + 1} holds ${shown} labels`);
+    });
   });
   test(`${name}: the static panel prints both layouts of the last step`, t => {
     const f = fixture(t, name);

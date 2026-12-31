@@ -1,7 +1,7 @@
 # In training mode, BatchNorm measures each value with its own batch's ruler: `batch-ruler-excerpt`
 
 <!-- current-version:start -->
-## Current version, December 27, 2026
+## Current version, December 31, 2026
 
 Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
 `docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
@@ -13,6 +13,10 @@ question and the teaching boundary still hold.
 3. *Batch B.* With larger neighbors the average moves up. The same 2 now becomes −1.
 4. *Evaluation.* In evaluation the average is a stored one. The output is 0 with either batch.
 5. *Takeaway.* In training the whole batch decides the output, in evaluation only the image does.
+
+*Changed December 31, 2026* after a review of all animations: fewer labels, the same picture.
+Dots on a ruler, a marker for the average, and an arrow from it to your image. Only the formula of the mode on screen
+is shown, with the batch statistics in training and the stored ones in evaluation; the last step shows both.
 
 Runs 34 seconds. Computed here: Two made-up batches and made-up stored averages. The outputs +1, -1 and 0 are computed with the chapter's formula, leaving out its small epsilon.
 Tests: `scripts/test_batch_ruler_excerpt.cjs`.

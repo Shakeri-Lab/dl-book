@@ -1,7 +1,7 @@
 # The key and value cache: compute each word once
 
 <!-- current-version:start -->
-## Current version, December 30, 2026
+## Current version, December 31, 2026
 
 One picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
 `docs/animation-authoring.md`, "Visual grammar").
@@ -12,6 +12,8 @@ One picture with named steps on `window.BookScene` (`interactives/shared/playbac
 4. *Cache.* Earlier words never see later ones, so their results stay valid. Keep them.
 5. *Price.* Each word is now computed once: 6 instead of 21. The price is memory.
 6. *Takeaway.* Keep the past: a new word is computed once and looks back at the kept ones.
+
+*Changed December 31, 2026* after a review of all animations: fewer labels, the same picture.
 
 Runs 39 seconds. The reader may set one value: "Choose the length". Computed here: The sentence is made up. The counts are the numbers of colored cells: n(n + 1)/2 without a cache and n with one, also for the 2 to 40 words that the reader may choose.
 Tests: `scripts/test_kept_past_excerpt.cjs`.
@@ -39,8 +41,9 @@ No lecture file was consulted. The sentence is made up; the counts follow from i
 
 ## What the picture carries
 
-One row per written word. Without a cache the whole triangle is computed; with one, only its edge. The first column shows
-how often the first word is computed.
+One row per written word. Without a cache the whole triangle is computed; with one, only its edge. A word is
+written out once, where it is new, and the cells below it are the same word again. The first column shows how often the
+first word is computed.
 
 ## Teaching boundary
 

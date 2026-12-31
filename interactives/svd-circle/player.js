@@ -43,7 +43,7 @@ window.BookScene('svd-circle-excerpt', ({root, numbers, span}) => {
         if (length > 0.03) pen.arrow(...at([0, 0]), ...at([x, y]), cls, {head: 11, 'data-mark': cls});
         if (length > 0.6 && (s.stretch === 0 || s.stretch === 1)) {
           const text = s.stretch ? `× ${i ? weak : strong}` : '1', away = 18 / m.unit, ux = x / length, uy = y / length;
-          if (!(i && s.keep < 1)) { const [tx, ty] = at([x + ux * away, y + uy * away]); pen.text(Math.min(tx, m.viewBox[0] - (wide ? 200 : 16)), ty + 6 + (i || Math.abs(uy) > 0.02 ? 0 : wide ? -16 : -26), text, i ? 'sc-weak-text m-strong' : 'sc-strong-text m-strong', {size: wide ? 18 : 16, value: cls}); }
+          if (!(i && s.keep < 1)) { const [tx, ty] = at([x + ux * away, y + uy * away]); pen.text(Math.min(tx + (i && Math.abs(ux) < 0.02 ? 20 : 0), m.viewBox[0] - (wide ? 200 : 16)), ty + 6 + (i || Math.abs(uy) > 0.02 ? 0 : wide ? -16 : -26), text, i ? 'sc-weak-text m-strong' : 'sc-strong-text m-strong', {size: wide ? 18 : 16, value: cls}); }
         }
       });
       const parts = [['turn', 1], [`stretch × ${strong}, × ${weak}`, 2], ['turn', 3]];

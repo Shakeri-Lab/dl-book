@@ -1,7 +1,7 @@
 # Chapter 7 convolution animation
 
 <!-- current-version:start -->
-## Current version, December 27, 2026
+## Current version, December 31, 2026
 
 Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
 `docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
@@ -14,6 +14,10 @@ question and the teaching boundary still hold.
 4. *Add.* Add the nine products. The sum, 4, is one output pixel.
 5. *Slide.* Slide one pixel and repeat, always with the same nine weights.
 6. *Takeaway.* The output is large where the image changes and zero where it is flat.
+
+*Changed December 31, 2026* after a review of all animations: fewer labels, the same picture.
+The kernel lands on a patch, nine products appear, their sum becomes one output pixel, and the window visits every
+place. A pixel shows its value by its color, and a key above the image names both values.
 
 Runs 40 seconds. Computed here: A five-by-six image of three dark and three bright columns is declared, so that the output shows a response at the edge and zeros on both flat sides. The products, the sum 4 and the output rows 0, 4, 4, 0 are computed with the chapter's Sobel kernel.
 Tests: `scripts/test_convolution_excerpt.cjs`.

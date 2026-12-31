@@ -1,17 +1,19 @@
 # The causal mask: each word looks back, never ahead
 
 <!-- current-version:start -->
-## Current version, December 30, 2026
+## Current version, December 31, 2026
 
 One picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
 `docs/animation-authoring.md`, "Visual grammar").
 
 1. *Predict.* Every word here must guess the next one. May it read the words that follow?
-2. *Answers.* No. “bank” must guess “by”, and reading ahead would show it the answer.
-3. *Mask.* So all the weights on later words are removed.
-4. *Rescale.* What is left in each row is scaled up until it adds to 100% again.
-5. *Look back.* “the” now reads “bank”, “by” and itself. “bank” can only read itself.
+2. *Answers.* No. “the” must guess “river”, and half of what it reads is “river”.
+3. *Mask.* So every weight on a later word is removed.
+4. *Rescale.* What “the” has left, 50%, is scaled up to 100% again.
+5. *Look back.* Every row works this way. “bank” can only read itself.
 6. *Takeaway.* All positions can train at once, and none of them sees its answer.
+
+*Redrawn December 31, 2026* after a review of all animations: fewer labels, the same calculation.
 
 Runs 36 seconds. Computed here: The four rows of weights are made up. The rescaled rows (100%; 25% and 75%; 20%, 40% and 40%; the last row unchanged) are computed by dividing what is left by its sum.
 Tests: `scripts/test_look_back_excerpt.cjs`.
@@ -40,9 +42,9 @@ the other rows are chosen so that the rescaled weights are round.
 
 ## What the picture carries
 
-A table with one row per reading word. The word that a row must guess stands at its end, and in the open table the
-same word stands in the row, one cell to the right of the diagonal. The mask removes that part of the table, and each
-row is divided by what is left.
+One row is followed from step to step. “the” spends half of its reading on “river”, its own answer, until the mask
+removes that part. Numbers stand only in the followed row; the rest of the table is shades. The answers stand one cell
+to the right of the diagonal.
 
 ## Teaching boundary
 

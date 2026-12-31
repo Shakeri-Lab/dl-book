@@ -7,7 +7,7 @@ const {entry, chapterSource, close, fixture} = require('./html-tests/excerpt-har
 const {registerSceneSuite} = require('./html-tests/scene-suite.cjs');
 
 const NAME = 'layernorm-axis', scene = entry(NAME);
-registerSceneSuite(NAME, {witness: /−1\.342, −0\.447, 0\.447, 1\.342/, anchors: ['layernorm-axis-playback-help'], wide: [713, 306], narrow: [330, 470]});
+registerSceneSuite(NAME, {witness: /−1\.342, −0\.447, 0\.447, 1\.342/, anchors: ['layernorm-axis-playback-help'], wide: [713, 306], narrow: [330, 282]});
 
 const declared = f => ({...JSON.parse(f.root.dataset.fixture), ...JSON.parse(f.root.dataset.variant)});
 const average = list => list.reduce((a, b) => a + b, 0) / list.length;
@@ -25,8 +25,8 @@ test('layernorm: the table is the chapter\'s audit tensor', t => {
   for (const example of d.input) assert(source.includes(`[${example.map(python).join(', ')}]`));
   assert.deepEqual(d.normalizedShape, [4]); assert.equal(d.eps, 1e-5);
   f.load(); f.open();
-  d.input.flat().forEach((row, r) => row.forEach((v, k) =>
-    assert.equal(text(f, `cell-${r}-${k}`), String(v).replace('-', '−'))));
+  // Every cell carries its number; only the ones an average uses are written out.
+  d.input.flat().forEach((row, r) => row.forEach((v, k) => { assert.equal(f.$(`[data-mark="cell-${r}-${k}"]`).dataset.number, String(v).replace('-', '−')); assert.equal(text(f, `cell-${r}-${k}`), r === 0 || k === d.feature ? String(v).replace('-', '−') : undefined); }));
 });
 test('layernorm: doubling the neighbor moves the column\'s mean and leaves this token\'s output alone', t => {
   const f = fixture(t, NAME), d = declared(f); f.load(); f.open();
@@ -46,18 +46,18 @@ test('layernorm: doubling the neighbor moves the column\'s mean and leaves this 
   f.seek(end(3)); close(Number(f.root.dataset.columnMean), column(d.factor), 1e-12);
 });
 test('layernorm: the two averages and the output are printed as the independent formula gives them', t => {
-  const f = fixture(t, NAME), d = declared(f); f.load(); f.open(); const out = () => [0, 1, 2, 3].map(k => text(f, `out-${k}`));
+  const f = fixture(t, NAME), d = declared(f); f.load(); f.open(); const out = () => JSON.parse(f.root.dataset.output).map(v => v.toFixed(2).replace('-', '−'));
   const expected = layerNorm(d.input[0][0], d.eps).map(v => v.toFixed(2).replace('-', '−')), said = () => f.$('[data-caption]').textContent;
   f.seek(end(1)); assert.equal(text(f, 'column-mean'), '10'); assert.equal(text(f, 'row-mean'), undefined);
   f.seek(end(2)); assert.equal(text(f, 'row-mean'), '4'); assert.deepEqual(out(), expected);
   f.seek(end(3)); assert.match(said(), /jumps to 20, the row average stays 4/); assert.deepEqual(['column-mean', 'row-mean'].map(name => text(f, name)), ['20', '4']);
   assert.deepEqual(['column-mean-verdict', 'row-mean-verdict'].map(name => text(f, name)), ['was 10', 'the same']); assert.deepEqual(out(), expected);
-  assert.equal(Math.sqrt(5 + d.eps).toFixed(2), '2.24'); assert.match(f.root.textContent, /spread 2\.24/);
+  assert.equal(Math.sqrt(5 + d.eps).toFixed(2), '2.24'); assert.match(f.root.textContent, /spread 2\.24/); assert(f.$('.mechanism-transcript').textContent.includes(`the output ${expected.slice(0, 3).join(', ')} and ${expected[3]}`));
 });
 test('layernorm: while one token doubles, no other number in the table flickers', t => {
   const f = fixture(t, NAME), d = declared(f); f.load(); f.open();
   for (let time = scene.beats[3]; time < scene.beats[4]; time += 0.17) {
-    f.seek(time); d.input.flat().forEach((row, r) => { if (r !== 1) row.forEach((v, k) => assert.equal(text(f, `cell-${r}-${k}`), String(v).replace('-', '−'))); });
+    f.seek(time); d.input.flat().forEach((row, r) => { if (r !== 1) row.forEach((v, k) => assert.equal(f.$(`[data-mark="cell-${r}-${k}"]`).dataset.number, String(v).replace('-', '−'))); });
   }
 });
 test('layernorm: a larger number has a darker cell, on one scale', t => {
@@ -70,5 +70,8 @@ test('layernorm: a larger number has a darker cell, on one scale', t => {
 });
 test('layernorm: the question is asked before either average is drawn', t => {
   const f = fixture(t, NAME); f.load(); f.open(); f.seek(end(0));
-  assert(!f.$('[data-mark="column"]') && !f.$('[data-mark="row"]') && !text(f, 'column-mean') && !text(f, 'row-mean') && !text(f, 'out-0'));
+  assert(!f.$('[data-mark="column"]') && !f.$('[data-mark="row"]') && !text(f, 'column-mean') && !text(f, 'row-mean'));
+});
+test('layernorm: each average stands at the end of the column or the row it comes from', t => {
+  for (const width of [713, 330]) { const f = fixture(t, NAME, {width}); f.load(); f.open(); f.seek(scene.duration); const at = (sel, name) => Number(f.$(sel).getAttribute(name)), box = name => ({x: at(`[data-mark="${name}"]`, 'x'), y: at(`[data-mark="${name}"]`, 'y'), w: at(`[data-mark="${name}"]`, 'width'), h: at(`[data-mark="${name}"]`, 'height')}), row = box('row'), column = box('column'); assert(at('[data-value="row-mean"]', 'x') > row.x + row.w && Math.abs(at('[data-value="row-mean"]', 'y') - (row.y + row.h / 2)) < row.h); assert(at('[data-value="column-mean"]', 'y') > column.y + column.h); }
 });

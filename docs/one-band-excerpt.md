@@ -1,7 +1,7 @@
 # The matrix view: a convolution as a table of weights
 
 <!-- current-version:start -->
-## Current version, December 30, 2026
+## Current version, December 31, 2026
 
 One picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
 `docs/animation-authoring.md`, "Visual grammar").
@@ -12,6 +12,8 @@ One picture with named steps on `window.BookScene` (`interactives/shared/playbac
 4. *Zeros.* 12 of the 24 cells stay zero, because each output sees only three inputs.
 5. *Shared.* The other 12 cells repeat the same three weights. So 3 numbers replace 24.
 6. *Takeaway.* A convolution is an ordinary layer: most weights are zero, and the others are shared.
+
+*Changed December 31, 2026* after a review of all animations: fewer labels, the same picture.
 
 Runs 39 seconds. The reader may set one value: "Choose the number of inputs". Computed here: The table is the chapter's. The counts are the numbers of cells, of zeros and of different weights, also for the 4 to 40 inputs that the reader may choose.
 Tests: `scripts/test_one_band_excerpt.cjs`.
@@ -39,7 +41,8 @@ No lecture file was consulted. The table with six inputs, three weights and four
 ## What the picture carries
 
 The window moves over the inputs, and each place fills one row of the table. First the zeros and then the repeated
-weights are pointed out. With more inputs the table becomes a thin band.
+weights are pointed out; the zeros are written out only in the step that counts them. With more inputs the table becomes
+a thin band.
 
 ## Teaching boundary
 

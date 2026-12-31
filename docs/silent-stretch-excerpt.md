@@ -1,17 +1,19 @@
 # Broadcasting: one list of means, two ways to spread it
 
 <!-- current-version:start -->
-## Current version, December 30, 2026
+## Current version, December 31, 2026
 
 One picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
 `docs/animation-authoring.md`, "Visual grammar").
 
 1. *Predict.* Three color channels hold 1, 2 and 3. Subtract each channel’s mean. What is left?
-2. *Axes kept.* Kept as one number per channel, each mean spreads over its own channel. All zeros.
+2. *Axes kept.* Kept as one number per channel, each mean covers its own channel. All zeros.
 3. *Bare list.* As a bare list of three, the means line up with the last axis, the width.
-4. *Wrong.* Now every channel loses 1, 2 and 3 across its columns. The numbers are wrong.
-5. *Silent.* No error appears, because 3 channels and 3 columns happen to match. The shape is right.
+4. *Wrong.* Now every channel loses 1, 2 and 3 across its columns. Stripes appear.
+5. *Silent.* No error warns you, because 3 channels and 3 columns happen to match.
 6. *Takeaway.* A right shape proves little. Keep the axes, and check that the means are zero.
+
+*Redrawn December 31, 2026* after a review of all animations: fewer labels, the same calculation.
 
 Runs 39 seconds. Computed here: The stretched means and both results are computed cell by cell with the rule for matching sizes. The names red, green and blue are added here.
 Tests: `scripts/test_silent_stretch_excerpt.cjs`.
@@ -38,8 +40,8 @@ No lecture file was consulted. The image, both subtractions and the printed chan
 
 ## What the picture carries
 
-Three rows stand under each other: the image, the means that are subtracted, and the result. The means first spread
-over their own channels and then, as a bare list, across the columns.
+Three rows stand under each other: the image, the means that are subtracted, and the result. A patch of equal
+numbers holds one number, so the wrong result shows itself as stripes.
 
 ## Teaching boundary
 
