@@ -21,7 +21,7 @@ window.BookScene('batch-ruler-excerpt', ({numbers, span}) => {
       wide: {viewBox: [713, 330], font: 16, line: [36, 400, 196], up: 30, table: [462, 92, 44, 236]},
       narrow: {viewBox: [330, 440], font: 13.5, line: [20, 310, 158], up: 26, table: [14, 304, 30, 302]}
     },
-    lit: {'br-batch': [1, 2]},
+    lit: {'br-batch': [1, 2], 'br-stored': [3]},
     state: (step, f) => {
       const swap = step === 2 ? span(f, 0.05, 0.4) : step === 3 ? 1 - span(f, 0.5, 0.75) : step < 2 ? 0 : 0;
       return {swap, stored: step >= 3 ? 1 : 0, measured: step === 0 ? 0 : step === 1 ? span(f, 0.1, 0.6) : step === 2 ? (f < 0.4 ? 0 : span(f, 0.45, 0.75)) : 1, rows: step === 0 ? 0 : step === 1 ? (f >= 0.6 ? 1 : 0) : step === 2 ? (f >= 0.75 ? 2 : 1) : step === 3 ? (f >= 0.8 ? 4 : f >= 0.35 ? 3 : 2) : 4};
@@ -44,7 +44,7 @@ window.BookScene('batch-ruler-excerpt', ({numbers, span}) => {
       }
       if (!s.rows) return;
       const [tx, ty, gap, width] = m.table; pen.text(tx, ty - gap + 8, 'mode', 'm-strong', {anchor: 'start'}); pen.text(tx + width * 0.62, ty - gap + 8, 'batch', 'm-input m-strong'); pen.text(tx + width, ty - gap + 8, 'output', 'm-pred m-strong', {anchor: 'end'});
-      rows.slice(0, s.rows).forEach(([mode, batch, value], i) => { const at = ty + i * gap, here = i === s.rows - 1 && step < 4; pen.text(tx, at, mode, here ? 'm-strong' : '', {anchor: 'start'}); pen.text(tx + width * 0.62, at, batch.slice(-1), here ? 'm-strong' : ''); pen.text(tx + width, at, `${mine} → ${signed(value)}`, i < 2 ? 'br-swing m-strong' : 'm-pred m-strong', {anchor: 'end', value: `row-${i}`}); pen.line(tx, at + gap * 0.3, tx + width, at + gap * 0.3, 'br-rule'); });
+      rows.slice(0, s.rows).forEach(([mode, batch, value], i) => { const at = ty + i * gap, here = i === s.rows - 1 && step < 4; pen.text(tx, at, mode, here ? 'm-strong' : '', {anchor: 'start'}); pen.text(tx + width * 0.62, at, batch.slice(-1), here ? 'm-strong' : ''); pen.text(tx + width, at, signed(value), i < 2 ? 'br-swing m-strong' : 'm-pred m-strong', {anchor: 'end', value: `row-${i}`}); pen.line(tx, at + gap * 0.3, tx + width, at + gap * 0.3, 'br-rule'); });
     }
   };
 });

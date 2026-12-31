@@ -25,7 +25,7 @@ window.BookScene('step-length-excerpt', ({root, numbers, clamp01}) => {
     },
     lit: {'sl-rate': [1, 2, 3, 4]},
     state: (step, f) => ({rate: step === 5 ? rates[1] : order[Math.max(0, step - 1)], hops: step === 0 ? 0 : step === 5 ? count : count * clamp01((f - 0.08) / 0.75), done: step === 0 ? 0 : step === 5 ? 4 : step - 1 + (f >= 0.83 ? 1 : 0), mine: null, last: step === 5}),
-    dial: {value: s => s.rate, set: (s, rate) => ({...s, rate, mine: rate, hops: count, last: false}), text: rate => { const end = loss(walk(rate)[count]); return `rate ${Number(rate.toFixed(3))}, loss ${show(end)} after ${count} steps`; }},
+    dial: {value: s => s.rate, set: (s, rate) => ({...s, rate, mine: rate, hops: count, last: false}), text: rate => { const end = loss(walk(rate)[count]); return `rate ${Number(rate.toFixed(3))}, loss ${show(end)}`; }},
     publish: s => ({rate: s.rate, hops: Math.floor(s.hops + 1e-9), loss: loss(walk(s.rate)[Math.floor(s.hops + 1e-9)])}),
     label: (s, step) => step === 0 && s.mine === null ? 'A ball on the left side of a bowl.' : `Learning rate ${Number(s.rate.toFixed(3))}: after ${Math.floor(s.hops + 1e-9)} steps the loss is ${show(loss(walk(s.rate)[Math.floor(s.hops + 1e-9)]))}.`,
     picture(s, m, pen, step) {

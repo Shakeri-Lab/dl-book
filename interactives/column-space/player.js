@@ -47,7 +47,7 @@ window.BookScene('column-space-excerpt', ({root, numbers, span}) => {
       }
       pen.circle(...at(0, 0), 4, 'cs-origin'); pen.line(...top, ...p, 'cs-error', {'data-mark': 'error'});
       if (step >= 3 && Math.abs(error(s.w) - shortest) < 1e-9) { const k = 0.36, e = [p[0], p[1] - k * m.unit * Math.cos(a) * 1.0], side = at(w1 - k / l1, w2); pen.path(`M${side.map(v => v.toFixed(1)).join(' ')}L${(side[0] + e[0] - p[0]).toFixed(1)} ${(side[1] + e[1] - p[1]).toFixed(1)}L${e.map(v => v.toFixed(1)).join(' ')}`, 'cs-square', {'data-mark': 'right-angle'}); }
-      pen.circle(...top, 8, 'cs-target'); pen.text(top[0] + 14, top[1] + 4, 'target', 'm-target m-strong', {anchor: 'start'});
+      pen.circle(...top, 8, 'cs-target'); pen.text(top[0] + 14, top[1] + 4, 'target', 'm-target m-strong cs-halo', {anchor: 'start'});
       pen.circle(...p, 8, 'cs-prediction', {'data-mark': 'prediction'}); pen.text(p[0] + 14, p[1] + (wide ? 16 : 14), 'prediction', 'm-pred m-strong cs-halo', {anchor: 'start'});
       const far = Math.abs(top[0] - p[0]) < 20 ? 14 : 12; pen.text((top[0] + p[0]) / 2 + (p[0] >= top[0] - 1 ? far : -far), (top[1] + p[1]) / 2 + (wide ? -4 : 0), `error ${show(error(s.w))}`, 'm-loss m-strong cs-halo', {anchor: p[0] >= top[0] - 1 ? 'start' : 'end', size: wide ? 18 : 15, value: 'error'});
     }

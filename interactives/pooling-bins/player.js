@@ -17,7 +17,7 @@ window.BookScene('pooling-bins-excerpt', ({numbers, span}) => {
     steps, shown: 1,
     modes: {
       wide: {viewBox: [713, 330], font: 16, grid: [16, 34, 66], out: [424, 60, 92], note: [516, 282]},
-      narrow: {viewBox: [330, 490], font: 14, grid: [53, 26, 56], out: [89, 320, 76], note: [165, 484]}
+      narrow: {viewBox: [330, 502], font: 14, grid: [53, 26, 56], out: [89, 320, 76], note: [165, 495]}
     },
     lit: {'pb-block': [2, 3]},
     state: (step, f) => { const t = span(f, 0.12, 0.45), back = 1 - span(f, 0, 0.15); return {shift: step === 2 ? right.map(v => v * t) : step === 3 ? (f < 0.18 ? right.map(v => v * back) : down.map(v => v * span(f, 0.25, 0.55))) : step === 4 ? down : [0, 0], out: step === 0 ? null : step === 1 ? (f < 0.35 ? null : 'home') : step === 2 ? 'home' : step === 3 ? (f < 0.55 ? 'home' : 'down') : 'down', verdict: step === 2 && f >= 0.55 ? 'same' : step === 3 && f >= 0.6 || step === 4 ? 'changed' : null}; },

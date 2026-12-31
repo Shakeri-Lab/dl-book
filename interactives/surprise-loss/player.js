@@ -45,7 +45,7 @@ window.BookScene('surprise-loss-excerpt', ({root, numbers, span}) => {
         const x = halving ? X(low) + (wide ? 26 : 22) : X(end);
         if (halving) pen.line(X(end) + 6, Y(loss(end)), x, Y(loss(end)), 'sl-level');
         pen.line(x, Y(loss(from)) - (halving ? 1.5 : 0), x, Y(loss(end)), 'sl-rise', {'data-mark': `rise-${i}`});
-        if (done === 1) pen.text(x + 9, (Y(loss(from)) + Y(loss(to))) / 2 + 5, `+${show(loss(to) - loss(from))}${i === 2 ? ' per halving' : ''}`, 'm-loss m-strong', {anchor: 'start', value: `rise-${i}`});
+        if (done === 1) pen.text(x + 9, (Y(loss(from)) + Y(loss(to))) / 2 + 5, `+${show(loss(to) - loss(from))}${i === 2 ? ' per halving' : ''}`, 'm-loss m-strong sl-halo', {anchor: 'start', value: `rise-${i}`});
       });
       if (step >= 3 && s.mine === null) pen.line(X(low), Y(loss(low)), X(low) + (wide ? 26 : 22), Y(loss(low)), 'sl-level');
       pen.line(px, m.base, px, py, 'sl-stem'); pen.circle(px, py, 7, 'sl-point', {'data-mark': 'point'});

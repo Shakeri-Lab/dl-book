@@ -28,7 +28,7 @@ window.BookScene('convolution-excerpt', ({root, numbers, span, clamp01}) => {
     steps, shown: 2,
     modes: {
       wide: {viewBox: [713, 300], font: 15, cell: 38, image: [10, 60], grid: [282, 62], gw: 62, gh: 54, out: [546, 98], oc: 38, small: 13},
-      narrow: {viewBox: [330, 400], font: 13.5, cell: 31, image: [6, 30], grid: [63, 226], gw: 68, gh: 46, out: [211, 61], oc: 28, small: 13}
+      narrow: {viewBox: [330, 400], font: 13.5, cell: 31, image: [6, 30], grid: [63, 226], gw: 68, gh: 46, out: [211, 61], oc: 28, small: 13.8}
     },
     lit: {'cv-multiply': [2], 'cv-add': [3], 'cv-slide': [4]},
     state: (step, f) => ({
@@ -40,7 +40,7 @@ window.BookScene('convolution-excerpt', ({root, numbers, span, clamp01}) => {
       filled: step < 4 ? 0 : step === 4 ? Math.floor(sweep(f)) + 1 : visits
     }),
     publish: s => ({written: s.filled || (s.sum === 1 ? 1 : 0), output: s.filled === visits ? JSON.stringify(output) : 'none'}),
-    label: s => `An image ${rows} by ${cols}, dark on the left and bright on the right, and a 3 by 3 kernel.`
+    label: s => `An image ${rows} by ${cols}, 0 on the left and 1 on the right, and a 3 by 3 kernel.`
       + (s.made === 9 && s.filled === 0 ? ` On the marked patch the products are ${products(shownRow, shownCol).map(show).join(', ')}.` : '')
       + (s.sum === 1 && s.filled === 0 ? ` They add to ${show(output[home])}.` : '')
       + (s.filled === visits ? ` Every row of the ${high} by ${wideOut} output reads ${output.slice(0, wideOut).map(show).join(', ')}.` : ''),
@@ -51,17 +51,13 @@ window.BookScene('convolution-excerpt', ({root, numbers, span, clamp01}) => {
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
         pen.rect(ix + c * m.cell, iy + r * m.cell, m.cell, m.cell, pixel(r, c) ? 'cv-pixel is-bright' : 'cv-pixel');
       }
-      pen.text(ix + cols * m.cell / 2, iy - 12, 'image', 'm-input m-strong');
+      pen.text(ix, iy - 12, 'image: white 0, blue 1', 'm-input m-strong', {anchor: 'start'});
       // The kernel starts as its own grid in the middle and lands on the patch.
       const px = ix + seenCol * m.cell, py = iy + seenRow * m.cell, kx = gx + (3 * m.gw - 3 * m.cell) / 2, ky = gy + (3 * m.gh - 3 * m.cell) / 2;
       const wx = kx + (px - kx) * s.land, wy = ky + (py - ky) * s.land;
       for (let i = 0; i < 9; i++) {
         const cx = wx + (i % 3) * m.cell, cy = wy + Math.floor(i / 3) * m.cell;
         if (s.land < 1) pen.rect(cx, cy, m.cell, m.cell, 'cv-weight', {'fill-opacity': 1 - 0.6 * s.land});
-      }
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        const covered = s.land === 1 && r > seenRow - 1 && r < seenRow + 3 && c > seenCol - 1 && c < seenCol + 3;
-        if (!covered) pen.text(ix + (c + 0.5) * m.cell, iy + (r + 0.5) * m.cell + 5, String(pixel(r, c)), pixel(r, c) ? 'cv-on-bright' : 'm-note', {size: 14});
       }
       for (let i = 0; i < 9; i++) {
         const cx = wx + (i % 3) * m.cell, cy = wy + Math.floor(i / 3) * m.cell;
