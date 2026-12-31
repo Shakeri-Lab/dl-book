@@ -1,7 +1,7 @@
 # The vertical Sobel kernel, taken apart: `sobel-split-excerpt`
 
 <!-- current-version:start -->
-## Current version, December 27, 2026
+## Current version, December 31, 2026
 
 Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
 `docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
@@ -13,6 +13,10 @@ question and the teaching boundary still hold.
 3. *Left edge.* On the left edge every row jumps from dark to bright. The response is 3.6.
 4. *Top edge.* On the top edge each row is even from left to right. The response is 0.
 5. *Takeaway.* The kernel compares left with right, so only vertical edges light up.
+
+*Redrawn December 31, 2026* after a review of all animations: fewer labels, the same calculation.
+The left and the right pixels of the window stand enlarged beside the image, and a bar for every row shows right
+minus left. The bars replace a table of arithmetic, and the last map is shades with a key instead of 36 numbers.
 
 Runs 32 seconds. Computed here: The responses 0, 3.6 and 0 inside, on the left edge and on the top edge, and the map of all 36 responses, are computed from the chapter's kernel and rectangle.
 Tests: `scripts/test_sobel_split_excerpt.cjs`.

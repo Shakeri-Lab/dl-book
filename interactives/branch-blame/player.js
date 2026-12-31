@@ -36,7 +36,7 @@ window.BookScene('branch-blame-excerpt', ({numbers, span}) => {
           const one = Math.min(1, back * 2), two = Math.max(0, back * 2 - 1), start = toward(m.loss, route.right, r + 2), end = toward(m.a, route.left, r + 2);
           const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
           if (one > 0.12) pen.arrow(...start, ...mix(start, route.right, one), 'bb-back', {head: 14}); if (two > 0.12) pen.arrow(...route.left, ...mix(route.left, end, two), 'bb-back', {head: 14, 'data-mark': `back-${i}`});
-          if (back === 1) { const [gx, gy] = mix(route.left, end, 0.45); pen.text(gx, gy + (i ? 26 : -14), show(branch), 'm-loss m-strong', {size: wide ? 18 : 15, value: `path-${i}`}); }
+          if (back === 1) { const [gx, gy] = mix(route.left, end, 0.45); pen.text(gx - (wide ? 0 : 13), gy + (i ? wide ? 26 : 28 : wide ? -14 : -18), show(branch), 'm-loss m-strong', {size: wide ? 18 : 15, value: `path-${i}`}); }
         }
         pen.rect(route.left[0], route.box[1] - bh / 2, bw, bh, 'bb-box', {rx: 6});
         pen.text(...[route.box[0], route.box[1] + 6], s.forward < 0.6 ? `a − ${target}` : `a − ${target} = ${show(branch)}`, s.forward < 0.6 ? '' : 'm-strong', {size: wide ? 16 : 13, value: `copy-${i}`});

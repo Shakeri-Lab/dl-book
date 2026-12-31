@@ -11,13 +11,17 @@ question and the teaching boundary still hold.
 ### `softmax-shift-excerpt`
 
 1. *Predict.* Add 100 to all four scores. Which probability changes?
-2. *Softmax.* Softmax raises e to each score and divides by the total.
-3. *Add 1.* Start small and add 1. Every power of e grows 2.7 times.
-4. *Cancel.* The total also grew 2.7 times, so every probability stays the same.
-5. *Add 100.* Adding 100 makes the powers enormous, but the common factor cancels again.
+2. *Softmax.* Softmax raises e to each score. A class gets its part of the total.
+3. *Add 1.* Start small and add 1. Every piece grows 2.7 times.
+4. *Cancel.* The total grew 2.7 times as well, so every class keeps its part.
+5. *Add 100.* Add 100: enormous pieces, and still the same parts.
 6. *Takeaway.* Softmax sees only the differences between scores, not their level.
 
-Runs 36 seconds. Computed here: The powers of e, their totals 12.1 and 33.0, and the probabilities 61%, 14%, 3% and 22% are computed from the chapter's scores. A shift of 1 is added before the chapter's 100 because its bars can be drawn.
+*Picture, December 31, 2026.* The scores stand as pins on a ruler that slides under them. Their powers lie end to end as one strip, and the
+strip brought to a fixed length gives the probabilities. Before the redraw the same calculation was a table of 24
+numbers and labels.
+
+Runs 36 seconds. Computed here: The powers of e, their totals 12.1 and 33.0, and the probabilities 61%, 14%, 3% and 22% are computed from the chapter's scores. A shift of 1 is added before the chapter's 100 because its strip can still be drawn to scale.
 Tests: `scripts/test_softmax_shift_excerpt.cjs`.
 
 ### `one-chain-excerpt`

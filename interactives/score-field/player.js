@@ -37,7 +37,7 @@ window.BookScene('score-field-excerpt', ({numbers, span}) => {
       const now = read(s.x), x = at(s.x), y = top(s.x), tip = x + now.score * m.unit * s.arrow; pen.line(x, y, x, m.base, 'sf-guide');
       if (s.pulls) now.parts.forEach((v, j) => pen.arrow(x, y - m.pull, x + v * m.unit * s.pulls, y - m.pull, 'sf-pull', {head: 11, 'data-mark': `pull-${j}`})); if (s.pulls === 1) { pen.text(x - (wide ? 12 : 5), y - m.pull - 13, 'left', 'm-strong', {anchor: 'end'}); pen.text(x + (wide ? 12 : 5), y - m.pull - 13, 'right', 'm-strong', {anchor: 'start'}); }
       if (s.arrow && Math.abs(tip - x) > 1.5) pen.arrow(x, y, tip, y, 'sf-score is-main', {head: 17, 'data-mark': 'score'}); else if (s.arrow === 1 && s.rest) pen.circle(x, y, m.r + 7, 'sf-zero', {'data-mark': 'zero'});
-      pen.circle(x, y, m.r, 'sf-probe', {'data-mark': 'probe'}); if (!s.arrow) pen.text(x, y - 18, '?', 'm-strong', {size: 26});
+      pen.circle(x, y, m.r, 'sf-probe', {'data-mark': 'probe'}); if (!s.arrow) pen.text(x, y - 18, '?', 'm-strong sf-halo', {size: 26});
       if (s.arrow === 1 && s.rest) { // Behind the arrow where there is room for the label, otherwise above it.
         const flat = Math.abs(now.score) < 0.05, side = now.score < 0 ? -1 : 1, room = side < 0 ? m.right - x : x - m.left, fits = room > (wide ? 118 : 46), above = flat || !fits;
         pen.text(above ? x : x - side * (m.r + 8), above ? y - 24 : y + 7, wide || flat ? `score ${signed(now.score)}` : signed(now.score), 'm-loss m-strong sf-halo', {anchor: flat ? 'middle' : (side < 0) === fits ? 'start' : 'end', size: wide ? 20 : 16, value: 'score'}); }

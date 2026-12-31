@@ -1,3 +1,20 @@
+# Rolling post-v1.4: fewer labels, larger sliders
+
+- **Review of all 79 animations.** Every step of every animation was read on a desktop and its fullest step on a phone.
+  Twelve pictures asked for too much reading at once and were changed.
+- **Seven redrawn.** `softmax-shift` cuts one strip into four parts. `greedy-tree` draws a path as thick as its
+  probability. `layernorm-axis` puts each average at the end of its row or column. `look-back` follows one word that
+  reads its own answer. `sobel-split` sets left and right pixels side by side. `key-match` joins three share bars into
+  the output. `silent-stretch` shows the wrong result as stripes.
+- **Five lightened.** `kept-past`, `one-band` and `convolution` lose repeated symbols, `own-pace` says in words where a
+  ball ends, and `batch-ruler` shows the formula of the mode on screen.
+- **Phones.** Label, slider and value stand below each other, so every slider has the full width and stays in place
+  while it is dragged. Labels that ran into lines were moved in `branch-blame`, `column-space`, `pooling-bins`,
+  `same-subspace`, `score-field`, `surprise-loss` and `svd-circle`.
+- **Test.** No step may hold more than 40 labels, unless the scene says why.
+- **Unchanged.** The questions, the takeaways, chapter text, figures, code and recorded output. The book has 79
+  animations, and 38 have a slider.
+
 # Rolling post-v1.4: own rates, shared weights, forgers and patterns
 
 - **Chapter 4, `own-pace`.** One learning rate cannot suit a steep and a gentle slope, and Adam gives both weights the

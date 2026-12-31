@@ -7,7 +7,7 @@ const {entry, chapterSource, numbers, fixture} = require('./html-tests/excerpt-h
 const {registerSceneSuite} = require('./html-tests/scene-suite.cjs');
 
 const NAME = 'convolution', scene = entry(NAME);
-registerSceneSuite(NAME, {witness: /1 \+ 2 \+ 1 = 4/, anchors: ['convolution-playback-help'], wide: [713, 300], narrow: [330, 400]});
+registerSceneSuite(NAME, {witness: /1 \+ 2 \+ 1 = 4/, anchors: ['convolution-playback-help'], wide: [713, 300], narrow: [330, 400], labels: 44}); // nine products are written out, each with its two factors
 
 const end = index => (scene.beats[index + 1] ?? scene.duration) - 0.01;
 const declared = f => {
@@ -77,4 +77,8 @@ test('convolution: the window stays on the image and its weights never change', 
 test('convolution: the check answer is right', t => {
   const answer = fixture(t, NAME).$('.mechanism-check p').textContent, places = 28 - 3 + 1;
   assert(answer.startsWith(`${places ** 2} values and 9 weights`));
+});
+test('convolution: a pixel shows its value by its color, and the key above the image names both', t => {
+  const f = fixture(t, NAME, {width: 713}), image = f.root.dataset.image.trim().split(/\s+/).map(Number); f.load(); f.open(); f.seek(scene.duration);
+  const pixels = [...f.root.querySelectorAll('[data-drawing] .cv-pixel')]; assert.deepEqual(pixels.map(n => Number(n.classList.contains('is-bright'))), image); assert.match(f.$('[data-drawing]').textContent, /image: white 0, blue 1/);
 });

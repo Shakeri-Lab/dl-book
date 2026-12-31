@@ -3,6 +3,13 @@
 Author-approved September 9, 2026. These are optional HTML explanations of existing
 book examples, not videos, new experiments, or a replacement for the static book.
 
+**Review of all scenes, December 31, 2026:** the author asked for a second review of all scenes. Every step was read
+as a student would read it, and the labels of every step were counted. Most pictures with more than about 25 labels
+were slow to read, because they were tables. Seven were redrawn and five lost repeated symbols.
+Three rules follow, and the first has a test. A step holds at most 40 labels, and a scene that needs more says why. A
+number appears only where the step uses it; everywhere else color, length or place says the same. A symbol that repeats
+is written once. On a phone, label, slider and value stand below each other.
+
 **Seventy-nine scenes, December 30, 2026:** seventy-nine scenes are registered. [Adam](own-pace-excerpt.md) sits in
 `04-training-loss-sgd.qmd`, [the band of weights](one-band-excerpt.md) in `07-filters-convolution.qmd`,
 [the judge and the forger](two-players-excerpt.md) in `19-generative.qmd` and [a few patterns](few-patterns-excerpt.md)

@@ -7,7 +7,7 @@ const {entry, chapterSource, numbers, close, fixture} = require('./html-tests/ex
 const {registerSceneSuite} = require('./html-tests/scene-suite.cjs');
 
 const NAME = 'pooling-bins', scene = entry(NAME);
-registerSceneSuite(NAME, {witness: /the output becomes 0, 0, 9 and 3/, anchors: ['pooling-bins-playback-help'], wide: [713, 330], narrow: [330, 490]});
+registerSceneSuite(NAME, {witness: /the output becomes 0, 0, 9 and 3/, anchors: ['pooling-bins-playback-help'], wide: [713, 330], narrow: [330, 502]});
 
 const end = index => (scene.beats[index + 1] ?? scene.duration) - 0.01;
 const pooled = (f, dr, dc) => { const s = numbers(f.root.dataset.scene), grid = Array.from({length: 4}, () => Array(4).fill(0)); grid[s[0] + dr][s[1] + dc] = s[2]; grid[s[3] + dr][s[4] + dc] = s[5]; return [0, 2].flatMap(r => [0, 2].map(c => Math.max(grid[r][c], grid[r][c + 1], grid[r + 1][c], grid[r + 1][c + 1]))); };

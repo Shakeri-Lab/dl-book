@@ -1,7 +1,7 @@
 # LayerNorm versus BatchNorm: who shares the ruler?
 
 <!-- current-version:start -->
-## Current version, December 27, 2026
+## Current version, December 31, 2026
 
 Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
 `docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
@@ -13,6 +13,10 @@ question and the teaching boundary still hold.
 3. *Row.* LayerNorm averages along a row, so it uses this token alone.
 4. *Double.* The token below doubles: the column average jumps to 20, the row average stays 4.
 5. *Takeaway.* LayerNorm depends on the token alone. BatchNorm depends on the other tokens too.
+
+*Redrawn December 31, 2026* after a review of all animations: fewer labels, the same calculation.
+Each average stands at the end of the row or the column it comes from. Only the numbers that an average uses are
+written out; the other cells speak through color. The four outputs are named in the transcript and checked by the test.
 
 Runs 33 seconds. Computed here: The two averages 10 and 4, the spread 2.24 and the four outputs are computed from the chapter's tensor. Doubling the token below is a declared test: it moves the BatchNorm average from 10 to 20 and leaves LayerNorm alone.
 Tests: `scripts/test_layernorm_axis_excerpt.cjs`.

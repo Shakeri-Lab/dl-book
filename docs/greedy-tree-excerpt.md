@@ -1,7 +1,7 @@
 # Greedy versus beam: the best next token can lose the sequence
 
 <!-- current-version:start -->
-## Current version, December 27, 2026
+## Current version, December 31, 2026
 
 Redrawn as one picture with named steps on `window.BookScene` (`interactives/shared/playback.js`; rules in
 `docs/animation-authoring.md`, "Visual grammar"). The sections below record the first build. Where they
@@ -12,10 +12,14 @@ question and the teaching boundary still hold.
 2. *Greedy.* Greedy search keeps only the likeliest next word at every step.
 3. *Greedy total.* Its sentence, A x, has probability 0.6 × 0.55 × 0.8 = 0.264.
 4. *Beam.* Beam search with width two keeps both candidates alive.
-5. *Compare.* The sentence B y reaches 0.361. It started behind and finishes ahead.
+5. *Compare.* B starts thinner but loses little. The sentence B y ends at 0.361.
 6. *Takeaway.* The likeliest first word does not always start the likeliest sentence.
 
-Runs 38 seconds. Computed here: The products 0.264 and 0.361 and the shares of the branches marked other are computed from the chapter's table of probabilities. The largest hidden share, 0.27, is below the winner.
+*Redrawn December 31, 2026* after a review of all animations: fewer labels, the same calculation.
+A path is as thick as its probability so far, and what other words take leaves it as a gray branch. The
+intermediate products and the shares of the other words, once printed beside the tree, are now read from the thickness.
+
+Runs 38 seconds. Computed here: The products 0.264 and 0.361 and the shares of the gray branches are computed from the chapter's table of probabilities. The largest hidden share, 0.27, is below the winner.
 Tests: `scripts/test_greedy_tree_excerpt.cjs`.
 
 <!-- current-version:end -->

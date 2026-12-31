@@ -1,8 +1,9 @@
 // The key/value cache: keep what was computed for earlier words, compute only the new one.
 //
 // Two triangles, one row for every word that is written. The tracked objects are the computed
-// cells: a whole triangle without a cache, only its edge with one. The counts are the number of
-// colored cells.
+// cells: a whole triangle without a cache, only its edge with one. A word is written out once, in
+// the row where it is new; the cells below it are the same word again. The counts are the number
+// of colored cells.
 window.BookScene('kept-past-excerpt', ({root, span, clamp01, num}) => {
   const words = root.dataset.words.split(' '), usual = words.length, plenty = n => n * (n + 1) / 2, comma = v => String(v).replace(/\B(?=(\d{3})+$)/g, ','), count = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'], Many = count[usual][0].toUpperCase() + count[usual].slice(1);
   const steps = [
@@ -28,14 +29,14 @@ window.BookScene('kept-past-excerpt', ({root, span, clamp01, num}) => {
       const wide = m.viewBox[0] > 600, n = s.n, w = m.size[0] / n, h = Math.min(m.tall, m.size[1] / n), written = w > 44, gap = w > 16 ? 2 : w > 8 ? 1 : 0;
       const panel = ([x0, y0], rows, name, cached) => {
         const full = Math.floor(rows + 1e-9), y1 = y0 + m.top; pen.text(x0, y0 + (wide ? 26 : 22), name, 'm-strong', {anchor: 'start', size: wide ? 18 : 15});
-        for (let r = 0; r < full; r++) for (let c = 0; c <= r; c++) { const again = !cached || c === r, x = x0 + c * w, y = y1 + r * h; pen.rect(num(x + gap / 2), num(y + gap / 2), num(w - gap), num(h - gap), `kp-cell ${again ? 'is-computed' : 'is-kept'}`, {rx: written ? 4 : 0, 'data-mark': `${cached ? 'b' : 'a'}-${r}-${c}`}); if (written) pen.text(x + w / 2, y + h / 2 + 5, words[c], again ? 'm-strong' : 'm-note', {size: wide ? 15.5 : 13.2}); }
+        for (let r = 0; r < full; r++) for (let c = 0; c <= r; c++) { const again = !cached || c === r, x = x0 + c * w, y = y1 + r * h; pen.rect(num(x + gap / 2), num(y + gap / 2), num(w - gap), num(h - gap), `kp-cell ${again ? 'is-computed' : 'is-kept'}`, {rx: written ? 4 : 0, 'data-mark': `${cached ? 'b' : 'a'}-${r}-${c}`}); if (written && c === r) pen.text(x + w / 2, y + h / 2 + 5, words[c], 'm-strong', {size: wide ? 16.5 : 13.6}); }
         if (written) for (let r = full; r < n; r++) pen.rect(num(x0 + r * w + gap / 2), num(y1 + r * h + gap / 2), num(w - gap), num(h - gap), 'kp-empty', {rx: 4});
         if (full && !(s.asked && !cached)) { const total = cached ? full : plenty(full); pen.text(x0 + m.size[0], y0 + (wide ? 26 : 22), `${comma(total)} computed`, 'm-param m-strong', {anchor: 'end', size: wide ? 18 : 15, value: cached ? 'kept' : 'plain'}); }
       };
       panel(m.panels[0], s.plain, 'without a cache', false); if (s.kept > 0) panel(m.panels[1], s.kept, 'with a cache', true);
       if (s.column) pen.rect(m.panels[0][0] - 1, m.top - 1, w + 2, n * h + 2, 'kp-column', {rx: 5, 'data-mark': 'column'});
       if (s.asked) pen.text(m.panels[0][0] + 0.62 * m.size[0], m.top + 0.5 * h + 40, '?', 'm-strong', {size: 32});
-      const key = (x, cls, text) => { pen.rect(x, m.key - 12, 18, 14, `kp-cell ${cls}`, {rx: 3}); pen.text(x + 25, m.key, text, 'm-note', {anchor: 'start', size: wide ? 15 : 13}); }; key(m.panels[0][0], 'is-computed', 'computed'); if (s.kept > 0) key(m.panels[0][0] + (wide ? 130 : 110), 'is-kept', 'kept in memory');
+      const key = (x, cls, text) => { pen.rect(x, m.key - 12, 18, 14, `kp-cell ${cls}`, {rx: 3}); pen.text(x + 25, m.key, text, 'm-note', {anchor: 'start', size: wide ? 15 : 13.6}); }; key(m.panels[0][0], 'is-computed', 'computed'); if (s.kept > 0) key(m.panels[0][0] + (wide ? 130 : 110), 'is-kept', 'kept in memory');
     }
   };
 });

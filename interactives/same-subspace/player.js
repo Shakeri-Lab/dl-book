@@ -44,7 +44,7 @@ window.BookScene('same-subspace-excerpt', ({numbers, span}) => {
         pen.arrow(...at([0, 0]), ...at(tick(corner, one)), 'ss-part is-0', {head: 11});
         if (two > 0) pen.arrow(...at(corner), ...at([corner[0] + feet[1][0] * two, corner[1] + feet[1][1] * two]), 'ss-part is-1', {head: 11, 'data-mark': 'walk'});
       }
-      const [x, y] = at(back(s.angle)); pen.circle(x, y, 9, 'ss-point', {'data-mark': 'point'}); pen.text(wide ? x + 16 : x, y + (wide ? -10 : -16), 'the point', 'm-pred m-strong', {anchor: wide ? 'start' : 'middle'});
+      const [x, y] = at(back(s.angle)); pen.circle(x, y, 9, 'ss-point', {'data-mark': 'point'}); pen.text(x + (wide ? 16 : -6), y + (wide ? -10 : 27), 'the point', 'm-pred m-strong', {anchor: 'start'});
       if (s.read < 1) return;
       const [tx, ty, gap] = m.table, columns = wide ? [tx, tx + 140, tx + 222] : [tx, tx + 160, tx + 246];
       pen.text(columns[0], ty - (wide ? 44 : 30), 'the code', 'm-strong', {anchor: 'start'}); pen.text(columns[1], ty - (wide ? 44 : 30), 'axis 1', 'ss-one m-strong'); pen.text(columns[2], ty - (wide ? 44 : 30), 'axis 2', 'ss-two m-strong');
