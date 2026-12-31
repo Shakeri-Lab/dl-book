@@ -1,3 +1,16 @@
+# Rolling post-v1.4: folds, orders, turns and gaps
+
+- **Chapter 3, `fold-line`.** Two units stretch a line and fold it, and every further layer doubles the pieces, with a
+  slider for the number of layers.
+- **Chapter 7, `either-order`.** Shifting before or after the filter gives the same map away from the border, with a
+  slider for the shift.
+- **Chapter 14, `same-turn`.** Places turn a query and a key, and their score sees only the distance, with a slider that
+  moves both words.
+- **Chapter 19, `exact-gap`.** The bound and the KL divergence share one bar of fixed length, with a slider that moves the
+  guess.
+- **Counts.** The book has 83 animations, and 42 have a slider.
+- **Unchanged.** Chapter text, figures, code and recorded output.
+
 # Rolling post-v1.4: fewer labels, larger sliders
 
 - **Review of all 79 animations.** Every step of every animation was read on a desktop and its fullest step on a phone.
