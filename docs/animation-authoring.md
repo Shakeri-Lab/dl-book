@@ -10,7 +10,13 @@ Three rules follow, and the first has a test. A step holds at most 40 labels, an
 number appears only where the step uses it; everywhere else color, length or place says the same. A symbol that repeats
 is written once. On a phone, label, slider and value stand below each other.
 
-**Eighty-three scenes, December 31, 2026:** eighty-three scenes are registered. [Depth as folding](fold-line-excerpt.md)
+**Eighty-seven scenes, December 31, 2026:** eighty-seven scenes are registered. [Dropout](coin-mask-excerpt.md) sits in
+`04-training-loss-sgd.qmd`, [the learned filter](copy-filter-excerpt.md) in `08-cnn.qmd`,
+[the recurrent loop](one-loop-excerpt.md) in `10-sequences-rnn.qmd` and [strides](one-shelf-excerpt.md) in
+`a2-tensors.qmd`. When a scene runs through many random cases, only the first few are shown one by one, for at least half
+a second each, so that nothing flickers.
+
+**Eighty-three scenes, December 31, 2026:** eighty-three scenes were registered. [Depth as folding](fold-line-excerpt.md)
 sits in `03-nonlinearity-mlp.qmd`, [shift and filter](either-order-excerpt.md) in `07-filters-convolution.qmd`,
 [rotary positions](same-turn-excerpt.md) in `14-self-attention-transformer.qmd` and
 [the gap below the evidence](exact-gap-excerpt.md) in `19-generative.qmd`.

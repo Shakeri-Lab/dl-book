@@ -1,3 +1,16 @@
+# Rolling post-v1.4: coins, loops, memory and a learned filter
+
+- **Chapter 4, `coin-mask`.** Coins silence random units, the others are stretched, and the average settles on the full
+  value, with a slider for the chance.
+- **Chapter 8, `copy-filter`.** Nine random numbers follow gradient descent until they match a hidden filter, with a
+  slider for the number of steps.
+- **Chapter 10, `one-loop`.** One cell reads word after word, its passes slide apart into a chain, and another first word
+  changes all states, with a slider for the number of words.
+- **Appendix B, `one-shelf`.** A transpose swaps two jumps through memory and moves no number, with a slider that walks
+  through the table.
+- **Counts.** The book has 87 animations, and 46 have a slider.
+- **Unchanged.** Chapter text, figures, code and recorded output.
+
 # Rolling post-v1.4: folds, orders, turns and gaps
 
 - **Chapter 3, `fold-line`.** Two units stretch a line and fold it, and every further layer doubles the pieces, with a
