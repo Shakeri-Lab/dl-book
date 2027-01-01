@@ -10,7 +10,13 @@ Three rules follow, and the first has a test. A step holds at most 40 labels, an
 number appears only where the step uses it; everywhere else color, length or place says the same. A symbol that repeats
 is written once. On a phone, label, slider and value stand below each other.
 
-**Ninety-one scenes, January 1, 2027:** ninety-one scenes are registered.
+**Ninety-five scenes, January 1, 2027:** ninety-five scenes are registered.
+[Validation overtuning](lucky-best-excerpt.md) sits in `learning-by-experiment.qmd`,
+[padding](quiet-tail-excerpt.md) in `11-encoder-decoder.qmd`, [compression](narrow-slice-excerpt.md) in
+`15-bert-pretraining.qmd` and [centering](off-center-excerpt.md) in `a1-linear-algebra.qmd`. While a scene still shows
+only part of its picture, that part stands in the middle and slides to its place when the rest appears.
+
+**Ninety-one scenes, January 1, 2027:** ninety-one scenes were registered.
 [Bias and variance](fresh-data-excerpt.md) sits in `01-linear-regression.qmd`, [the delta rule](one-nudge-excerpt.md) in
 `attention-as-test-time-regression.qmd`, [the roofline](two-roofs-excerpt.md) in `a3-precision-performance.qmd` and
 [the three measures](moving-mass-excerpt.md) in `a5-statistical-learning.qmd`. A panel that follows a Plan and Code block
