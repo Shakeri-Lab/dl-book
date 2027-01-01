@@ -1,3 +1,15 @@
+# Rolling post-v1.4: fresh data, a walking memory, moving piles and two roofs
+
+- **Chapter 1, `fresh-data`.** The same recipe fits a line to fresh data again and again, and the pile of predictions
+  shows spread and miss, with a slider for the number of points.
+- **Interlude, `one-nudge`.** A memory of two numbers steps toward the lines of right answers, with a slider for the
+  angle between the keys.
+- **Appendix C, `two-roofs`.** A belt feeds a chip, and the program is a point under two roofs, with a slider for the
+  operations per byte.
+- **Appendix E, `moving-mass`.** Two piles slide apart under KL, JS and Wasserstein, with a slider for the distance.
+- **Counts.** The book has 91 animations, and 50 have a slider.
+- **Unchanged.** Chapter text, figures, code and recorded output.
+
 # Rolling post-v1.4: coins, loops, memory and a learned filter
 
 - **Chapter 4, `coin-mask`.** Coins silence random units, the others are stretched, and the average settles on the full
