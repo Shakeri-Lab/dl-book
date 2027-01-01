@@ -1,3 +1,16 @@
+# Rolling post-v1.4: pulls, scaling laws, guidance and medians
+
+- **Chapter 2, `let-go`.** Every point pulls on the line with its error, and the points that the model knows let go, with
+  a slider for the number of steps.
+- **Chapter 16, `slow-slope`.** The axis is stretched until the curve of a scaling law is straight and every factor of ten
+  buys the same share, with a slider for the size.
+- **Chapter 19, `push-past`.** Guidance goes on in the direction that the wish adds, and pays with variety, with a slider
+  for the strength.
+- **Appendix E, `late-parcel`.** Squared error rests at the mean and absolute error at the median, with a slider for the
+  last value.
+- **Counts.** The book has 99 animations, and 58 have a slider.
+- **Unchanged.** Chapter text, figures, code and recorded output.
+
 # Rolling post-v1.4: padding, lucky winners, off-center clouds and short files
 
 - **Interlude on experiments, `lucky-best`.** The best of many equal settings looks better than it is, and new images

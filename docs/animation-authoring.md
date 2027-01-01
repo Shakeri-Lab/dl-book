@@ -10,7 +10,13 @@ Three rules follow, and the first has a test. A step holds at most 40 labels, an
 number appears only where the step uses it; everywhere else color, length or place says the same. A symbol that repeats
 is written once. On a phone, label, slider and value stand below each other.
 
-**Ninety-five scenes, January 1, 2027:** ninety-five scenes are registered.
+**Ninety-nine scenes, January 1, 2027:** ninety-nine scenes are registered.
+[The error of every point](let-go-excerpt.md) sits in `02-logistic-softmax.qmd`, [scaling laws](slow-slope-excerpt.md)
+in `16-vit-scaling.qmd`, [guidance](push-past-excerpt.md) in `19-generative.qmd` and
+[mean and median](late-parcel-excerpt.md) in `a5-statistical-learning.qmd`. Labels of an axis that is stretched are
+printed only where they have room.
+
+**Ninety-five scenes, January 1, 2027:** ninety-five scenes were registered.
 [Validation overtuning](lucky-best-excerpt.md) sits in `learning-by-experiment.qmd`,
 [padding](quiet-tail-excerpt.md) in `11-encoder-decoder.qmd`, [compression](narrow-slice-excerpt.md) in
 `15-bert-pretraining.qmd` and [centering](off-center-excerpt.md) in `a1-linear-algebra.qmd`. While a scene still shows

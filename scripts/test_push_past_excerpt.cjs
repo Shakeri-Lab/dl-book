@@ -1,0 +1,31 @@
+#!/usr/bin/env node
+// Test-only checks for the Chapter 19 guidance scene. Nothing here ships. The points are drawn
+// again with the chapter's rule for the noise, which is measured as a slope of the log density.
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const {entry, chapterSource, close, fixture} = require('./html-tests/excerpt-harness.cjs');
+const {registerSceneSuite, registerDialTests} = require('./html-tests/scene-suite.cjs');
+
+const NAME = 'push-past', scene = entry(NAME);
+registerSceneSuite(NAME, {witness: /At a strength of 2 all points lie closest to the wanted class/, anchors: ['push-past-playback-help'], wide: [713, 322], narrow: [330, 366]});
+registerDialTests(NAME, {probe: 1.2, read: f => f.root.dataset.strength});
+
+const CENTERS = [[1.15, 0], [-0.9, 0.95], [-0.9, -0.95]], WIDTH = 0.9, KEEP = [1]; for (let t = 0; t < 100; t++) KEEP.push(KEEP[t] * (1 - (0.0001 + 0.0999 * t / 99)));
+const START = []; { let s = 1067274201n; const u = () => { s = s * 48271n % 2147483647n; return Number(s) / 2147483647; }; for (let i = 0; i < 60; i++) { const a = u(), b = u(); START.push([Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * b), Math.sqrt(-2 * Math.log(a)) * Math.sin(2 * Math.PI * b)]); } }
+const logDensity = (x, t, classes) => { const v = KEEP[t] * WIDTH ** 2 + 1 - KEEP[t], r = Math.sqrt(KEEP[t]), l = classes.map(c => -((x[0] - r * c[0]) ** 2 + (x[1] - r * c[1]) ** 2) / (2 * v)), top = Math.max(...l); return top + Math.log(l.reduce((s, q) => s + Math.exp(q - top), 0)); };
+// The noise guess is minus the root of the noise share times the slope of the log density.
+const noise = (x, t, classes) => [0, 1].map(j => { const up = [...x], down = [...x]; up[j] += 1e-4; down[j] -= 1e-4; return -Math.sqrt(1 - KEEP[t]) * (logDensity(up, t, classes) - logDensity(down, t, classes)) / 2e-4; });
+const clean = (x, e, t) => x.map((v, j) => (v - Math.sqrt(1 - KEEP[t]) * e[j]) / Math.sqrt(KEEP[t]));
+const draw = gamma => START.map(z => { let x = z; for (let t = 100; t > 0; t--) { const wish = noise(x, t, [CENTERS[0]]), all = noise(x, t, CENTERS), e = wish.map((w, j) => (1 + gamma) * w - gamma * all[j]), end = clean(x, e, t); x = end.map((v, j) => Math.sqrt(KEEP[t - 1]) * v + Math.sqrt(1 - KEEP[t - 1]) * e[j]); } return x; });
+const hit = X => X.filter(x => CENTERS.every(c => Math.hypot(x[0] - 1.15, x[1]) <= Math.hypot(x[0] - c[0], x[1] - c[1]))).length / 60, mean = X => [0, 1].map(j => X.reduce((s, x) => s + x[j], 0) / 60), spread = X => { const m = mean(X); return Math.sqrt(X.reduce((s, x) => s + (x[0] - m[0]) ** 2 + (x[1] - m[1]) ** 2, 0) / 120); };
+const end = index => (scene.beats[index + 1] ?? scene.duration) - 0.01, print = (f, id) => f.$(`[data-drawing] [data-value="${id}"]`)?.textContent, attr = (node, names) => names.map(n => Number(node.getAttribute(n))), drag = (f, value) => { const input = f.$('[data-dial] input'); input.value = String(value); input.dispatchEvent(new f.w.Event('input', {bubbles: true})); }, mark = (f, id) => f.$(`[data-drawing] [data-mark="${id}"]`), plane = ([x, y]) => [(x - 176) / 52, (162 - y) / 52], tip = node => node.getAttribute('d').match(/M[^M]*$/)[0].match(/-?[\d.]+/g).slice(0, 2).map(Number);
+const runs = new Map([0, 2, 4.5, 7].map(g => [g, draw(g)]));
+
+test('guidance: the rule is the chapter\'s', () => { assert(chapterSource(NAME).includes('=(1+\\gamma)\\vect{\\epsilon}_\\theta(\\vect{x}_t,t,\\vect{c})')); });
+test('guidance: every drawn point is the one that the chapter\'s rule draws', t => { const f = fixture(t, NAME, {width: 713}); f.load(); f.open(); for (const [g, X] of runs) { drag(f, g); X.forEach((x, i) => plane(attr(mark(f, `drawn-${i}`), ['cx', 'cy'])).forEach((v, j) => close(v, x[j], 2e-3))); assert.equal(print(f, 'hit'), `${Math.round(100 * hit(X))}%`); assert.equal(print(f, 'spread'), spread(X).toFixed(2)); } });
+test('guidance: the two guesses at the noisy point, and the way beyond them', t => { const f = fixture(t, NAME, {width: 713}); f.load(); f.open(); f.seek(end(2)); const x = [0.2, 2.2], wish = clean(x, noise(x, 45, [CENTERS[0]]), 45), all = clean(x, noise(x, 45, CENTERS), 45); plane(tip(mark(f, 'wish'))).forEach((v, j) => close(v, wish[j], 2e-3)); plane(tip(mark(f, 'all'))).forEach((v, j) => close(v, all[j], 2e-3)); plane(tip(mark(f, 'more'))).forEach((v, j) => close(v, wish[j] + 2 * (wish[j] - all[j]), 3e-3)); assert.equal(f.root.querySelectorAll('[data-drawing] .pp-stop').length, 3); });
+test('guidance: more strength means more hits, less spread and a longer way from the other classes', () => { const all = [0, 2, 4.5, 7].map(g => runs.get(g)); all.slice(1).forEach((X, i) => { assert(hit(X) >= hit(all[i])); assert(spread(X) < spread(all[i])); assert(mean(X)[0] > mean(all[i])[0] + 0.3); }); });
+test('guidance: numbers in the text', t => { const text = fixture(t, NAME).$('.mechanism-transcript').textContent; assert.deepEqual([0, 2, 7].map(g => spread(runs.get(g)).toFixed(2)), ['0.90', '0.66', '0.57']); assert.deepEqual([0, 2, 7].map(g => hit(runs.get(g))), [0.85, 1, 1]); assert(mean(runs.get(7))[0] > 1.15 + 2 * WIDTH, 'the middle of the points lies outside two widths of the class'); for (const said of ['85% of them lie closest to it', 'falls from 0.90 to 0.66', 'is only 0.57']) assert(text.includes(said), said); });
+test('guidance: no point leaves the plane, at any strength', t => { for (const width of [713, 330]) { const f = fixture(t, NAME, {width}); f.load(); f.open(); for (const g of [0, 1, 3, 5, 7]) { drag(f, g); for (let i = 0; i < 60; i++) { const [x, y] = attr(mark(f, `drawn-${i}`), ['cx', 'cy']); assert(width > 600 ? x > 8 && x < 444 && y > 8 && y < 314 : x > 3 && x < 327 && y > 3 && y < 253, `${width}: strength ${g}, point ${i} at ${x}, ${y}`); } } } });
+test('guidance: the question shows the points without guidance', t => { const f = fixture(t, NAME, {width: 713}); f.load(); f.open(); f.seek(end(0)); assert.equal(f.root.dataset.strength, '0'); assert.equal(print(f, 'hit'), '85%'); });
+test('guidance: the check answer', t => { const x = [0.3, -0.2], wish = [1.5, -2], same = wish.map((w, j) => 8 * w - 7 * wish[j]); same.forEach((v, j) => close(v, wish[j], 1e-12)); assert(x.length === 2); assert.match(fixture(t, NAME).$('.mechanism-check p').textContent, /^Nothing\. The difference is zero/); });
