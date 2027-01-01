@@ -10,7 +10,13 @@ Three rules follow, and the first has a test. A step holds at most 40 labels, an
 number appears only where the step uses it; everywhere else color, length or place says the same. A symbol that repeats
 is written once. On a phone, label, slider and value stand below each other.
 
-**Eighty-seven scenes, December 31, 2026:** eighty-seven scenes are registered. [Dropout](coin-mask-excerpt.md) sits in
+**Ninety-one scenes, January 1, 2027:** ninety-one scenes are registered.
+[Bias and variance](fresh-data-excerpt.md) sits in `01-linear-regression.qmd`, [the delta rule](one-nudge-excerpt.md) in
+`attention-as-test-time-regression.qmd`, [the roofline](two-roofs-excerpt.md) in `a3-precision-performance.qmd` and
+[the three measures](moving-mass-excerpt.md) in `a5-statistical-learning.qmd`. A panel that follows a Plan and Code block
+is anchored before the next heading, because an anchor on the cell would place it inside the narrower block.
+
+**Eighty-seven scenes, December 31, 2026:** eighty-seven scenes were registered. [Dropout](coin-mask-excerpt.md) sits in
 `04-training-loss-sgd.qmd`, [the learned filter](copy-filter-excerpt.md) in `08-cnn.qmd`,
 [the recurrent loop](one-loop-excerpt.md) in `10-sequences-rnn.qmd` and [strides](one-shelf-excerpt.md) in
 `a2-tensors.qmd`. When a scene runs through many random cases, only the first few are shown one by one, for at least half
