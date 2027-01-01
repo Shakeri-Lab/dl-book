@@ -1,3 +1,16 @@
+# Rolling post-v1.4: padding, lucky winners, off-center clouds and short files
+
+- **Interlude on experiments, `lucky-best`.** The best of many equal settings looks better than it is, and new images
+  take the luck away, with a slider for the number of settings.
+- **Chapter 11, `quiet-tail`.** A cell reads on through the padding and its state drifts away, until a mask holds it,
+  with a slider for the number of zeros.
+- **Chapter 15, `narrow-slice`.** Every guessed letter keeps a piece of the last piece, and six halvings name it, with a
+  slider for the number of letters.
+- **Appendix A, `off-center`.** Without centering the line of the SVD points to the mean, with a slider for the distance
+  of the cloud.
+- **Counts.** The book has 95 animations, and 54 have a slider.
+- **Unchanged.** Chapter text, figures, code and recorded output.
+
 # Rolling post-v1.4: fresh data, a walking memory, moving piles and two roofs
 
 - **Chapter 1, `fresh-data`.** The same recipe fits a line to fresh data again and again, and the pile of predictions
