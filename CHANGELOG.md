@@ -1,3 +1,15 @@
+# Rolling post-v1.4: short leashes, wasted grids, costly tokens and the whole bill
+
+- **Interlude on experiments, `wasted-grid`.** Nine trials test three learning rates as a grid and nine at random, with a
+  slider for the number of trials.
+- **Chapter 11, `length-tax`.** Every token costs something, so a raw score favors short answers, with a slider for the
+  power of the length.
+- **Chapter 17, `memory-bill`.** What full fine-tuning, LoRA and QLoRA keep in memory, with a slider for the length of the
+  text.
+- **Chapter 18, `short-leash`.** PPO's payoff ends at the edge of an interval, with a slider for the ratio.
+- **Counts.** The book has 107 animations, and 66 have a slider.
+- **Unchanged.** Chapter text, figures, code and recorded output.
+
 # Rolling post-v1.4: old gradients, false certainty, deep filters and borrowed trunks
 
 - **Chapter 5, `old-gradient`.** A weight that never clears its gradient shoots past the bottom and swings for ever, with a
