@@ -10,7 +10,13 @@ Three rules follow, and the first has a test. A step holds at most 40 labels, an
 number appears only where the step uses it; everywhere else color, length or place says the same. A symbol that repeats
 is written once. On a phone, label, slider and value stand below each other.
 
-**One hundred and three scenes, January 1, 2027:** one hundred and three scenes are registered.
+**One hundred and seven scenes, January 2, 2027:** one hundred and seven scenes are registered.
+[Grid and random search](wasted-grid-excerpt.md) sits in `learning-by-experiment.qmd`,
+[length normalization](length-tax-excerpt.md) in `11-encoder-decoder.qmd`, [memory](memory-bill-excerpt.md) in
+`17-peft-quantization.qmd` and [PPO's clip](short-leash-excerpt.md) in `18-alignment.qmd`. Where a fixed draw is a
+lucky one, the panel says so and adds a count over all cases.
+
+**One hundred and three scenes, January 1, 2027:** one hundred and three scenes were registered.
 [Uncleared gradients](old-gradient-excerpt.md) sit in `05-backpropagation.qmd`, [false certainty](far-and-sure-excerpt.md)
 in `06-generalization-inductive-bias.qmd`, [channels](deep-filter-excerpt.md) in `08-cnn.qmd` and
 [transfer](borrowed-eyes-excerpt.md) in `09-modern-cnns-transfer.qmd`. A picture with many small squares joins equal
