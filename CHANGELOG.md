@@ -1,3 +1,15 @@
+# Rolling post-v1.4: the moment to stop, a narrow neck, melting tokens and false rivals
+
+- **Chapter 4, `right-moment`.** The training loss always falls and the validation loss turns, with a slider for the
+  moment.
+- **Chapter 9, `narrow-neck`.** A layer that squeezes the maps first saves most of the weights, with a slider for the width
+  of the neck.
+- **Chapter 14, `melting-tokens`.** Attention alone averages the tokens until they are alike, and a shortcut keeps them
+  apart, with a slider for the number of layers.
+- **Chapter 20, `crowded-batch`.** Some rivals in a batch would fit, with a slider for the size of the batch.
+- **Counts.** The book has 111 animations, and 70 have a slider.
+- **Unchanged.** Chapter text, figures, code and recorded output.
+
 # Rolling post-v1.4: short leashes, wasted grids, costly tokens and the whole bill
 
 - **Interlude on experiments, `wasted-grid`.** Nine trials test three learning rates as a grid and nine at random, with a
