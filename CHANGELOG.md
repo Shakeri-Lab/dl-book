@@ -1,3 +1,16 @@
+# Rolling post-v1.4: a side door, three readers, the last label and the shared axis
+
+- **Interlude on autoencoders, `side-door`.** U-Net's small map knows what is there and its skip knows where, with a slider
+  for the size of the small map.
+- **Chapter 15, `three-readers`.** What BERT, GPT and T5 may read to guess the same word, with a slider for the word.
+- **Chapter 17, `last-label`.** Examples in a prompt rule out tasks while the weights stay as they are, with a slider for
+  the number of examples.
+- **Appendix on tensors, `shared-axis`.** A matrix product sums away the shared axis, with a slider for the number that is
+  taken apart.
+- **Checks.** The tests now reject a formula with an unknown TeX command, which MathJax would print in red.
+- **Counts.** The book has 119 animations, and 78 have a slider.
+- **Unchanged.** Chapter text, figures, code and recorded output.
+
 # Rolling post-v1.4: gentle pulls, moved copies, stacked rows and straight votes
 
 - **Chapter 4, `gentle-pull`.** Weight decay shrinks most what the data need least, with a slider for the decay.

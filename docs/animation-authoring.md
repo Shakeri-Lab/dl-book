@@ -10,7 +10,13 @@ Three rules follow, and the first has a test. A step holds at most 40 labels, an
 number appears only where the step uses it; everywhere else color, length or place says the same. A symbol that repeats
 is written once. On a phone, label, slider and value stand below each other.
 
-**One hundred and fifteen scenes, January 2, 2027:** one hundred and fifteen scenes are registered.
+**One hundred and nineteen scenes, January 2, 2027:** one hundred and nineteen scenes are registered.
+[U-Net's skips](side-door-excerpt.md) sit in `making-pca-learnable.qmd`, [three readers](three-readers-excerpt.md) in
+`15-bert-pretraining.qmd`, [in-context learning](last-label-excerpt.md) in `17-peft-quantization.qmd` and
+[matrix products](shared-axis-excerpt.md) in `a2-tensors.qmd`. A formula may use the macros of `mathjax-config.html` and
+the TeX commands listed in `scripts/html-tests/excerpt-harness.cjs`; a new command is added to that list.
+
+**One hundred and fifteen scenes, January 2, 2027:** one hundred and fifteen scenes were registered.
 [Weight decay](gentle-pull-excerpt.md) sits in `04-training-loss-sgd.qmd`, [data augmentation](taught-shift-excerpt.md)
 in `06-generalization-inductive-bias.qmd`, [the attention matrix](stacked-rows-excerpt.md) in
 `12-kernel-regression.qmd` and [DPO](straight-votes-excerpt.md) in `18-alignment.qmd`. Where the chapter leaves a

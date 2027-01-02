@@ -20,6 +20,13 @@ const {JSDOM} = require('jsdom');
 const ROOT = path.join(__dirname, '..', '..');
 const read = name => fs.readFileSync(path.join(ROOT, 'interactives', name), 'utf8');
 const shared = read('shared/playback.js'), loader = read('shared/loader.js');
+// The commands that a formula may use: the book's own macros and the TeX commands in use so far. MathJax prints an
+// unknown command in red and reports nothing, so a typing error would reach the page.
+const macros = fs.readFileSync(path.join(ROOT, 'mathjax-config.html'), 'utf8').matchAll(/^\s+([A-Za-z]+): (?:\[)?"/gm);
+const TEX = new Set([...[...macros].map(hit => hit[1]), ...`Big Delta Sigma alpha approx arg bar begin beta big bigl bigr cdot cdots class cos dfrac displaystyle ell end epsilon
+  eta frac gamma hat in lambda ldots le left leftarrow leq lfloor log lt mathbb mathbf mathcal mathrel mathrm max mid min mu
+  nabla odot omega operatorname partial perp phi pi prod propto qquad quad rfloor rho right sigma sim sin sqrt star succ sum
+  tanh tau text textstyle tfrac theta tilde times to top underbrace widehat widetilde xi`.split(/\s+/)]);
 
 // interactives/manifest.json is the build-time index the Lua filter, the fixture audit
 // and these tests all read, so a scene's duration and beats are stated exactly once.
@@ -488,6 +495,7 @@ function registerGrammarTests(name, options = {}) {
       const tex = span.textContent.trim();
       assert.match(tex, /^(\\\(|\\\[)[\s\S]+(\\\)|\\\])$/, `${span.id} wraps TeX in \\( \\) or \\[ \\]`);
       assert.equal(span.querySelectorAll('sub, sup, code').length, 0, `${span.id} is TeX, not HTML markup`);
+      for (const [, name] of tex.matchAll(/\\([A-Za-z]+)/g)) assert(TEX.has(name), `${span.id}: \\${name} is neither a macro of mathjax-config.html nor in the list of TeX commands`);
       for (const [, cls] of tex.matchAll(/\\class\{([^}]*)\}/g)) {
         assert.match(cls, /^[A-Za-z_][\w-]*$/, `\\class{${cls}} in ${span.id} is one CSS class name`);
         assert(css.includes(`.${cls}`), `player.css styles .${cls}, so toggling it changes something`);
