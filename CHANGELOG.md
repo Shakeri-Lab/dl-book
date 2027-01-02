@@ -1,3 +1,16 @@
+# Rolling post-v1.4: old gradients, false certainty, deep filters and borrowed trunks
+
+- **Chapter 5, `old-gradient`.** A weight that never clears its gradient shoots past the bottom and swings for ever, with a
+  slider for the number of steps.
+- **Chapter 6, `far-and-sure`.** A point walks away from all the data while the confidence of a network climbs, with a
+  slider for the distance.
+- **Chapter 8, `deep-filter`.** One filter reads two maps with one slice for each and writes a single map, with a slider
+  for the place.
+- **Chapter 9, `borrowed-eyes`.** A borrowed trunk pays off while labels are few and its features fit, with a slider for
+  the number of labels.
+- **Counts.** The book has 103 animations, and 62 have a slider.
+- **Unchanged.** Chapter text, figures, code and recorded output.
+
 # Rolling post-v1.4: pulls, scaling laws, guidance and medians
 
 - **Chapter 2, `let-go`.** Every point pulls on the line with its error, and the points that the model knows let go, with

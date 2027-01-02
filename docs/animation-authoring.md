@@ -10,7 +10,13 @@ Three rules follow, and the first has a test. A step holds at most 40 labels, an
 number appears only where the step uses it; everywhere else color, length or place says the same. A symbol that repeats
 is written once. On a phone, label, slider and value stand below each other.
 
-**Ninety-nine scenes, January 1, 2027:** ninety-nine scenes are registered.
+**One hundred and three scenes, January 1, 2027:** one hundred and three scenes are registered.
+[Uncleared gradients](old-gradient-excerpt.md) sit in `05-backpropagation.qmd`, [false certainty](far-and-sure-excerpt.md)
+in `06-generalization-inductive-bias.qmd`, [channels](deep-filter-excerpt.md) in `08-cnn.qmd` and
+[transfer](borrowed-eyes-excerpt.md) in `09-modern-cnns-transfer.qmd`. A picture with many small squares joins equal
+squares into one path for every shade, so that the static frames stay small.
+
+**Ninety-nine scenes, January 1, 2027:** ninety-nine scenes were registered.
 [The error of every point](let-go-excerpt.md) sits in `02-logistic-softmax.qmd`, [scaling laws](slow-slope-excerpt.md)
 in `16-vit-scaling.qmd`, [guidance](push-past-excerpt.md) in `19-generative.qmd` and
 [mean and median](late-parcel-excerpt.md) in `a5-statistical-learning.qmd`. Labels of an axis that is stretched are
