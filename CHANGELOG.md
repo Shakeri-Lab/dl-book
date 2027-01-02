@@ -1,3 +1,14 @@
+# Rolling post-v1.4: gentle pulls, moved copies, stacked rows and straight votes
+
+- **Chapter 4, `gentle-pull`.** Weight decay shrinks most what the data need least, with a slider for the decay.
+- **Chapter 6, `taught-shift`.** Moved copies teach a model which changes do not matter, with a slider for how far the
+  copies move.
+- **Chapter 12, `stacked-rows`.** An attention matrix holds one row of weights for every query, with a slider for the
+  query.
+- **Chapter 18, `straight-votes`.** DPO turns votes into changed chances, with a slider for the votes.
+- **Counts.** The book has 115 animations, and 74 have a slider.
+- **Unchanged.** Chapter text, figures, code and recorded output.
+
 # Rolling post-v1.4: the moment to stop, a narrow neck, melting tokens and false rivals
 
 - **Chapter 4, `right-moment`.** The training loss always falls and the validation loss turns, with a slider for the
