@@ -10,7 +10,13 @@ Three rules follow, and the first has a test. A step holds at most 40 labels, an
 number appears only where the step uses it; everywhere else color, length or place says the same. A symbol that repeats
 is written once. On a phone, label, slider and value stand below each other.
 
-**One hundred and eleven scenes, January 2, 2027:** one hundred and eleven scenes are registered.
+**One hundred and fifteen scenes, January 2, 2027:** one hundred and fifteen scenes are registered.
+[Weight decay](gentle-pull-excerpt.md) sits in `04-training-loss-sgd.qmd`, [data augmentation](taught-shift-excerpt.md)
+in `06-generalization-inductive-bias.qmd`, [the attention matrix](stacked-rows-excerpt.md) in
+`12-kernel-regression.qmd` and [DPO](straight-votes-excerpt.md) in `18-alignment.qmd`. Where the chapter leaves a
+measurement to an exercise, the scene uses a toy of its own and the notes say how the real case may differ.
+
+**One hundred and eleven scenes, January 2, 2027:** one hundred and eleven scenes were registered.
 [Early stopping](right-moment-excerpt.md) sits in `04-training-loss-sgd.qmd`, [the bottleneck](narrow-neck-excerpt.md)
 in `09-modern-cnns-transfer.qmd`, [attention alone](melting-tokens-excerpt.md) in `14-self-attention-transformer.qmd`
 and [false negatives](crowded-batch-excerpt.md) in `20-multimodal.qmd`. A curve over whole steps is drawn through the

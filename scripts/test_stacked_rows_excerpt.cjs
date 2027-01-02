@@ -1,0 +1,25 @@
+#!/usr/bin/env node
+// Test-only checks for the Chapter 12 scene on the attention matrix. Nothing here ships. The rows are
+// computed again from ratios between neighboring weights, and the values as one matrix product.
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const {entry, chapterSource, close, fixture} = require('./html-tests/excerpt-harness.cjs');
+const {registerSceneSuite, registerDialTests} = require('./html-tests/scene-suite.cjs');
+
+const NAME = 'stacked-rows', scene = entry(NAME);
+registerSceneSuite(NAME, {witness: /4%, 30%, 65%, 1% and 0%/, anchors: ['stacked-rows-playback-help'], wide: [713, 330], narrow: [330, 424]});
+registerDialTests(NAME, {probe: 7, read: f => f.root.dataset.row});
+
+const KEYS = [0.8, 1.4, 3, 4.2, 5.2], VALUES = [1.6, 2.6, 1.4, 3.2, 2.2], ASKS = [0.5, 1.125, 1.75, 2.375, 3, 3.625, 4.25, 4.875, 5.5];
+// Weight j over weight 1 is the exponential of a straight line in the query, so no square of the query is needed.
+const TABLE = ASKS.map(q => { const odds = KEYS.map(k => Math.exp((q * (k - KEYS[0]) - (k * k - KEYS[0] * KEYS[0]) / 2) / 0.36)), sum = odds.reduce((a, b) => a + b, 0); return odds.map(v => v / sum); }), OUT = TABLE.map(r => r.reduce((s, a, j) => s + a * VALUES[j], 0)), COLUMNS = KEYS.map((_, j) => TABLE.reduce((s, r) => s + r[j], 0)), pc = v => `${Math.round(100 * v)}%`;
+const end = index => (scene.beats[index + 1] ?? scene.duration) - 0.01, print = (f, id) => f.$(`[data-drawing] [data-value="${id}"]`)?.textContent, attr = (node, names) => names.map(n => Number(node.getAttribute(n))), drag = (f, value) => { const input = f.$('[data-dial] input'); input.value = String(value); input.dispatchEvent(new f.w.Event('input', {bubbles: true})); }, mark = (f, id) => f.$(`[data-drawing] [data-mark="${id}"]`);
+
+test('rows: the chapter names rows and columns', () => { const source = chapterSource(NAME); assert(source.includes('Every row of $\\matr{A}$ sums to one, but columns need not.')); });
+test('rows: weights and value for every query that can be chosen', t => { const f = fixture(t, NAME, {width: 713}); f.load(); f.open(); for (let i = 1; i <= 9; i++) { drag(f, i); f.root.dataset.weights.split(' ').forEach((v, j) => close(Number(v), TABLE[i - 1][j], 1e-5)); TABLE[i - 1].forEach((a, j) => assert.equal(print(f, `weight-${j + 1}`), pc(a))); close(Number(f.root.dataset.value), OUT[i - 1], 1e-5); assert.equal(print(f, `out-${i}`), OUT[i - 1].toFixed(2)); } });
+test('rows: every cell is as dark as its weight and stands in its row and column', t => { const f = fixture(t, NAME, {width: 713}); f.load(); f.open(); f.seek(end(4)); TABLE.forEach((r, i) => r.forEach((a, j) => { const [x, y, shade] = attr(mark(f, `cell-${i + 1}-${j + 1}`), ['x', 'y', 'fill-opacity']); close(shade, a, 1e-4); close(x, 420 + 46 * j, 1e-6); close(y, 62 + 24 * i, 1e-6); })); });
+test('rows: first one row, then one after the other', t => { const f = fixture(t, NAME, {width: 713}), count = () => new Set([...f.root.querySelectorAll('[data-drawing] [data-mark^="cell-"]')].map(n => n.dataset.mark.split('-')[1])).size; f.load(); f.open(); f.seek(end(0)); assert.equal(count(), 0); f.seek(end(1)); assert.equal(count(), 1); let last = 0; for (let s = scene.beats[2] + 0.05; s < scene.beats[3]; s += 0.25) { f.seek(s); const now = count(); assert(now >= last && now - last <= 1 || last === 0, `${last} ${now}`); last = now; } assert.equal(last, 9); });
+test('rows: rows add up to 100%, columns do not', t => { const f = fixture(t, NAME, {width: 713}); f.load(); f.open(); f.seek(end(3)); TABLE.forEach((r, i) => { close(r.reduce((a, b) => a + b, 0), 1, 1e-12); assert.equal(print(f, `row-sum-${i + 1}`), '100%'); }); COLUMNS.forEach((c, j) => { assert.equal(print(f, `column-sum-${j + 1}`), pc(c)); assert(Math.abs(c - 1) > 0.3); }); close(COLUMNS.reduce((a, b) => a + b, 0), 9, 1e-9); assert.equal(COLUMNS.indexOf(Math.max(...COLUMNS)), 2); });
+test('rows: the curve runs through the values', t => { const f = fixture(t, NAME, {width: 713}); f.load(); f.open(); f.seek(end(4)); ASKS.forEach((q, i) => { const [x, y] = attr(mark(f, `out-${i + 1}`), ['cx', 'cy']); close((x - 14) / 308 * 6, q, 1e-3); close((262 - y) / 222 * 3.3 + 0.8, OUT[i], 1e-3); }); KEYS.forEach((k, j) => { const [x, y] = attr(mark(f, `key-${j + 1}`), ['cx', 'cy']); close((x - 14) / 308 * 6, k, 1e-3); close((262 - y) / 222 * 3.3 + 0.8, VALUES[j], 1e-3); }); });
+test('rows: numbers in the text', t => { const text = fixture(t, NAME).$('.mechanism-transcript').textContent; assert.deepEqual(TABLE[3].map(pc), ['4%', '30%', '65%', '1%', '0%']); assert.equal(OUT[3].toFixed(2), '1.79'); assert.equal(pc(COLUMNS[2]), '216%'); for (const said of ['1.79 at 2.4', 'collects 216% in total']) assert(text.includes(said), said); });
+test('rows: the check answer', t => { const rows = Array.from({length: 3}, () => Array(4).fill(1 / 4)); close(rows.flat().reduce((a, b) => a + b, 0), 3, 1e-12); assert.match(fixture(t, NAME).$('.mechanism-check p').textContent, /^It has 3 rows and 4 columns\..*all entries together give 3\./); });
