@@ -10,7 +10,13 @@ Three rules follow, and the first has a test. A step holds at most 40 labels, an
 number appears only where the step uses it; everywhere else color, length or place says the same. A symbol that repeats
 is written once. On a phone, label, slider and value stand below each other.
 
-**One hundred and seven scenes, January 2, 2027:** one hundred and seven scenes are registered.
+**One hundred and eleven scenes, January 2, 2027:** one hundred and eleven scenes are registered.
+[Early stopping](right-moment-excerpt.md) sits in `04-training-loss-sgd.qmd`, [the bottleneck](narrow-neck-excerpt.md)
+in `09-modern-cnns-transfer.qmd`, [attention alone](melting-tokens-excerpt.md) in `14-self-attention-transformer.qmd`
+and [false negatives](crowded-batch-excerpt.md) in `20-multimodal.qmd`. A curve over whole steps is drawn through the
+steps themselves, so it has no stairs, and a picture that changes its scale keeps a mark of the old scale in view.
+
+**One hundred and seven scenes, January 2, 2027:** one hundred and seven scenes were registered.
 [Grid and random search](wasted-grid-excerpt.md) sits in `learning-by-experiment.qmd`,
 [length normalization](length-tax-excerpt.md) in `11-encoder-decoder.qmd`, [memory](memory-bill-excerpt.md) in
 `17-peft-quantization.qmd` and [PPO's clip](short-leash-excerpt.md) in `18-alignment.qmd`. Where a fixed draw is a
